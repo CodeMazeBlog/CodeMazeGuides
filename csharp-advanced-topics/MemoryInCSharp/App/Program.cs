@@ -1,16 +1,8 @@
 ﻿using App;
 
-public static class Program
-{
-    public static async Task Main(string[] args)
-    {
-      // Call WorksWithBothStackAndHeap method
-        MemoryUseCases.WorksWithBothStackAndHeap();
-        // Call StringAsMemoryExtensionMethod method
-        MemoryUseCases.StringAsMemoryExtensionMethod();
-        // Call UseMemoryOwner method
-        MemoryUseCases.UseMemoryOwner();
-        // Call ProcessFileAsync method
-        await MemoryUseCases.ProcessFileAsync("./File.txt");
-    }
-}
+MemoryUseCases.CreateMemoryFromArray();
+MemoryUseCases.StackDataNeedsAnArray();
+await MemoryUseCases.ProcessMemoryAsync(new[] { 1, 2, 3 });
+MemoryUseCases.StringAsMemoryExtensionMethod();
+MemoryUseCases.UseMemoryOwner();
+await MemoryUseCases.ProcessFileAsync("./File.txt");
