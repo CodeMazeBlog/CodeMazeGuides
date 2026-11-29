@@ -1,17 +1,16 @@
-﻿namespace UsingVariablesInsideStrings
+﻿namespace UsingVariablesInsideStrings;
+
+public class MyClass
 {
-    public class MyClass
+    public int MyNumber { get; set; }
+
+    public MyClass(int num)
     {
-        public int MyNumber { get; set; }
+        MyNumber = num;
+    }
 
-        public MyClass(int num)
-        {
-            MyNumber = num;
-        }
-
-        public override string ToString()
-        {
-            return MyNumber.ToString();
-        }
+    public override string ToString()
+    {
+        return MyNumber.ToString();
     }
 }
