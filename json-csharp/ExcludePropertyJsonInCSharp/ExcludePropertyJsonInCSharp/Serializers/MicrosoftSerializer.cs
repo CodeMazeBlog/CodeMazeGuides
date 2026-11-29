@@ -1,6 +1,8 @@
 ﻿using ExcludePropertyJsonInCSharp.Models;
+using ExcludePropertyJsonInCSharp.Modifiers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace ExcludePropertyJsonInCSharp.Serializers
 {
@@ -34,6 +36,33 @@ namespace ExcludePropertyJsonInCSharp.Serializers
                 new JsonSerializerOptions
                 {
                     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+                    WriteIndented = true
+                });
+
+            return json;
+        }
+
+        public static string ExcludeUsingModifier(Movie movie)
+        {
+            var json = JsonSerializer.Serialize(movie,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    TypeInfoResolver = new DefaultJsonTypeInfoResolver
+                    {
+                        Modifiers = { JsonModifiers.IgnoreProperties("Id", "Classification") }
+                    }
+                });
+
+            return json;
+        }
+
+        public static string ConditionalIgnore(Product product)
+        {
+            var json = JsonSerializer.Serialize(product,
+                new JsonSerializerOptions
+                {
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                     WriteIndented = true
                 });
 
