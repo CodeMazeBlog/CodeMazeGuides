@@ -23,4 +23,8 @@ public class Car
     {
         return MethodBase.GetCurrentMethod()?.DeclaringType?.Name;
     }
+
+    public class Engine
+    {
+    }
 }
