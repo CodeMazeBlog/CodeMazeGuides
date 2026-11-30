@@ -1,12 +1,11 @@
 ﻿using System.Numerics;
-using System.Runtime.CompilerServices;
 
 namespace FloatingPointEquality.Library;
 
 public static class FloatingPointComparisons
 {
     private static readonly double[] HalfNegativePowersOf10 =
-    {
+    [
         1e0 * 0.5,
         1e-1 * 0.5,
         1e-2 * 0.5,
@@ -25,7 +24,7 @@ public static class FloatingPointComparisons
         1e-15 * 0.5,
         1e-16 * 0.5,
         1e-17 * 0.5
-    };
+    ];
 
     public static bool EqualityUsingPrecision(double a, double b, int decimalPlaces)
     {
@@ -57,9 +56,10 @@ public static class FloatingPointComparisons
         if (maxUnitsInLastPlace < 1) 
             throw new ArgumentOutOfRangeException(nameof(maxUnitsInLastPlace));
 
-        if (double.IsNaN(a) || double.IsNaN(b)) return false;
+        if (double.IsNaN(a) || double.IsNaN(b)) 
+            return false;
 
-        if (double.IsInfinity(a) || double.IsInfinity(b) || a.IsNegative() != b.IsNegative()) 
+        if (double.IsInfinity(a) || double.IsInfinity(b) || double.IsNegative(a) != double.IsNegative(b)) 
             return a == b;
 
         return long.Abs(BitConverter.DoubleToInt64Bits(a) - BitConverter.DoubleToInt64Bits(b)) <= maxUnitsInLastPlace;
@@ -73,7 +73,7 @@ public static class FloatingPointComparisons
         if (float.IsNaN(a) || float.IsNaN(b)) 
             return false;
 
-        if (float.IsInfinity(a) || float.IsInfinity(b) || a.IsNegative() != b.IsNegative()) 
+        if (float.IsInfinity(a) || float.IsInfinity(b) || float.IsNegative(a) != float.IsNegative(b)) 
             return a == b;
 
         return int.Abs(BitConverter.SingleToInt32Bits(a) - BitConverter.SingleToInt32Bits(b)) <= maxUnitsInLastPlace;
@@ -87,13 +87,9 @@ public static class FloatingPointComparisons
         if (Half.IsNaN(a) || Half.IsNaN(b)) 
             return false;
 
-        if (Half.IsInfinity(a) || Half.IsInfinity(b) || a.IsNegative() != b.IsNegative()) 
+        if (Half.IsInfinity(a) || Half.IsInfinity(b) || Half.IsNegative(a) != Half.IsNegative(b)) 
             return a == b;
 
         return int.Abs(BitConverter.HalfToInt16Bits(a) - BitConverter.HalfToInt16Bits(b)) <= maxUnitsInLastPlace;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool IsNegative<T>(this T value) where T : IFloatingPointIeee754<T>
-        => T.IsNegative(value);
 }
