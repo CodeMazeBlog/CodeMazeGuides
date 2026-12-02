@@ -1,15 +1,16 @@
-using CsvHelper.Configuration.Attributes;
+using CsvHelper;
 
 namespace ReadFromCsv;
 
-public class Person
+[CsvRecord]
+public partial class Person
 {
-    [Index(0)]
+    [CsvColumn(Index = 0)]
     public int Id { get; set; }
-    [Index(1)]
+    [CsvColumn(Index = 1)]
     public string? Name { get; set; }
-    [Index(2)]
+    [CsvColumn(Index = 2)]
     public bool IsLiving { get; set; }
-    [Index(3)]
+    [CsvColumn(Index = 3)]
     public DateTime DateOfBirth { get; set; }
 }

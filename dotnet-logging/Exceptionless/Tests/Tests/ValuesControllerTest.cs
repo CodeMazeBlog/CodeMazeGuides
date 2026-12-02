@@ -1,4 +1,4 @@
-using ExceptionlessClient.Controllers;
+using ExceptionlessDemo.Controllers;
 
 namespace Tests;
 

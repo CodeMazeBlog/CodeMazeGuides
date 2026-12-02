@@ -1,7 +1,7 @@
 ﻿using Exceptionless;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExceptionlessClient.Controllers;
+namespace ExceptionlessDemo.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -31,14 +31,14 @@ public class ValuesController : ControllerBase
     [Route("logs")]
     public void Logs()
     {
-        Exceptionless.ExceptionlessClient.Default.SubmitLog("Logging a message.");
+        ExceptionlessClient.Default.SubmitLog("Logging a message.");
     }
 
     [HttpGet]
     [Route("feature")]
     public void Feature()
     {
-        Exceptionless.ExceptionlessClient.Default.SubmitFeatureUsage("FeatureName");
+        ExceptionlessClient.Default.SubmitFeatureUsage("FeatureName");
     }
 
     [HttpGet]
@@ -59,7 +59,7 @@ public class ValuesController : ControllerBase
     [Route("dataexclusion")]
     public void DataExclusion()
     {
-        Exceptionless.ExceptionlessClient.Default.Configuration.AddDataExclusions("password", "*email*");
+        ExceptionlessClient.Default.Configuration.AddDataExclusions("password", "*email*");
 
         try
         {
@@ -77,7 +77,7 @@ public class ValuesController : ControllerBase
     [Route("loglevel")]
     public void LogLevel()
     {
-        Exceptionless.ExceptionlessClient.Default.SubmitLog(
+        ExceptionlessClient.Default.SubmitLog(
             "Your log message here",
             Exceptionless.Logging.LogLevel.Trace);
     }
