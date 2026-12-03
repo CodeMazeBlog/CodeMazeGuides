@@ -126,3 +126,14 @@ Console.WriteLine();
 Console.WriteLine("Relationships between indices");
 for (int i = segment.Offset; i < segment.Offset + segment.Count; i++)
     Console.WriteLine(segment.Array?[i]);
+Console.WriteLine();
+
+// ARRAY SEGMENT, SPAN AND MEMORY
+ReadOnlySpan<string> span = segment;
+Console.WriteLine($"Span view: {span.Length} elements, starting with {span[0]}");
+
+var batch = new CityBatch(segment);
+await Task.Delay(10);
+Console.WriteLine($"After the await, the batch still holds {batch.Cities.Count} cities");
+
+record CityBatch(ArraySegment<string> Cities);

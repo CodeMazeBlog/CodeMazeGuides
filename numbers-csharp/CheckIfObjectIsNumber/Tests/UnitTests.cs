@@ -1,3 +1,4 @@
+using System.Numerics;
 using Xunit;
 using CheckIfObjectIsNumber;
 
@@ -59,6 +60,8 @@ public class UnitTests
         Assert.True(resultFromString);
         Assert.False(Methods.CheckIfShortUsingConvert(doubleValue));
         Assert.False(Methods.CheckIfShortUsingConvert(decimalValue));
+        Assert.False(Methods.CheckIfShortUsingConvert(new List<int>()));
+        Assert.True(Methods.CheckIfShortUsingConvert(true));
     }
 
     [Fact]
@@ -127,5 +130,24 @@ public class UnitTests
         Assert.True(Methods.IsNumber<short>(shortValue));
         Assert.True(Methods.IsNumber<float>(floatValue));
         Assert.True(Methods.IsNumber<double>(doubleValue));
+    }
+
+    [Fact]
+    public void GivenAValueOfAnotherNumericType_WhenCheckedWithGenericMethod_ThenReturnsFalse()
+    {
+        Assert.False(Methods.IsNumber<double>(5));
+    }
+
+    [Fact]
+    public void GivenMultipleTypes_WhenCheckedForINumber_ThenReturnsBoolean()
+    {
+        Assert.True(Methods.ImplementsINumber(5));
+        Assert.True(Methods.ImplementsINumber(5.0));
+        Assert.True(Methods.ImplementsINumber(5m));
+        Assert.True(Methods.ImplementsINumber(new BigInteger(5)));
+        Assert.True(Methods.ImplementsINumber('A'));
+        Assert.False(Methods.ImplementsINumber(true));
+        Assert.False(Methods.ImplementsINumber("123"));
+        Assert.False(Methods.ImplementsINumber(null));
     }
 }
