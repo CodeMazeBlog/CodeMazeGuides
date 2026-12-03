@@ -74,6 +74,15 @@ public class Library
         }
     }
 
+    public void ReplaceBook(string isbn, Book newBook)
+    {
+        var index = Books.FindIndex(b => b.ISBN == isbn);
+        if (index != -1)
+        {
+            Books[index] = newBook;
+        }
+    }
+
     public void CheckoutBookUsingSingleOrDefault(string isbn)
     {
         var bookToCheckout = Books.SingleOrDefault(b => b.ISBN == isbn);
