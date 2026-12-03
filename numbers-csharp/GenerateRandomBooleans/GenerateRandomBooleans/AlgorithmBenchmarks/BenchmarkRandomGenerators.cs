@@ -4,6 +4,7 @@ using GenerateRandomBooleans.RandomGenerators;
 
 namespace GenerateRandomBooleans.AlgorithmBenchmarks;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest, MethodOrderPolicy.Declared)]
 public class BenchmarkRandomGenerators

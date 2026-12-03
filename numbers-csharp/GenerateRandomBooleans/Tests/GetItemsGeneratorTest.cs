@@ -13,14 +13,12 @@
         public void GivenGetItemsTrue_WhenCallingNextBool_ThenExpectTheCorrectReturn(bool[] items)
         {
             var generator = new MockRandomGenerator(items, []);
-
-            var boolGenerator = new GetItemsWithBufferGenerator(generator, items.Length);
+            var boolGenerator = new GetItemsGenerator(generator);
 
             var length = 10;
             for (var i = 0; i < length; i++)
             {
-                var expectedIndex = i % items.Length;
-                var expectedResult = items[expectedIndex];
+                var expectedResult = items[0];
                 Assert.AreEqual(expectedResult, boolGenerator.NextBool());
             }
         }
