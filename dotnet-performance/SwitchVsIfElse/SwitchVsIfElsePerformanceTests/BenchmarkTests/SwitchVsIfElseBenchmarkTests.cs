@@ -2,16 +2,17 @@ using BenchmarkDotNet.Attributes;
 
 namespace SwitchVsIfElsePerformanceTests.BenchmarkTests;
 
+[InProcess]
 public class SwitchVsIfElseBenchmarkTests
 {
-    private readonly int _iterations;
-    private readonly int[] _inputData;
-    
-    public SwitchVsIfElseBenchmarkTests()
+    private readonly int _iterations = 1000;
+    private int[] _inputData = [];
+
+    [GlobalSetup]
+    public void Setup()
     {
-        _iterations = 1000;
         _inputData = new int[_iterations];
-        
+
         for (int i = 0; i < _iterations; i++)
         {
             _inputData[i] = i % 10;
@@ -19,10 +20,11 @@ public class SwitchVsIfElseBenchmarkTests
     }
 
     [Benchmark]
-    public void IfElseWithOneCondition()
+    public int IfElseWithOneCondition()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             if (_inputData[i] == 1)
@@ -33,33 +35,43 @@ public class SwitchVsIfElseBenchmarkTests
             {
                 result = -1;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
 
     [Benchmark]
-    public void SwitchWithOneCase()
+    public int SwitchWithOneCase()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             switch (_inputData[i])
             {
-                case 1: 
+                case 1:
                     result = 1;
                     break;
-                default: 
+                default:
                     result = -1;
                     break;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void SwitchExpressionWithOneCase()
+    public int SwitchExpressionWithOneCase()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             result = _inputData[i] switch
@@ -67,14 +79,19 @@ public class SwitchVsIfElseBenchmarkTests
                 1 => 1,
                 _ => -1
             };
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void IfElseWithTwoConditions()
+    public int IfElseWithTwoConditions()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             if (_inputData[i] == 1)
@@ -89,36 +106,46 @@ public class SwitchVsIfElseBenchmarkTests
             {
                 result = -1;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
 
     [Benchmark]
-    public void SwitchWithTwoCases()
+    public int SwitchWithTwoCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             switch (_inputData[i])
             {
-                case 1: 
+                case 1:
                     result = 1;
                     break;
-                case 2: 
+                case 2:
                     result = 2;
                     break;
-                default: 
+                default:
                     result = -1;
                     break;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void SwitchExpressionWithTwoCases()
+    public int SwitchExpressionWithTwoCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             result = _inputData[i] switch
@@ -127,14 +154,19 @@ public class SwitchVsIfElseBenchmarkTests
                 2 => 2,
                 _ => -1
             };
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void IfElseWithFiveConditions()
+    public int IfElseWithFiveConditions()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             if (_inputData[i] == 1)
@@ -161,45 +193,55 @@ public class SwitchVsIfElseBenchmarkTests
             {
                 result = -1;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
 
     [Benchmark]
-    public void SwitchWithFiveCases()
+    public int SwitchWithFiveCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             switch (_inputData[i])
             {
-                case 1: 
+                case 1:
                     result = 1;
                     break;
-                case 2: 
+                case 2:
                     result = 2;
                     break;
-                case 3: 
+                case 3:
                     result = 3;
                     break;
-                case 4: 
+                case 4:
                     result = 4;
                     break;
-                case 5: 
+                case 5:
                     result = 5;
                     break;
-                default: 
+                default:
                     result = -1;
                     break;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void SwitchExpressionWithFiveCases()
+    public int SwitchExpressionWithFiveCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             result = _inputData[i] switch
@@ -211,14 +253,19 @@ public class SwitchVsIfElseBenchmarkTests
                 5 => 5,
                 _ => -1
             };
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void IfElseWithTenConditions()
+    public int IfElseWithTenConditions()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             if (_inputData[i] == 1)
@@ -265,60 +312,70 @@ public class SwitchVsIfElseBenchmarkTests
             {
                 result = -1;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
 
     [Benchmark]
-    public void SwitchWithTenCases()
+    public int SwitchWithTenCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             switch (_inputData[i])
             {
-                case 1: 
+                case 1:
                     result = 1;
                     break;
-                case 2: 
+                case 2:
                     result = 2;
                     break;
-                case 3: 
+                case 3:
                     result = 3;
                     break;
-                case 4: 
+                case 4:
                     result = 4;
                     break;
-                case 5: 
+                case 5:
                     result = 5;
                     break;
-                case 6: 
+                case 6:
                     result = 6;
                     break;
-                case 7: 
+                case 7:
                     result = 7;
                     break;
-                case 8: 
+                case 8:
                     result = 8;
                     break;
-                case 9: 
+                case 9:
                     result = 9;
                     break;
-                case 0: 
+                case 0:
                     result = 0;
                     break;
-                default: 
+                default:
                     result = -1;
                     break;
             }
+
+            sum += result;
         }
+
+        return sum;
     }
-    
+
     [Benchmark]
-    public void SwitchExpressionWithTenCases()
+    public int SwitchExpressionWithTenCases()
     {
         int result;
-        
+        var sum = 0;
+
         for (int i = 0; i < _iterations; i++)
         {
             result = _inputData[i] switch
@@ -335,6 +392,10 @@ public class SwitchVsIfElseBenchmarkTests
                 0 => 0,
                 _ => -1
             };
+
+            sum += result;
         }
+
+        return sum;
     }
 }

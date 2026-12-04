@@ -12,7 +12,7 @@ public static class ReadFileMethods
 
     public static string ReadFileUsingBaseDirectory(string fileName)
     {
-        var baseDirectoryPath = AppDomain.CurrentDomain.BaseDirectory;
+        var baseDirectoryPath = AppContext.BaseDirectory;
         var filePath = Path.Combine(baseDirectoryPath, fileName);
 
         return ReadFile(filePath);

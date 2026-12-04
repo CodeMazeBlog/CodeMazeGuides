@@ -3,11 +3,9 @@ namespace ListExistsInAnotherCSharpTests;
 [TestClass]
 public class ListExistsInAnotherUnitTests
 {
-    private readonly CompareListsMethods _compareListsMethods = new();
     private readonly List<int> _firstList;
     private readonly List<int> _secondList;
     private readonly List<int> _thirdList;
-    private readonly string _listName;
     private readonly List<Student> _artStudents;
     private readonly List<Student> _scienceStudents;
     private readonly List<Student> _businessStudents;
@@ -17,7 +15,6 @@ public class ListExistsInAnotherUnitTests
         _firstList = new List<int> { 0, 1, 2, 3, 4 };
         _secondList = new List<int> { 5, 6, 7, 8, 9 };
         _thirdList = new List<int> { 0, 1, 2, 3, 5 };
-        _listName = string.Empty;
         _artStudents = new List<Student>
         {
             new() { Id = 1, FirstName = "John", LastName = "Doe" },
@@ -54,36 +51,36 @@ public class ListExistsInAnotherUnitTests
     [TestMethod]
     public void GivenTwoLists_WhenComparedUsingIntersect_ValidateCorrectResults()
     {
-        Assert.IsTrue(_compareListsMethods.CompareListUsingIntersect(_firstList, _thirdList, _listName));
-        Assert.IsFalse(_compareListsMethods.CompareListUsingIntersect(_firstList, _secondList, _listName));
+        Assert.IsTrue(CompareListsExamples.CompareListUsingIntersect(_firstList, _thirdList));
+        Assert.IsFalse(CompareListsExamples.CompareListUsingIntersect(_firstList, _secondList));
     }
 
     [TestMethod]
     public void GivenTwoLists_WhenComparedUsingIteration_ValidateCorrectResults()
     {
-        Assert.IsTrue(_compareListsMethods.CompareListUsingIteration(_firstList, _thirdList, _listName));
-        Assert.IsFalse(_compareListsMethods.CompareListUsingIteration(_firstList, _secondList, _listName));
+        Assert.IsTrue(CompareListsExamples.CompareListUsingIteration(_firstList, _thirdList));
+        Assert.IsFalse(CompareListsExamples.CompareListUsingIteration(_firstList, _secondList));
     }
 
     [TestMethod]
     public void GivenTwoLists_WhenComparedUsingAnyContains_ValidateCorrectResults()
     {
-        Assert.IsTrue(_compareListsMethods.CompareListUsingAnyContains(_firstList, _thirdList, _listName));
-        Assert.IsFalse(_compareListsMethods.CompareListUsingAnyContains(_firstList, _secondList, _listName));
+        Assert.IsTrue(CompareListsExamples.CompareListUsingAnyContains(_firstList, _thirdList));
+        Assert.IsFalse(CompareListsExamples.CompareListUsingAnyContains(_firstList, _secondList));
     }
 
     [TestMethod]
     public void GivenTwoLists_WhenComparedUsingExcept_ValidateCorrectResults()
     {
-        Assert.IsTrue(_compareListsMethods.CompareListUsingExcept(_firstList, _thirdList, _listName));
-        Assert.IsFalse(_compareListsMethods.CompareListUsingExcept(_firstList, _secondList, _listName));
+        Assert.IsTrue(CompareListsExamples.CompareListUsingExcept(_firstList, _thirdList));
+        Assert.IsFalse(CompareListsExamples.CompareListUsingExcept(_firstList, _secondList));
     }
 
     [TestMethod]
     public void GivenTwoLists_WhenComparedUsingWhereAny_ValidateCorrectResults()
     {
-        Assert.IsTrue(_compareListsMethods.CompareListUsingWhereAny(_firstList, _thirdList, _listName));
-        Assert.IsFalse(_compareListsMethods.CompareListUsingWhereAny(_firstList, _secondList, _listName));
+        Assert.IsTrue(CompareListsExamples.CompareListUsingWhereAny(_firstList, _thirdList));
+        Assert.IsFalse(CompareListsExamples.CompareListUsingWhereAny(_firstList, _secondList));
     }
 
     [TestMethod]
@@ -124,7 +121,7 @@ public class ListExistsInAnotherUnitTests
     [TestMethod]
     public void GivenListSize_WhenMiddleElementOptionSelected_ValidateCorrectResults()
     {
-        var testList = _compareListsMethods.GenerateIntegerList(false, true, 100, 100);
+        var testList = CompareListsMethods.GenerateIntegerList(false, true, 100, 100);
 
         Assert.AreEqual(100, testList.Count);
         Assert.AreEqual(50, testList[50]);
@@ -133,9 +130,46 @@ public class ListExistsInAnotherUnitTests
     [TestMethod]
     public void GivenListSize_WhenReversedElementOptionSelected_ValidateCorrectResults()
     {
-        var testList = _compareListsMethods.GenerateIntegerList(true, false, 100, 100);
+        var testList = CompareListsMethods.GenerateIntegerList(true, false, 100, 100);
 
         Assert.AreEqual(199, testList.First());
         Assert.AreEqual(100, testList.Last());
+    }
+
+    [TestMethod]
+    public void GivenDuplicatesAndNoCommonItems_WhenComparedUsingExcept_ReturnsFalse()
+    {
+        var firstList = new List<int> { 1, 2, 3 };
+        var secondList = new List<int> { 4, 4 };
+
+        Assert.IsTrue(secondList.Except(firstList).Count() != secondList.Count);
+        Assert.IsFalse(CompareListsExamples.CompareListUsingExcept(firstList, secondList));
+    }
+
+    [TestMethod]
+    public void GivenNamesThatJoinToTheSameString_WhenComparedUsingIntersect_ReturnsFalse()
+    {
+        var firstList = new List<Student> { new() { Id = 1, FirstName = "Mary Ann", LastName = "Lee" } };
+        var secondList = new List<Student> { new() { Id = 2, FirstName = "Mary", LastName = "Ann Lee" } };
+
+        Assert.IsTrue(firstList
+            .Select(student => $"{student.FirstName} {student.LastName}")
+            .Intersect(secondList.Select(student => $"{student.FirstName} {student.LastName}"))
+            .Any());
+        Assert.IsFalse(CompareStudentsExamples.CompareStudentsUsingIntersect(firstList, secondList));
+        Assert.IsFalse(CompareStudentsExamples.CompareStudentsUsingExcept(firstList, secondList));
+    }
+
+    [TestMethod]
+    public void GivenTwoLists_WhenCheckedForAllItems_ValidateCorrectResults()
+    {
+        var subset = new List<int> { 3, 1, 1 };
+
+        Assert.IsTrue(CompareListsExamples.ContainsAllUsingAll(subset, _firstList));
+        Assert.IsTrue(CompareListsExamples.ContainsAllUsingExcept(subset, _firstList));
+        Assert.IsTrue(CompareListsExamples.ContainsAllUsingHashSet(subset, _firstList));
+        Assert.IsFalse(CompareListsExamples.ContainsAllUsingAll(_thirdList, _firstList));
+        Assert.IsFalse(CompareListsExamples.ContainsAllUsingExcept(_thirdList, _firstList));
+        Assert.IsFalse(CompareListsExamples.ContainsAllUsingHashSet(_thirdList, _firstList));
     }
 }
