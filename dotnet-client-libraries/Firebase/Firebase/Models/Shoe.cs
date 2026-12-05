@@ -10,5 +10,5 @@ public class Shoe
 
     public required decimal Price { get; set; }
 
-    public Uri ImageUri { get; set; } = default!;
+    public Uri? ImageUri { get; set; }
 }

@@ -4,86 +4,60 @@ using BenchmarkDotNet.Order;
 
 namespace ListExistsInAnotherCSharp;
 
+[InProcess]
 [MemoryDiagnoser]
 [RankColumn]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByParams)]
 public class CompareListsMethods
 {
-    public IEnumerable<object[]> SampleLists()
+    private const int ListSize = 10_000;
+
+    private List<int> _firstList = [];
+    private List<int> _secondList = [];
+
+    [Params("Reversed", "Exclusive", "Middle")]
+    public string ListName { get; set; } = "Reversed";
+
+    [GlobalSetup]
+    public void Setup()
     {
-        yield return new object[]
+        _firstList = GenerateIntegerList(false, false, 0, ListSize);
+        _secondList = ListName switch
         {
-            GenerateIntegerList(false, false, 0, 1000000),
-            GenerateIntegerList(true, false, 0, 1000000),
-            "Reversed"
-        };
-
-        yield return new object[]
-        {
-            GenerateIntegerList(false, false, 0, 1000000),
-            GenerateIntegerList(false, false, 1000001, 1000000),
-            "Exclusive"
-        };
-
-        yield return new object[]
-        {
-            GenerateIntegerList(false, false, 0, 1000000),
-            GenerateIntegerList(false, true, 1000001, 1000000),
-            "Middle"
+            "Reversed" => GenerateIntegerList(true, false, 0, ListSize),
+            "Exclusive" => GenerateIntegerList(false, false, ListSize + 1, ListSize),
+            _ => GenerateIntegerList(false, true, ListSize + 1, ListSize)
         };
     }
 
-    [ArgumentsSource(nameof(SampleLists))]
     [Benchmark]
-    public bool CompareListUsingIntersect(List<int> firstList, List<int> secondList, string listName)
-    {
-        return firstList.Intersect(secondList).Any();
-    }
+    public bool CompareListUsingIntersect()
+        => CompareListsExamples.CompareListUsingIntersect(_firstList, _secondList);
 
-    [ArgumentsSource(nameof(SampleLists))]
     [Benchmark]
-    public bool CompareListUsingAnyContains(List<int> firstList, List<int> secondList, string listName)
-    {
-        return secondList.Any(firstList.Contains);
-    }
+    public bool CompareListUsingAnyContains()
+        => CompareListsExamples.CompareListUsingAnyContains(_firstList, _secondList);
 
-    [ArgumentsSource(nameof(SampleLists))]
     [Benchmark]
-    public bool CompareListUsingIteration(List<int> firstList, List<int> secondList, string listName)
-    {
-        foreach (var item in firstList)
-        {
-            if (secondList.Contains(item))
-            {
-                return true;
-            }
-        }
+    public bool CompareListUsingIteration()
+        => CompareListsExamples.CompareListUsingIteration(_firstList, _secondList);
 
-        return false;
-    }
-
-    [ArgumentsSource(nameof(SampleLists))]
     [Benchmark]
-    public bool CompareListUsingExcept(List<int> firstList, List<int> secondList, string listName)
-    {
-        return secondList.Except(firstList).Count() != secondList.Count;
-    }
+    public bool CompareListUsingExcept()
+        => CompareListsExamples.CompareListUsingExcept(_firstList, _secondList);
 
-    [ArgumentsSource(nameof(SampleLists))]
     [Benchmark]
-    public bool CompareListUsingWhereAny(List<int> firstList, List<int> secondList, string listName)
-    {
-        return secondList.Where(firstList.Contains).Any();
-    }
+    public bool CompareListUsingWhereAny()
+        => CompareListsExamples.CompareListUsingWhereAny(_firstList, _secondList);
 
-    public List<int> GenerateIntegerList(bool useReverse, bool useMiddle, int startIndex, int size)
+    public static List<int> GenerateIntegerList(bool useReverse, bool useMiddle, int startIndex, int size)
     {
         var integerList = new List<int>(size);
         var i = 0;
 
-        while(i < size) 
-        { 
+        while (i < size)
+        {
             integerList.Add(startIndex);
             startIndex++;
             i++;

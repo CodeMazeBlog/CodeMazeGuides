@@ -1,0 +1,18 @@
+@JsonExampleProject2_HostAddress = http://localhost:5000
+
+GET {{JsonExampleProject2_HostAddress}}/api/Test
+Accept: application/json
+
+###
+
+GET {{JsonExampleProject2_HostAddress}}/api/TestClient
+Accept: application/json
+
+###
+
+POST {{JsonExampleProject2_HostAddress}}/api/TestClient
+Content-Type: application/json
+
+{"name":"Jane","age":29,"state of origin":"Wales","pets":[{"Type":"Dog","Name":"Rex"}]}
+
+###
