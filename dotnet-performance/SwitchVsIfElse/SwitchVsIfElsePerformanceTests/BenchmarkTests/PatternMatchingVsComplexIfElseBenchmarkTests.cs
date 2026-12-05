@@ -3,56 +3,58 @@ using SwitchVsIfElsePerformanceTests.Models;
 
 namespace SwitchVsIfElsePerformanceTests.BenchmarkTests;
 
+[InProcess]
 public class PatternMatchingVsComplexIfElseBenchmarkTests
 {
-    private object[] _shapes = {
+    private readonly object[] _shapes =
+    [
         new Circle { Radius = 12 },
         new Circle { Radius = 4 },
         new Rectangle { Width = 4, Height = 4 },
         new Rectangle { Width = 4, Height = 10 },
         new Line { Length = 10 },
-    };
-    
-    [Params(1000)]
-    public int N;
-    
+    ];
+
     [Benchmark]
-    public void IfElseWithComplexConditions()
+    public int IfElseWithComplexConditions()
     {
-        string shapeName;
-        
+        var totalLength = 0;
+
         foreach (object shape in _shapes)
         {
-            shapeName = ClassifyShapeWithIfElse(shape);
+            totalLength += ClassifyShapeWithIfElse(shape).Length;
         }
+
+        return totalLength;
     }
 
     [Benchmark]
-    public void SwitchExpressionWithPatternMatching()
+    public int SwitchExpressionWithPatternMatching()
     {
-        string shapeName;
-        
+        var totalLength = 0;
+
         foreach (object shape in _shapes)
         {
-            shapeName = ClassifyShapeWithPatternMathing(shape);
+            totalLength += ClassifyShapeWithPatternMatching(shape).Length;
         }
+
+        return totalLength;
     }
 
-    private string ClassifyShapeWithIfElse(object shape)
+    private static string ClassifyShapeWithIfElse(object shape)
     {
-        if (shape is Circle)
+        if (shape is Circle circle)
         {
-            if (((Circle)shape).Radius > 10)
+            if (circle.Radius > 10)
             {
                 return "Large Circle";
             }
 
             return "Circle";
         }
-        if (shape is Rectangle)
+
+        if (shape is Rectangle rectangle)
         {
-            var rectangle = shape as Rectangle;
-            
             if (rectangle.Height == rectangle.Width)
             {
                 return "Square";
@@ -63,9 +65,8 @@ public class PatternMatchingVsComplexIfElseBenchmarkTests
 
         return "Unknown Shape";
     }
-    
-    
-    private string ClassifyShapeWithPatternMathing(object shape) => 
+
+    private static string ClassifyShapeWithPatternMatching(object shape) =>
         shape switch
         {
             Circle { Radius: > 10 } => "Large Circle",
