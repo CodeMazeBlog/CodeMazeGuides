@@ -1,5 +1,3 @@
-using FluentAssertions;
-
 namespace TestingExceptions.xUnitTests
 {
     public class HeroTests
@@ -33,6 +31,19 @@ namespace TestingExceptions.xUnitTests
         }
 
         [Fact]
+        public void GivenInsufficientExperience_WhenLevelUpIsInvoked_ThenBaseExceptionTypeIsAccepted()
+        {
+            // Arrange
+            var hero = new Hero(500);
+
+            // Act
+            Action act = () => hero.LevelUp();
+
+            // Assert
+            Assert.ThrowsAny<ArgumentException>(act);
+        }
+
+        [Fact]
         public async Task GivenInsufficientExperience_WhenLevelUpAsyncIsInvoked_ThenExceptionIsThrown()
         {
             // Arrange
@@ -43,7 +54,7 @@ namespace TestingExceptions.xUnitTests
 
             // Assert
             await Assert.ThrowsAsync<ArgumentOutOfRangeException>(act);
-            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(hero.LevelUpAsync);
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => hero.LevelUpAsync());
         }
 
         [Fact]
@@ -72,24 +83,6 @@ namespace TestingExceptions.xUnitTests
             // Assert
             Assert.NotNull(exception);
             Assert.Equal("Not enough Experience to level up asynchronously! (Parameter 'Experience')", exception.Message);
-        }
-
-        [Fact]
-        public async Task GivenInsufficientExperience_WhenLevelUpIsInvoked_ThenExceptionIsThrownWithFluentAssertions()
-        {
-            // Arrange
-            var hero = new Hero(500);
-
-            // Act
-            Action actSync = () => hero.LevelUp();
-            Func<Task> actAsync = () => hero.LevelUpAsync();
-
-            // Assert
-            actSync.Should().Throw<ArgumentOutOfRangeException>()
-                .WithMessage("Not enough Experience to level up! (Parameter 'Experience')");
-
-            await actAsync.Should().ThrowAsync<ArgumentOutOfRangeException>()
-                .WithMessage("Not enough Experience to level up asynchronously! (Parameter 'Experience')");
         }
     }
 }
