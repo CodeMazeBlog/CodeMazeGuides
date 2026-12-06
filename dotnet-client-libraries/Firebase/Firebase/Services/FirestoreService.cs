@@ -42,7 +42,7 @@ public class FirestoreService : IFirestoreService
             Name = shoeDocument.Name,
             Brand = shoeDocument.Brand,
             Price = decimal.Parse(shoeDocument.Price),
-            ImageUri = new Uri(shoeDocument.ImageUri)
+            ImageUri = string.IsNullOrEmpty(shoeDocument.ImageUri) ? null : new Uri(shoeDocument.ImageUri)
         };
     }
 
@@ -54,7 +54,7 @@ public class FirestoreService : IFirestoreService
             Name = shoe.Name,
             Brand = shoe.Brand,
             Price = shoe.Price.ToString(),
-            ImageUri = shoe.ImageUri.ToString()
+            ImageUri = shoe.ImageUri?.ToString() ?? string.Empty
         };
     }
 }

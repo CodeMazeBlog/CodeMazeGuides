@@ -14,6 +14,17 @@ public static class Helper
         return evenNumbers;
     }
 
+    public static List<int> GetEvenNumbersWithQuerySyntax()
+    {
+        int[] randomNumbers = [1, 5, 23, 11, 7, 2, 9, 8, 3, 6, 4, 20, 15, 0, 18, 13, 10, 33];
+        var evenNumbersFromQuery = (from x in randomNumbers
+                                    where x % 2 == 0
+                                    orderby x
+                                    select x).ToList();
+
+        return evenNumbersFromQuery;
+    }
+
     public static List<int> GetOddNumbers()
     {
         var oddNumbers = Enumerable.Range(50, 10).Where((_, index) => index % 2 != 0).ToList();
@@ -47,19 +58,26 @@ public static class Helper
 
     public static List<Person> GetPeopleUsingNestedWhereOperators(ApplicationContext context)
     {
-        IQueryable<Person> PeopleWithAustralianShepherd = context.People
+        IQueryable<Person> peopleWithAustralianShepherd = context.People
              .Include(p => p.Pets)
              .Where(person => person.Pets.Where(pet => pet.Breed.Contains("Australian")).Any(pet => pet.Name.Equals("Naïa")));
 
-        return PeopleWithAustralianShepherd.ToList();
+        return peopleWithAustralianShepherd.ToList();
     }
 
     public static List<Person> GetPeopleUsingExpression(ApplicationContext context)
     {
-        Expression<Func<Person, bool>> HasAustralianShepherds = p => p.Pets.Any(pet => pet.Breed.Equals("Australian Shepherd") && pet.Name.Equals("Naïa"));
-        var filteredResult = context.People.Where(HasAustralianShepherds);
+        Expression<Func<Person, bool>> hasAustralianShepherd = p => p.Pets.Any(pet => pet.Breed.Equals("Australian Shepherd") && pet.Name.Equals("Naïa"));
+        var filteredResult = context.People.Where(hasAustralianShepherd);
 
         return filteredResult.ToList();
     }
 
+    public static List<Person> GetPeopleBornFrom1974OnTheClient(ApplicationContext context)
+    {
+        Func<Person, bool> bornFrom1974 = p => p.BirthDate.Year >= 1974;
+        IEnumerable<Person> result = context.People.Where(bornFrom1974);
+
+        return result.ToList();
+    }
 }
