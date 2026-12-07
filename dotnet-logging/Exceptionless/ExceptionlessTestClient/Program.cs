@@ -3,21 +3,22 @@ using Exceptionless;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddExceptionless();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.AddExceptionless();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
 }
+
+app.UseExceptionHandler();
+app.UseExceptionless();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.UseExceptionless();
 
 app.Run();
