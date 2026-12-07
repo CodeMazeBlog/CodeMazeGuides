@@ -2,53 +2,88 @@
 
 namespace UsingTrieForPatternSearch
 {
+    [InProcess]
     public class PatternSearchBenchmark
     {
         private const string _text = "abcdefghijklmnopqrstuvwxyz";
         private const string _pattern = "cd";
         private const int _iterations = 1000000;
-        private readonly Trie _trie;
+        private readonly Trie _trie = new Trie();
 
-        public PatternSearchBenchmark()
+        [GlobalSetup]
+        public void Setup()
         {
-            _trie = new Trie();
             _trie.AddWord(_pattern);
         }
 
         [Benchmark]
-        public void TrieSearch()
+        public int TrieSearch()
         {
+            var found = 0;
+
             for (int i = 0; i < _iterations; i++)
             {
-                _trie.Search(_text);
+                if (_trie.ContainsPattern(_text))
+                    found++;
             }
+
+            return found;
         }
 
         [Benchmark]
-        public void HashSetSearch()
+        public int HashSetSearch()
         {
+            var found = 0;
+
             for (int i = 0; i < _iterations; i++)
             {
-                HashSetPatternSearcher.Search(_text, _pattern);
+                if (HashSetPatternSearcher.Search(_text, _pattern))
+                    found++;
             }
+
+            return found;
         }
 
         [Benchmark]
-        public void ListSearch()
+        public int ListSearch()
         {
+            var found = 0;
+
             for (int i = 0; i < _iterations; i++)
             {
-                ListPatternSearcher.Search(_text, _pattern);
+                if (ListPatternSearcher.Search(_text, _pattern))
+                    found++;
             }
+
+            return found;
         }
 
         [Benchmark]
-        public void SortedListSearch()
+        public int SortedListSearch()
         {
+            var found = 0;
+
             for (int i = 0; i < _iterations; i++)
             {
-                SortedListPatternSearcher.Search(_text, _pattern);
+                if (SortedListPatternSearcher.Search(_text, _pattern))
+                    found++;
             }
+
+            return found;
+        }
+
+        [Benchmark]
+        public int StringContainsSearch()
+        {
+            var found = 0;
+
+            for (int i = 0; i < _iterations; i++)
+            {
+                if (_text.Contains(_pattern, StringComparison.Ordinal))
+                    found++;
+            }
+
+            return found;
         }
     }
 }
