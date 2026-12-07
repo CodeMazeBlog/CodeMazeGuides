@@ -6,6 +6,7 @@ using System.Buffers;
 
 namespace GenerateRandomBooleans.AlgorithmBenchmarks;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest, MethodOrderPolicy.Declared)]
 public class BenchmarkFirstThreePlusDirectGetItems : BenchmarkBase
@@ -49,7 +50,7 @@ public class BenchmarkFirstThreePlusDirectGetItems : BenchmarkBase
         try
         {
             buffer = ArrayPool<bool>.Shared.Rent(NumberOfBooleans);
-            var bufferSpan = buffer.AsSpan(NumberOfBooleans);
+            var bufferSpan = buffer.AsSpan(0, NumberOfBooleans);
 
             var r = new SystemRandomGenerator();
             r.GetItems([true, false], bufferSpan);

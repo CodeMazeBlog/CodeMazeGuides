@@ -1,4 +1,6 @@
-﻿public static class BackslashMethods
+﻿using System.Text.RegularExpressions;
+
+public static class BackslashMethods
 {
     public static string UsingDoubleBackslash()
     {
@@ -28,5 +30,24 @@
     public static string UsingRawStringLiterals()
     {
         return """C:\Users\User\Documents""";
+    }
+
+    public static bool ContainsBackslash(string input)
+    {
+        string pattern = "\\\\";
+
+        return Regex.IsMatch(input, pattern);
+    }
+
+    public static bool ContainsBackslashUsingVerbatimPattern(string input)
+    {
+        string pattern = @"\\";
+
+        return Regex.IsMatch(input, pattern);
+    }
+
+    public static string EscapeForRegex(string text)
+    {
+        return Regex.Escape(text);
     }
 }

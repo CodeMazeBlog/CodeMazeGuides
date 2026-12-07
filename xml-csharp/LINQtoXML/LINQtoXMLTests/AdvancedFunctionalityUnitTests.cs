@@ -1,6 +1,4 @@
 using NUnit.Framework;
-using System;
-using System.Linq;
 using System.Xml.Linq;
 using LINQtoXML;
 
@@ -8,24 +6,24 @@ namespace LINQtoXMLUnitTests
 {
     public class AdvancedFunctionalityUnitTests
     {
-        XElement UniversityXML;
+        XElement universityXML;
 
         [SetUp]
         public void Setup()
         {
-            UniversityXML = XElement.Load("University.xml");
+            universityXML = XElement.Load("University.xml");
         }
 
         [Test]
         public void WhenJoiningTwoXMLTrees_ThenWeGetAnonymousObject()
         {
-            var students = UniversityXML.Elements("Students").Elements("Student")
+            var students = universityXML.Elements("Students").Elements("Student")
                 .Where(student => (string)student.Attribute("ID") == "111")
                 .Select(student => new
                 {
                     Name = (string)student.Element("FirstName") + " " + (string)student.Element("LastName"),
                     Courses = student.Elements("Courses").Elements("Course")
-                        .Join(UniversityXML.Elements("Courses").Elements("Course"),
+                        .Join(universityXML.Elements("Courses").Elements("Course"),
                             studentCourse => (string)studentCourse.Attribute("ID"),
                             course => (string)course.Attribute("ID"),
                             (studentCourse, course) => new
@@ -37,15 +35,15 @@ namespace LINQtoXMLUnitTests
                             })
                 });
 
-            Assert.AreEqual("John Doe", students.ElementAt(0).Name);
-            Assert.IsTrue(students.GetType().Name.Contains("WhereSelectEnumerableIterator"));
+            Assert.That(students.ElementAt(0).Name, Is.EqualTo("John Doe"));
+            Assert.That(students.ElementAt(0).Courses.Select(course => course.Title), Is.EqualTo(new[] { "Intro to programming", "Discrete Mathematics" }));
         }
 
         [Test]
         public void WhenJoiningTwoXMLTreesWithQuerySyntax_ThenWeGetAnonymousObject()
         {
             var students = 
-                from student in UniversityXML.Elements("Students").Elements("Student")
+                from student in universityXML.Elements("Students").Elements("Student")
                 where (string)student.Attribute("ID") == "111"
                 select new
                 {
@@ -53,7 +51,7 @@ namespace LINQtoXMLUnitTests
                     Courses =
                     (
                         from studentCourses in student.Elements("Courses").Elements("Course")
-                        join course in UniversityXML.Elements("Courses").Elements("Course")
+                        join course in universityXML.Elements("Courses").Elements("Course")
                         on (string)(studentCourses.Attribute("ID")) equals (string)course.Attribute("ID")
                         select new
                         {
@@ -65,20 +63,20 @@ namespace LINQtoXMLUnitTests
                     )
                 };
 
-            Assert.AreEqual("John Doe", students.ElementAt(0).Name);
-            Assert.IsTrue(students.GetType().Name.Contains("WhereSelectEnumerableIterator"));
+            Assert.That(students.ElementAt(0).Name, Is.EqualTo("John Doe"));
+            Assert.That(students.ElementAt(0).Courses.Select(course => course.Title), Is.EqualTo(new[] { "Intro to programming", "Discrete Mathematics" }));
         }
 
         [Test]
         public void WhenJoiningTwoXMLTrees_ThenWeGetStudentClass()
         {
-            var students = UniversityXML.Elements("Students").Elements("Student")
+            var students = universityXML.Elements("Students").Elements("Student")
                 .Where(student => (string)student.Attribute("ID") == "111")
                 .Select(student => new Student()
                 {
                     Name = (string)student.Element("FirstName") + " " + (string)student.Element("LastName"),
                     Courses = student.Elements("Courses").Elements("Course")
-                        .Join(UniversityXML.Elements("Courses").Elements("Course"),
+                        .Join(universityXML.Elements("Courses").Elements("Course"),
                             studentCourse => (string)studentCourse.Attribute("ID"),
                             course => (string)course.Attribute("ID"),
                             (studentCourse, course) => new Course()
@@ -90,8 +88,8 @@ namespace LINQtoXMLUnitTests
                             })
                 });
 
-            Assert.AreEqual("John Doe", students.ElementAt(0).Name);
-            Assert.AreEqual("Student", students.ElementAt(0).GetType().Name);
+            Assert.That(students.ElementAt(0).Name, Is.EqualTo("John Doe"));
+            Assert.That(students.ElementAt(0).GetType().Name, Is.EqualTo("Student"));
         }
 
         [Test]
@@ -99,12 +97,12 @@ namespace LINQtoXMLUnitTests
         {
             var newElement = 
                 new XElement("Students",
-                    UniversityXML.Elements("Students").Elements("Student")
+                    universityXML.Elements("Students").Elements("Student")
                         .Where(student => (string)student.Attribute("ID") == "111")
                         .Select(student => new XElement("Student",
                             new XElement("Name", (string)student.Element("FirstName") + " " + (string)student.Element("LastName")),
                             new XElement("Courses", student.Elements("Courses").Elements("Course")
-                                .Join(UniversityXML.Elements("Courses").Elements("Course"),
+                                .Join(universityXML.Elements("Courses").Elements("Course"),
                                         studentCourse => (string)studentCourse.Attribute("ID"),
                                         course => (string)course.Attribute("ID"),
                                         (studentCourse, course) => new XElement("Course",
@@ -118,27 +116,27 @@ namespace LINQtoXMLUnitTests
                         ))
                     );
 
-            Assert.AreEqual("XElement", newElement.GetType().Name);
-            Assert.AreEqual(1, newElement.Elements("Student").Count());
-            Assert.AreEqual("John Doe", newElement.Elements("Student").ElementAt(0).Element("Name").Value);
+            Assert.That(newElement.GetType().Name, Is.EqualTo("XElement"));
+            Assert.That(newElement.Elements("Student").Count(), Is.EqualTo(1));
+            Assert.That(newElement.Elements("Student").ElementAt(0).Element("Name").Value, Is.EqualTo("John Doe"));
         }
 
         [Test]
         public void WhenJoiningTwoXMLTrees_ThenWeGetSumAndCount()
         {
-            var students = UniversityXML.Elements("Students").Elements("Student")
+            var students = universityXML.Elements("Students").Elements("Student")
                 .Select(student => new
                 {
                     Name = (string)student.Element("FirstName") + " " + (string)student.Element("LastName"),
                     TotalCredits = student.Elements("Courses").Elements("Course")
-                        .Join(UniversityXML.Elements("Courses").Elements("Course"),
+                        .Join(universityXML.Elements("Courses").Elements("Course"),
                             studentCourse => (string)studentCourse.Attribute("ID"),
                             course => (string)course.Attribute("ID"),
                             (studentCourse, course) => (int)course.Element("Credits")
                         )
                         .Sum(),
                     CoursesCount = student.Elements("Courses").Elements("Course")
-                        .Join(UniversityXML.Elements("Courses").Elements("Course"),
+                        .Join(universityXML.Elements("Courses").Elements("Course"),
                             studentCourse => (string)studentCourse.Attribute("ID"),
                             course => (string)course.Attribute("ID"),
                             (studentCourse, course) => (string)course.Attribute("ID")
@@ -146,11 +144,11 @@ namespace LINQtoXMLUnitTests
                         .Count()
                 });
 
-            Assert.AreEqual(3, students.Count());
-            Assert.AreEqual("John Doe", students.ElementAt(0).Name);
-            Assert.AreEqual(9, students.ElementAt(0).TotalCredits);
-            Assert.AreEqual(2, students.ElementAt(0).CoursesCount);
-            Assert.IsTrue(students.GetType().Name.Contains("SelectEnumerableIterator"));
+            Assert.That(students.Count(), Is.EqualTo(3));
+            Assert.That(students.ElementAt(0).Name, Is.EqualTo("John Doe"));
+            Assert.That(students.ElementAt(0).TotalCredits, Is.EqualTo(9));
+            Assert.That(students.ElementAt(0).CoursesCount, Is.EqualTo(2));
+            Assert.That(students.ElementAt(2).TotalCredits, Is.EqualTo(10));
         }
 
         [Test]
@@ -158,7 +156,7 @@ namespace LINQtoXMLUnitTests
         {
             var students = 
                 new XElement("Semesters",
-                    UniversityXML.Elements("Students").Elements("Student")
+                    universityXML.Elements("Students").Elements("Student")
                         .GroupBy(student => (int)student.Element("Semester"))
                         .Select(group => new XElement("Semester",
                             new XAttribute("ID", (int)group.Key),
@@ -170,9 +168,9 @@ namespace LINQtoXMLUnitTests
                             )
                         )));
 
-            Assert.AreEqual(2, students.Elements("Semester").Count());
-            Assert.AreEqual("1", students.Elements("Semester").ElementAt(0).Attribute("ID").Value);
-            Assert.AreEqual("2", students.Elements("Semester").ElementAt(1).Attribute("ID").Value);
+            Assert.That(students.Elements("Semester").Count(), Is.EqualTo(2));
+            Assert.That(students.Elements("Semester").ElementAt(0).Attribute("ID").Value, Is.EqualTo("1"));
+            Assert.That(students.Elements("Semester").ElementAt(1).Attribute("ID").Value, Is.EqualTo("2"));
         }
     }
 }
