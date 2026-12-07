@@ -56,6 +56,63 @@ public class Tests
         Assert.True(result);
     }
 
+    [Fact]
+    public void GivenTouchingDateRanges_WhenUsingOverlapCheckerClass_ThenReturnFalse()
+    {
+        var result = OverlapChecker.Overlap(new(2023, 01, 07), new(2023, 01, 15), new(2023, 01, 15), new(2023, 01, 22));
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public void GivenTouchingTimeRanges_WhenUsingOverlapCheckerClass_ThenReturnFalse()
+    {
+        var result = OverlapChecker.OverlapTime(new(10, 00), new(11, 00), new(11, 00), new(12, 00));
+
+        Assert.False(result);
+    }
+
+    [Theory]
+    [InlineData(22, 02, 01, 03, true)]
+    [InlineData(22, 02, 02, 06, false)]
+    [InlineData(22, 02, 12, 14, false)]
+    [InlineData(23, 01, 21, 23, false)]
+    [InlineData(23, 01, 21, 00, true)]
+    [InlineData(10, 12, 11, 15, true)]
+    [InlineData(10, 12, 15, 16, false)]
+    public void GivenTwoTimeRanges_WhenUsingOverlapTimeAcrossMidnight_ThenHandleRangesThatCrossMidnight(int start1, int end1, int start2, int end2, bool expected)
+    {
+        var result = OverlapChecker.OverlapTimeAcrossMidnight(new(start1, 00), new(end1, 00), new(start2, 00), new(end2, 00));
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void GivenOverlappingDateRanges_WhenUsingIntersect_ThenReturnTheSharedPart()
+    {
+        var vacation = new DateRange(new(2023, 01, 06), new(2023, 01, 12));
+        var conference = new DateRange(new(2023, 01, 10), new(2023, 01, 14));
+
+        var result = vacation.Intersect(conference);
+
+        Assert.Equal(new DateRange(new(2023, 01, 10), new(2023, 01, 12)), result);
+    }
+
+    [Fact]
+    public void GivenSeparateDateRanges_WhenUsingIntersect_ThenReturnNull()
+    {
+        var first = new DateRange(new(2023, 01, 07), new(2023, 01, 15));
+        var second = new DateRange(new(2023, 01, 16), new(2023, 01, 22));
+
+        Assert.Null(first.Intersect(second));
+    }
+
+    [Fact]
+    public void GivenEndBeforeStart_WhenCreatingDateRange_ThenThrowArgumentOutOfRangeException()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DateRange(new(2023, 01, 12), new(2023, 01, 06)));
+    }
+
     public static IEnumerable<object[]> DontOverlapDateRanges()
     {
         //The first date range starts 2023-01-10 and ends 2023-01-11
