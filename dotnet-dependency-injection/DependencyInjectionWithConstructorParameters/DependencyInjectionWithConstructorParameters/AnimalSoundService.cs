@@ -1,32 +1,31 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace DependencyInjectionWithConstructorParameters
+namespace DependencyInjectionWithConstructorParameters;
+
+public class AnimalSoundService : IAnimalSoundService
 {
-    public class AnimalSoundService : IAnimalSoundService
+    public List<string> AnimalSounds { get; }
+
+    public AnimalSoundService(IDogSoundService dogSoundService,
+        IConfiguration configuration,
+        IOptions<CowOptions> options,
+        string sheepSound)
     {
-        public List<string> AnimalSounds { get; }
+        AnimalSounds =
+        [
+            dogSoundService.GetSound(),
+            configuration["CatSound"] ?? string.Empty,
+            options.Value.CowSound,
+            sheepSound
+        ];
+    }
 
-        public AnimalSoundService(IDogSoundService dogSoundService,
-            IConfiguration configuration,
-            IOptions<CowOptions> options,
-            string sheepSound)
+    public void Play()
+    {
+        foreach (var sound in AnimalSounds)
         {
-            AnimalSounds = new List<string>()
-            {
-                dogSoundService.GetSound(),
-                configuration["CatSound"],
-                options.Value.CowSound,
-                sheepSound
-            };
-        }
-
-        public void Play()
-        {
-            foreach (var sound in AnimalSounds)
-            {
-                Console.WriteLine(sound);
-            }
+            Console.WriteLine(sound);
         }
     }
 }

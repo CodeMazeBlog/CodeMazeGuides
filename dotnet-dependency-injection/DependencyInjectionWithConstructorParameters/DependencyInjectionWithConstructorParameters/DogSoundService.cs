@@ -1,10 +1,9 @@
-﻿namespace DependencyInjectionWithConstructorParameters
+﻿namespace DependencyInjectionWithConstructorParameters;
+
+public class DogSoundService : IDogSoundService
 {
-    public class DogSoundService : IDogSoundService
+    public string GetSound()
     {
-        public string GetSound()
-        {
-            return "Woof";
-        }
+        return "Woof";
     }
 }
