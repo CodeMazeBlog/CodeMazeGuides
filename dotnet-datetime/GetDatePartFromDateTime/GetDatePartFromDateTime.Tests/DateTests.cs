@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Globalization;
 
 namespace GetDatePartFromDateTime.Tests
 {
@@ -37,7 +38,24 @@ namespace GetDatePartFromDateTime.Tests
         }
 
         [TestMethod]
-        public void GivenDate_WhenCopyToDateOnly_ThenCreatesCorrectDate() 
+        public void GivenUtcDate_WhenGetDateProperty_ThenKindIsKept()
+        {
+            var fullDate = new DateTime(2022, 02, 14, 10, 40, 00, DateTimeKind.Utc);
+
+            Assert.AreEqual(DateTimeKind.Utc, fullDate.Date.Kind);
+        }
+
+        [TestMethod]
+        public void GivenToday_WhenCompareToNowDate_ThenTimeIsMidnight()
+        {
+            var today = DateTime.Today;
+
+            Assert.AreEqual(TimeSpan.Zero, today.TimeOfDay);
+            Assert.AreEqual(DateTimeKind.Local, today.Kind);
+        }
+
+        [TestMethod]
+        public void GivenDate_WhenCopyToDateOnly_ThenCreatesCorrectDate()
         {
             var date = new DateTime(2021, 7, 8, 11, 10, 9);
             var dateOnly = new DateOnly(date.Year, date.Month, date.Day);
@@ -46,11 +64,29 @@ namespace GetDatePartFromDateTime.Tests
         }
 
         [TestMethod]
-        public void GivenDate_WhenFormat_ThenComponentsDisplayedCorrectly()
+        public void GivenDate_WhenFromDateTime_ThenEqualsCopiedDateOnly()
         {
             var date = new DateTime(2021, 7, 8, 11, 10, 9);
 
-            Assert.IsTrue($"{date:MMM}" == "Jul" && $"{date:dd}" == "08" && $"{date:yy}" == "21");
+            Assert.AreEqual(new DateOnly(2021, 7, 8), DateOnly.FromDateTime(date));
+        }
+
+        [TestMethod]
+        public void GivenDate_WhenFormat_ThenComponentsDisplayedCorrectly()
+        {
+            var date = new DateTime(2021, 7, 8, 11, 10, 9);
+            var invariant = CultureInfo.InvariantCulture;
+
+            Assert.IsTrue(date.ToString("MMM", invariant) == "Jul" && date.ToString("dd", invariant) == "08" && date.ToString("yy", invariant) == "21");
+        }
+
+        [TestMethod]
+        public void GivenGermanCulture_WhenFormatWithSlash_ThenCultureSeparatorIsUsed()
+        {
+            var date = new DateTime(2022, 02, 14, 10, 40, 00);
+
+            Assert.AreEqual("02.14.2022", date.ToString("MM/dd/yyyy", CultureInfo.GetCultureInfo("de-DE")));
+            Assert.AreEqual("02/14/2022", date.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture));
         }
     }
 }
