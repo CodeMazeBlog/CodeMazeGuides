@@ -1,6 +1,36 @@
 @ParallelProgrammingDifferences_HostAddress = http://localhost:5042
 
-GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-sequential
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-when-all
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-when-all-task-run
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-parallel
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-parallel-task-run
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-parallel-foreach-blocking
+Accept: application/json
+
+###
+
+GET {{ParallelProgrammingDifferences_HostAddress}}/weatherforecast/weather-forecast-parallel-foreach-async-void
 Accept: application/json
 
 ###
