@@ -7,6 +7,7 @@ using CommunityToolkit.HighPerformance.Buffers;
 
 namespace FileToByteArray;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class LargeFileBenchmarks
@@ -29,8 +30,9 @@ public class LargeFileBenchmarks
         var bytesWritten = 0L;
         while (bytesWritten < LargeFileSize)
         {
-            fs.Write(span.Span);
-            bytesWritten += span.Length;
+            var count = (int) Math.Min(span.Length, LargeFileSize - bytesWritten);
+            fs.Write(span.Span[..count]);
+            bytesWritten += count;
         }
     }
 
@@ -90,7 +92,7 @@ public class LargeFileBenchmarks
         {
             (array, var length) = await ToByteArrayMethods.ConvertToPooledArrayAsync(_tempFile);
 
-            return MD5.HashData(array.AsSpan(length));
+            return MD5.HashData(array.AsSpan(0, length));
         }
         finally
         {
