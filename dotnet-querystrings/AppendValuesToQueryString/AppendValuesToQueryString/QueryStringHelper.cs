@@ -16,7 +16,7 @@ namespace AppendValuesToQueryString
 
             foreach (var kvp in queryParams)
             {
-                query.Set(HttpUtility.UrlEncode(kvp.Key), kvp.Value);
+                query.Set(kvp.Key, kvp.Value);
             }
 
             return (query, uriBuilder.Fragment);
@@ -26,7 +26,9 @@ namespace AppendValuesToQueryString
         {
             var result = ModifyQueryStringUsingParseQueryString(url, queryParams);
 
-            return $"{url.Split('?')[0]}?{result.query}{result.fragment}";
+            var baseUrl = new Uri(url).GetLeftPart(UriPartial.Path);
+
+            return $"{baseUrl}?{result.query}{result.fragment}";
         }
 
         private static (Dictionary<string, StringValues> query, string fragment) ModifyQueryStringUsingParseQuery(
@@ -48,7 +50,9 @@ namespace AppendValuesToQueryString
         {
             var result = ModifyQueryStringUsingParseQuery(url, queryParams);
 
-            return QueryHelpers.AddQueryString(url.Split('?')[0], result.query) + result.fragment;
+            var baseUrl = new Uri(url).GetLeftPart(UriPartial.Path);
+
+            return QueryHelpers.AddQueryString(baseUrl, result.query) + result.fragment;
         }
 
         private static string AppendQueryStringUsingAddQueryString(string url, Dictionary<string, string?> queryParams)
@@ -66,9 +70,11 @@ namespace AppendValuesToQueryString
             var uri = new Uri(url);
             var existingQuery = uri.Query.TrimStart('?');
             var existingParams = existingQuery
-                .Split('&')
-                .Select(param => param.Split('='))
-                .ToDictionary(pair => pair[0], pair => pair.Length > 1 ? pair[1] : null);
+                .Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .Select(param => param.Split('=', 2))
+                .ToDictionary(
+                    pair => HttpUtility.UrlDecode(pair[0]),
+                    pair => pair.Length > 1 ? HttpUtility.UrlDecode(pair[1]) : null);
 
             foreach (var kvp in queryParams)
             {

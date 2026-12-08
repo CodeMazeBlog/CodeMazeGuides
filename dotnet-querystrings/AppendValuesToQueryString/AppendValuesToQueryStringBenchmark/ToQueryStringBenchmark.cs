@@ -3,30 +3,36 @@ using BenchmarkDotNet.Attributes;
 
 namespace AppendValuesToQueryStringBenchmark
 {
+    [InProcess]
     public class ToQueryStringBenchmark
     {
-        string url = "https://test.com/Books?author=rowling&language=english#section1";
+        private readonly string url = "https://test.com/Books?author=rowling&language=english#section1";
 
-        Dictionary<string, string> queryParams = new()
+        private readonly Dictionary<string, string> queryParams = new()
         {
             {"genre", "science fiction" },
             {"author", "james martin" }
         };
 
-        [Benchmark]
-        public void ModifyQueryStringUsingParseQueryString() =>
-        QueryStringHelper.CreateURLUsingParseQueryString(url, queryParams);
+        private readonly Dictionary<string, string?> appendParams = new()
+        {
+            {"genre", "science fiction" }
+        };
 
         [Benchmark]
-        public void ModifyQueryStringUsingParseQuery() =>
+        public string ModifyQueryStringUsingParseQueryString() =>
+            QueryStringHelper.CreateURLUsingParseQueryString(url, queryParams);
+
+        [Benchmark]
+        public string ModifyQueryStringUsingParseQuery() =>
             QueryStringHelper.CreateURLUsingParseQuery(url, queryParams);
 
         [Benchmark]
-        public void AppendQueryStringUsingAddQueryString() =>
-            QueryStringHelper.CreateURLUsingAddQueryString(url, new Dictionary<string, string?> { { "genre", "science fiction" } });
+        public string AppendQueryStringUsingAddQueryString() =>
+            QueryStringHelper.CreateURLUsingAddQueryString(url, appendParams);
 
         [Benchmark]
-        public void ModifyQueryStringManually() =>
+        public string ModifyQueryStringManually() =>
             QueryStringHelper.CreateURL(url, queryParams);
     }
 }
