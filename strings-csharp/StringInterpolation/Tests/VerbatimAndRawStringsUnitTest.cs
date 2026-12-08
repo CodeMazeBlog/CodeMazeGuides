@@ -35,6 +35,16 @@ namespace Tests
         }
 
         [Test]
+        public void WhenMultiLineRawStringCalled_ReturnsTextWithoutSourceIndentation()
+        {
+            string expected = "Player: Joe" + Environment.NewLine + "Score:     42";
+
+            string actual = VerbatimAndRawStrings.MultiLineRawString("Joe", 42);
+
+            Assert.That(actual, Is.EqualTo(expected));
+        }
+
+        [Test]
         public void WhenEscapedRawStringCalled_ReturnsInterpolatedRawString()
         {
             const string expected = "In raw string we use the same number of {} as $ that prefix the raw string. We {can} also enclose expression.";

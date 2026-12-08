@@ -17,14 +17,7 @@ namespace StringInterpolationDemo
 
         public static string DisplayTableCell(int data, bool alignRight)
         {
-            if (alignRight)
-            {
-                return $"{data,9:N2}";
-            }
-            else
-            {
-                return $"{data,-9:N2}";
-            }
+            return alignRight ? $"{data,9:N2}" : $"{data,-9:N2}";
         }
 
         public static string NewLinesInExpression(int place)
