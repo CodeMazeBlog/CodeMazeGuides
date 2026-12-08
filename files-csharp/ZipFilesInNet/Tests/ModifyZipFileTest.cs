@@ -40,7 +40,7 @@ namespace Tests
             var destFilesCount = dest.Entries.Count(e => IsPatternMach(e.Name, pattern));
 
             Assert.IsTrue(srcFilesCount > 0);
-            Assert.IsTrue(destFilesCount == 0);
+            Assert.AreEqual(0, destFilesCount);
         }
 
         private static bool IsPatternMach(string fileName, string filePattern)

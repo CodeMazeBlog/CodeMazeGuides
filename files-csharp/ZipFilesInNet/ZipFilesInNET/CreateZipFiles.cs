@@ -25,7 +25,7 @@ namespace ZipFilesInNet
                 // NOTE: we have to store relative folder information in a zip file
                 archive.CreateEntryFromFile(
                     file.FullName,
-                    Path.GetRelativePath(folder.FullName, file.FullName),
+                    Path.GetRelativePath(folder.FullName, file.FullName).Replace('\\', '/'),
                     compressionLevel
                 );
             }
