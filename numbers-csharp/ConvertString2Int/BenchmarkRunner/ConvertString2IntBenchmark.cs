@@ -1,40 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using BenchmarkDotNet.Attributes;
+﻿using BenchmarkDotNet.Attributes;
 using ConvertString2Int;
 
-namespace BenchmarkRunner
+namespace BenchmarkRunner;
+
+[InProcess]
+public class ConvertString2IntBenchmark
 {
-    public class ConvertString2IntBenchmark
+    [Params("3", "2147483647")]
+    public string StrValue { get; set; } = "3";
+
+    [Benchmark]
+    public int BenchmarkIntParse() => int.Parse(StrValue);
+
+    [Benchmark]
+    public int BenchmarkIntTryParse()
     {
-        public string strValue = "3";
-        public int number = 0;
+        int.TryParse(StrValue, out var number);
 
-        [Benchmark]
-        public void BenchmarkIntParse()
-        {
-            number = int.Parse(strValue);
-        }
-
-        [Benchmark]
-        public void BenchmarkIntTryParse()
-        {
-            int.TryParse(strValue, out number);
-        }
-
-        [Benchmark]
-        public void BenchmarkConvertToInt32()
-        {
-            number = Convert.ToInt32(strValue);
-        }
-
-        [Benchmark]
-        public void BenchmarkCustomConvert()
-        {
-            number = CustomConvert.Parse(strValue);
-        }
+        return number;
     }
+
+    [Benchmark]
+    public int BenchmarkConvertToInt32() => Convert.ToInt32(StrValue);
+
+    [Benchmark]
+    public int BenchmarkCustomConvert() => CustomConvert.Parse(StrValue);
 }
