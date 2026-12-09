@@ -1,6 +1,6 @@
-@BackgroundServiceExecuteAsyncAndStartAsync_HostAddress = http://localhost:5114
+@BackgroundServiceExecuteAsyncAndStartAsync_HostAddress = https://localhost:7256
 
-GET {{BackgroundServiceExecuteAsyncAndStartAsync_HostAddress}}/api/stockprices
+GET {{BackgroundServiceExecuteAsyncAndStartAsync_HostAddress}}/api/stockprice
 Accept: application/json
 
 ###
