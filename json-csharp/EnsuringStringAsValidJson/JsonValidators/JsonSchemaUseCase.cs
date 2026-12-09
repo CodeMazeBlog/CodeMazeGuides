@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-using System.Text.Json.Nodes;
 using Json.Schema;
 using JsonValidators.Abstracts;
 
@@ -7,31 +6,26 @@ namespace JsonValidators;
 
 public class JsonSchemaUseCase : IJsonValidator
 {
-    private readonly JsonSchema _desiredJsonSchema;
-
-    public JsonSchemaUseCase()
-    {
-        _desiredJsonSchema = new JsonSchemaBuilder()
-            .Properties(
-                ("name", new JsonSchemaBuilder()
-                    .Type(SchemaValueType.String)
-                    .MinLength(10)
-                ),
-                ("age", new JsonSchemaBuilder()
-                    .Type(SchemaValueType.Integer)
-                )
+    private readonly JsonSchema _desiredJsonSchema = new JsonSchemaBuilder()
+        .Type(SchemaValueType.Object)
+        .Properties(
+            ("name", new JsonSchemaBuilder()
+                .Type(SchemaValueType.String)
+                .MinLength(10)
+            ),
+            ("age", new JsonSchemaBuilder()
+                .Type(SchemaValueType.Integer)
             )
-            .Required("name")
-            .Required("age");
-    }
+        )
+        .Required("name", "age");
 
     public bool IsValid(string jsonString)
     {
         try
         {
-            var jsonNode = JsonNode.Parse(jsonString);
-            var evaluationResults = _desiredJsonSchema.Evaluate(jsonNode);
-            
+            using var jsonDocument = JsonDocument.Parse(jsonString);
+            var evaluationResults = _desiredJsonSchema.Evaluate(jsonDocument.RootElement);
+
             return evaluationResults.IsValid;
         }
         catch (JsonException)
