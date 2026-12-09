@@ -6,6 +6,7 @@ using BenchmarkDotNet.Order;
 
 namespace ConvertHexadecimalToDecimal;
 
+[InProcess]
 [MemoryDiagnoser]
 [RankColumn]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
@@ -34,7 +35,7 @@ public class ConversionExamples
     [Arguments(DecimalValue)]
     public string DecimalToHexUsingBitwiseMethod(int decimalVal)
     {
-        const int hexBaseOffset = 'A' - 0xA; 
+        const int hexBaseOffset = 'A' - 0xA;
         var hexStringLength = (BitOperations.Log2((uint) decimalVal) >> 2) + 1;
 
         return string.Create(hexStringLength, decimalVal, (span, value) =>
