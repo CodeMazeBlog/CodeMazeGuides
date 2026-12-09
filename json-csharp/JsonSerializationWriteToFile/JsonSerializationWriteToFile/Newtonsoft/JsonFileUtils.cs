@@ -31,7 +31,7 @@ public static class JsonFileUtils
         JsonSerializer.CreateDefault(options).Serialize(jsonWriter, obj);
 
         jsonWriter.Flush();
-        stream.Position = 0;
+
         return stream.ToArray();
     }
 

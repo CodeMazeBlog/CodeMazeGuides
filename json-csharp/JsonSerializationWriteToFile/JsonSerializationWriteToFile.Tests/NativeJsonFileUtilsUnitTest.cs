@@ -16,10 +16,10 @@ public class NativeJsonFileUtilsUnitTest
 
         JsonFileUtils.SimpleWrite(colleges, fileName);
 
-        var expctedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
+        var expectedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent, actualContent);
+        Assert.Equal(expectedContent, actualContent);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class NativeJsonFileUtilsUnitTest
 
         JsonFileUtils.PrettyWrite(colleges, fileName);
 
-        var expctedContent = @"[
+        var expectedContent = @"[
   {
     ""Name"": ""Juvenile"",
     ""NoOfStudents"": 300,
@@ -49,7 +49,7 @@ public class NativeJsonFileUtilsUnitTest
 ]";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent.ReplaceLineEndings(), actualContent);
+        Assert.Equal(expectedContent.ReplaceLineEndings(), actualContent);
     }
 
     [Fact]
@@ -60,10 +60,10 @@ public class NativeJsonFileUtilsUnitTest
 
         JsonFileUtils.Utf8BytesWrite(colleges, fileName);
 
-        var expctedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
+        var expectedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent, actualContent);
+        Assert.Equal(expectedContent, actualContent);
     }
 
     [Fact]
@@ -74,10 +74,10 @@ public class NativeJsonFileUtilsUnitTest
 
         JsonFileUtils.StreamWrite(colleges, fileName);
 
-        var expctedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
+        var expectedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent, actualContent);
+        Assert.Equal(expectedContent, actualContent);
     }
 
     [Fact]
@@ -88,10 +88,10 @@ public class NativeJsonFileUtilsUnitTest
 
         await JsonFileUtils.StreamWriteAsync(colleges, fileName);
 
-        var expctedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
+        var expectedContent = @"[{""Name"":""Juvenile"",""NoOfStudents"":300,""IsPublic"":false},{""Name"":""Cambrian"",""NoOfStudents"":650,""IsPublic"":true},{""Name"":""Mapple Leaf"",""NoOfStudents"":450,""IsPublic"":true}]";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent, actualContent);
+        Assert.Equal(expectedContent, actualContent);
     }
 
     [Fact]
@@ -107,9 +107,9 @@ public class NativeJsonFileUtilsUnitTest
 
         JsonFileUtils.WriteDynamicJsonObject(jsonObj, fileName);
 
-        var expctedContent = @"{""Name"":""SunnyDale"",""NoOfStudents"":200,""IsPublic"":true}";
+        var expectedContent = @"{""Name"":""SunnyDale"",""NoOfStudents"":200,""IsPublic"":true}";
 
         var actualContent = File.ReadAllText(fileName);
-        Assert.Equal(expctedContent, actualContent);
+        Assert.Equal(expectedContent, actualContent);
     }
 }
