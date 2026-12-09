@@ -2,7 +2,6 @@ namespace FlatteningNestedCollection.Tests;
 
 public class DataFlattenerUnitTests
 {
-    private readonly Department _defaultDepartment;
     private readonly Department _departmentTwoEmployees = new(
         "IT",
         [
@@ -68,35 +67,39 @@ public class DataFlattenerUnitTests
     ];
 
     [Test]
-    public void GivenFlattenWithSelect_WhenNullDepartment_ThenNull()
+    public void GivenFlattenListOfLists_WhenThreeInnerLists_ThenOneFlatList()
     {
-        var result = DataFlattener.FlattenWithSelect(_defaultDepartment);
+        List<List<int>> listOfLists = [[1, 2], [3], [4, 5, 6]];
 
-        Assert.That(result, Is.Null);
+        var result = DataFlattener.FlattenListOfLists(listOfLists);
+
+        Assert.That(result, Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6 }));
     }
 
     [Test]
-    public void GivenFlattenWithQueryExpression_WhenNullDepartment_ThenEmpty()
+    public void GivenFlattenListOfListsWithQueryExpression_WhenThreeInnerLists_ThenOneFlatList()
     {
-        var result = DataFlattener.FlattenWithQueryExpression(_defaultDepartment);
+        List<List<int>> listOfLists = [[1, 2], [3], [4, 5, 6]];
+
+        var result = DataFlattener.FlattenListOfListsWithQueryExpression(listOfLists);
+
+        Assert.That(result, Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6 }));
+    }
+
+    [Test]
+    public void GivenFlattenWithSelectMany_WhenProjectsAreNull_ThenEmpty()
+    {
+        var result = DataFlattener.FlattenWithSelectMany(_departmentTwoEmployees);
 
         Assert.That(result, Is.Empty);
     }
 
     [Test]
-    public void GivenFlattenWithSelectMany_WhenNullDepartment_ThenNull()
+    public void GivenFlattenComplexWithSelectMany_WhenCertificationsAreNull_ThenEmpty()
     {
-        var result = DataFlattener.FlattenWithSelectMany(_defaultDepartment);
+        var result = DataFlattener.FlattenComplexWithSelectMany(_departmentTwoEmployees);
 
-        Assert.That(result, Is.Null);
-    }
-
-    [Test]
-    public void GivenFlattenComplexWithSelectMany_WhenNullDepartment_ThenNull()
-    {
-        var result = DataFlattener.FlattenComplexWithSelectMany(_defaultDepartment);
-
-        Assert.That(result, Is.Null);
+        Assert.That(result, Is.Empty);
     }
 
     [Test]
@@ -133,5 +136,45 @@ public class DataFlattenerUnitTests
 
         Assert.That(result.Count(), Is.EqualTo(4));
         Assert.That(result, Is.EqualTo(_departmentTwoEmployeesFourCertificatesFlattened));
+    }
+
+    private readonly OrgUnit _company = new("Company",
+    [
+        new("Engineering",
+        [
+            new("Backend", []),
+            new("Frontend", [])
+        ]),
+        new("Human Resources", [])
+    ]);
+
+    private readonly string[] _companyInPreOrder = ["Company", "Engineering", "Backend", "Frontend", "Human Resources"];
+
+    [Test]
+    public void GivenFlattenRecursively_WhenThreeLevels_ThenEveryUnitInPreOrder()
+    {
+        var result = DataFlattener.FlattenRecursively(_company).Select(unit => unit.Name);
+
+        Assert.That(result, Is.EqualTo(_companyInPreOrder));
+    }
+
+    [Test]
+    public void GivenFlattenWithStack_WhenThreeLevels_ThenEveryUnitInPreOrder()
+    {
+        var result = DataFlattener.FlattenWithStack(_company).Select(unit => unit.Name);
+
+        Assert.That(result, Is.EqualTo(_companyInPreOrder));
+    }
+
+    [Test]
+    public void GivenFlattenWithStack_WhenTenThousandLevels_ThenEveryUnit()
+    {
+        var unit = new OrgUnit("Level 0", []);
+        for (var level = 1; level < 10_000; level++)
+        {
+            unit = new OrgUnit($"Level {level}", [unit]);
+        }
+
+        Assert.That(DataFlattener.FlattenWithStack(unit).Count(), Is.EqualTo(10_000));
     }
 }
