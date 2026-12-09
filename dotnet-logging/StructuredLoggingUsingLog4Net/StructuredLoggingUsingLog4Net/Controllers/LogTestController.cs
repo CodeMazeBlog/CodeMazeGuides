@@ -20,6 +20,8 @@ namespace StructuredLoggingUsingLog4Net.Controllers
             _logger.Info("This is an informational log.");
             _logger.Error("This is an error log.");
             _logger.Info(new { id = 1, name = "John" });
+            LogicalThreadContext.Properties["userId"] = 42;
+            _logger.Warn(new { orderId = 7, total = 19.99m });
 
             return Ok("Test success!");
         }
