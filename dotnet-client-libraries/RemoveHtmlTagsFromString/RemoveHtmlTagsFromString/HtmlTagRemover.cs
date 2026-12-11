@@ -6,11 +6,21 @@ using System.Xml.Linq;
 
 namespace RemoveHtmlTagsFromString;
 
-public class HtmlTagRemover
+public partial class HtmlTagRemover
 {
     public static string UseRegularExpression(string input)
     {
         var result = Regex.Replace(input, "<.*?>", string.Empty);
+
+        return result;
+    }
+
+    [GeneratedRegex("<.*?>")]
+    private static partial Regex HtmlTagRegex();
+
+    public static string UseGeneratedRegex(string input)
+    {
+        var result = HtmlTagRegex().Replace(input, string.Empty);
 
         return result;
     }
@@ -39,7 +49,6 @@ public class HtmlTagRemover
         var parser = new HtmlParser();
         var document = parser.ParseDocument(input);
         var result = document.Body!.TextContent;
-        result = WebUtility.HtmlDecode(result);
 
         return result;
     }
