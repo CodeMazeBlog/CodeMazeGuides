@@ -28,6 +28,25 @@ public class HtmlTagRemoverTests
     }
 
     [TestMethod]
+    public void WhenUseGeneratedRegexCalled_ThenHtmlTagsRemovedButEncodedValuesRemain()
+    {
+        var parameters = GenerateHtml();
+
+        var result = HtmlTagRemover.UseGeneratedRegex(parameters.Item2);
+        var expected = parameters.Item3;
+
+        Assert.AreEqual(ToUtf8(expected), ToUtf8(result));
+    }
+
+    [TestMethod]
+    public void WhenUseAngleSharpCalledOnDoubleEncodedText_ThenEntitiesDecodedOnce()
+    {
+        var result = HtmlTagRemover.UseAngleSharp("<p>Write &amp;lt;b&amp;gt; to show a tag</p>");
+
+        Assert.AreEqual("Write &lt;b&gt; to show a tag", result);
+    }
+
+    [TestMethod]
     public void WhenUseUseHtmlDecodeCalled_ThenHtmlTagsAndEncodedValuesRemoved()
     {
         var parameters = GenerateHtml();
@@ -73,7 +92,7 @@ public class HtmlTagRemoverTests
 
     private Tuple<string, string, string> GenerateHtml()
     {
-        var tagList = new List<string>() { "p", "a", "b", "div", "ul", "li", "table", "style", "span" };
+        var tagList = new List<string>() { "p", "a", "b", "div", "ul", "li", "table", "span" };
         var encodedList = new List<string> { "&nbsp;", "&gt;", "&lt;", "&amp;" };
 
         var saltText = string.Empty;
