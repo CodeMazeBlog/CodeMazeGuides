@@ -46,5 +46,54 @@ namespace Tests
             _mockConsoleService.Verify(m => m.WriteLine("Press 'x' to stop!"), Times.AtLeastOnce());
             _mockConsoleService.Verify(m => m.WriteLine("Process stopped"), Times.Once());
         }
+
+        [TestCase('s', ConsoleKey.S, false, false, false, "S")]
+        [TestCase('S', ConsoleKey.S, true, false, false, "Shift+S")]
+        [TestCase('\u0013', ConsoleKey.S, false, false, true, "Control+S")]
+        [TestCase('\0', ConsoleKey.RightArrow, true, true, true, "Alt+Shift+Control+RightArrow")]
+        public void WhenKeyHasModifiers_ThenDescribeKeyListsThem(
+            char keyChar, ConsoleKey key, bool shift, bool alt, bool control, string expected)
+        {
+            var keyInfo = new ConsoleKeyInfo(keyChar, key, shift, alt, control);
+
+            Assert.That(ConsoleApp.DescribeKey(keyInfo), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void WhenEscIsPressed_ThenModifierLoopStops()
+        {
+            _mockConsoleService.SetupSequence(m => m.ReadKey(true))
+                .Returns(new ConsoleKeyInfo('S', ConsoleKey.S, true, false, false))
+                .Returns(new ConsoleKeyInfo('\u001b', ConsoleKey.Escape, false, false, false));
+
+            _app.ModifierKeysUse();
+
+            _mockConsoleService.Verify(m => m.WriteLine("You pressed: Shift+S"), Times.Once());
+            _mockConsoleService.Verify(m => m.WriteLine("You pressed: Escape"), Times.Once());
+            _mockConsoleService.Verify(m => m.ReadKey(true), Times.Exactly(2));
+        }
+
+        [Test]
+        public void WhenInputIsRedirected_ThenPressAnyKeyDoesNotReadKey()
+        {
+            _mockConsoleService.Setup(m => m.IsInputRedirected).Returns(true);
+
+            _app.PressAnyKeyToContinue();
+
+            _mockConsoleService.Verify(m => m.ReadKey(It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void WhenInputIsNotRedirected_ThenPressAnyKeyWaitsForOneKey()
+        {
+            _mockConsoleService.Setup(m => m.IsInputRedirected).Returns(false);
+            _mockConsoleService.Setup(m => m.ReadKey(true))
+                .Returns(new ConsoleKeyInfo(' ', ConsoleKey.Spacebar, false, false, false));
+
+            _app.PressAnyKeyToContinue();
+
+            _mockConsoleService.Verify(m => m.WriteLine("Press any key to continue..."), Times.Once());
+            _mockConsoleService.Verify(m => m.ReadKey(true), Times.Once());
+        }
     }
 }

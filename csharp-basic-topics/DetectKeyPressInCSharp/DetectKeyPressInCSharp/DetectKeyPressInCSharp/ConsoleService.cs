@@ -20,6 +20,14 @@
             }
         }
 
+        public bool IsInputRedirected
+        {
+            get
+            {
+                return Console.IsInputRedirected;
+            }
+        }
+
         public void Clear()
         {
             Console.Clear();
