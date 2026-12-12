@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System;
 using Xunit;
 
@@ -98,4 +99,50 @@ public class JsonSerializeExceptionsUnitTest
             Assert.NotEmpty(json);
         }
     }
+
+    [Fact]
+    public void GivenExceptionThatWasNeverThrown_WhenSerializedByJsonSerializer_ThenSucceeds()
+    {
+        var exception = new InvalidOperationException("Bad operation");
+
+        var json = JsonSerializer.Serialize(exception);
+
+        Assert.Contains("\"TargetSite\":null", json);
+    }
+
+    [Fact]
+    public void GivenDerivedExceptionVariable_WhenSerializedBySimpleExceptionConverter_ThenConverterIsUsed()
+    {
+        try
+        {
+            throw new CustomException("Custom error", "Try later");
+        }
+        catch (CustomException ex)
+        {
+            JsonSerializerOptions options = new(JsonSerializerOptions.Default);
+            options.Converters.Add(new SimpleExceptionConverter());
+
+            var json = JsonSerializer.Serialize(ex, options);
+
+            Assert.Equal("{\"Error\":\"Custom error\",\"Type\":\"CustomException\"}", json);
+        }
+    }
+
+    [Fact]
+    public void GivenExceptionClassWithJsonConverterAttribute_WhenSerialized_ThenConverterIsUsed()
+    {
+        try
+        {
+            throw new AttributedException("Attributed error");
+        }
+        catch (AttributedException ex)
+        {
+            var json = JsonSerializer.Serialize(ex);
+
+            Assert.Equal("{\"Error\":\"Attributed error\",\"Type\":\"AttributedException\"}", json);
+        }
+    }
+
+    [JsonConverter(typeof(SimpleExceptionConverter))]
+    public class AttributedException(string message) : Exception(message);
 }
