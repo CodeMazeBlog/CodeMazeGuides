@@ -1,27 +1,17 @@
 ﻿using Dapper;
 using HandlingCommandTimeoutWithDapper.Context;
-using HandlingCommandTimeoutWithDapper.Contracts;
 using HandlingCommandTimeoutWithDapper.Model;
 
-namespace HandlingCommandTimeoutWithDapper.Repository
+namespace HandlingCommandTimeoutWithDapper.Repository;
+
+public class EmployeeRepository(DapperContext context)
 {
-    public class EmployeeRepository : IEmployeeRepository
+    public async Task<IEnumerable<Employee>> GetEmployees()
     {
-        private const int TimeoutInSeconds = 50;
+        const string query = "SELECT * FROM Employee";
 
-        private readonly DapperContext _context;
+        using var connection = context.CreateConnection();
 
-        public EmployeeRepository(DapperContext context) => _context = context;
-
-        public async Task<IEnumerable<Employee>> GetEmployees()
-        {
-            SqlMapper.Settings.CommandTimeout = TimeoutInSeconds;
-            string query = @"SELECT * FROM Employee";
-
-            using var connection = _context.CreateConnectionWithoutTimeout();
-            var employees = await connection.QueryAsync<Employee>(query);
-
-            return employees;
-        }
+        return await connection.QueryAsync<Employee>(query);
     }
 }

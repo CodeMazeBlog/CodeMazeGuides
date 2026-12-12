@@ -1,37 +1,38 @@
 ﻿using Dapper;
 using HandlingCommandTimeoutWithDapper.Context;
-using HandlingCommandTimeoutWithDapper.Contracts;
 using HandlingCommandTimeoutWithDapper.Model;
 
-namespace HandlingCommandTimeoutWithDapper.Repository
+namespace HandlingCommandTimeoutWithDapper.Repository;
+
+public class CompanyRepository(DapperContext context)
 {
-    public class CompanyRepository : ICompanyRepository
+    public async Task<Company?> GetCompanyWithTimeoutInConnectionString(Guid id)
     {
-        private const int TimeoutInSeconds = 5;
+        const string query = "SELECT * FROM Company WHERE Id = @Id";
 
-        private readonly DapperContext _context;
+        using var connection = context.CreateConnectionWithCommandTimeout();
 
-        public CompanyRepository(DapperContext context) => _context = context;
+        return await connection.QuerySingleOrDefaultAsync<Company>(query, new { id });
+    }
 
-        public async Task<Company> GetCompanyWithTimeoutInConnectionString(Guid id)
-        {
-            string query = @"SELECT * FROM Company WHERE Id = @Id";
+    private const int TimeoutInSeconds = 5;
 
-            using var connection = _context.CreateConnectionWithTimeout();
-            var company = await connection.QuerySingleOrDefaultAsync<Company>(query, new { id });
+    public async Task<IEnumerable<Company>> GetCompaniesWithTimeoutInQueryMultiple()
+    {
+        const string query = "SELECT * FROM Company";
 
-            return company;
-        }
+        using var connection = context.CreateConnection();
+        using var multipleResult = await connection.QueryMultipleAsync(query, commandTimeout: TimeoutInSeconds);
 
-        public async Task<IEnumerable<Company>> GetCompaniesWithTimeoutInInQueryMultiple()
-        {
-            string query = @"SELECT * FROM Company";
+        return await multipleResult.ReadAsync<Company>();
+    }
 
-            using var connection = _context.CreateConnectionWithoutTimeout();
-            var multipleResult = await connection.QueryMultipleAsync(query, commandTimeout: TimeoutInSeconds);
-            var companies = await multipleResult.ReadAsync<Company>();
+    public async Task<IEnumerable<Company>> GetCompaniesWithSlowQuery()
+    {
+        const string query = "WAITFOR DELAY '00:00:03'; SELECT * FROM Company";
 
-            return companies;
-        }
+        using var connection = context.CreateConnection();
+
+        return await connection.QueryAsync<Company>(query, commandTimeout: 1);
     }
 }
