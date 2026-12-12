@@ -1,7 +1,6 @@
-﻿namespace DependencyInjectionWithConstructorParameters
+﻿namespace DependencyInjectionWithConstructorParameters;
+
+public class CowOptions
 {
-    public class CowOptions
-    {
-        public string CowSound { get; set; }
-    }
+    public string CowSound { get; set; } = string.Empty;
 }

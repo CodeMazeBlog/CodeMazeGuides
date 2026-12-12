@@ -1,7 +1,6 @@
-﻿namespace DependencyInjectionWithConstructorParameters
+﻿namespace DependencyInjectionWithConstructorParameters;
+
+public interface IAnimalSoundService
 {
-    public interface IAnimalSoundService
-    {
-        void Play();
-    }
+    void Play();
 }
