@@ -6,8 +6,11 @@ namespace JsonSerializationWriteToFile.Native;
 
 public static class JsonFileUtils
 {
-    private static readonly JsonSerializerOptions _options 
+    private static readonly JsonSerializerOptions _options
         = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+
+    private static readonly JsonSerializerOptions _prettyOptions
+        = new(_options) { WriteIndented = true };
 
     public static void SimpleWrite(object obj, string fileName)
     {
@@ -18,11 +21,7 @@ public static class JsonFileUtils
 
     public static void PrettyWrite(object obj, string fileName)
     {
-        var options = new JsonSerializerOptions(_options) 
-        { 
-            WriteIndented = true 
-        };
-        var jsonString = JsonSerializer.Serialize(obj, options);
+        var jsonString = JsonSerializer.Serialize(obj, _prettyOptions);
 
         File.WriteAllText(fileName, jsonString);
     }
@@ -37,15 +36,13 @@ public static class JsonFileUtils
     public static void StreamWrite(object obj, string fileName)
     {
         using var fileStream = File.Create(fileName);
-        using var utf8JsonWriter = new Utf8JsonWriter(fileStream);
 
-        JsonSerializer.Serialize(utf8JsonWriter, obj, _options);
+        JsonSerializer.Serialize(fileStream, obj, _options);
     }
 
     public static async Task StreamWriteAsync(object obj, string fileName)
     {
         await using var fileStream = File.Create(fileName);
-        await using var utf8JsonWriter = new Utf8JsonWriter(fileStream);
 
         await JsonSerializer.SerializeAsync(fileStream, obj, _options);
     }
