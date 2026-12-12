@@ -3,8 +3,8 @@ using BenchmarkDotNet.Order;
 
 namespace RemoveHtmlTagsFromString;
 
+[InProcess]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-[Config(typeof(AntiVirusFriendlyConfig))]
 [MemoryDiagnoser]
 public class RemoveHtmlTagBenchmark
 {
@@ -17,32 +17,20 @@ public class RemoveHtmlTagBenchmark
     }
 
     [Benchmark(Description = "UseRegularExpression")]
-    public void Benchmark_UseRegularExpression()
-    {
-        HtmlTagRemover.UseRegularExpression(HTML_TEXT);
-    }
+    public string Benchmark_UseRegularExpression() => HtmlTagRemover.UseRegularExpression(HTML_TEXT);
+
+    [Benchmark(Description = "UseGeneratedRegex")]
+    public string Benchmark_UseGeneratedRegex() => HtmlTagRemover.UseGeneratedRegex(HTML_TEXT);
 
     [Benchmark(Description = "UseHtmlDecode")]
-    public void Benchmark_UseHtmlDecode()
-    {
-        HtmlTagRemover.UseHtmlDecode(HTML_TEXT);
-    }
+    public string Benchmark_UseHtmlDecode() => HtmlTagRemover.UseHtmlDecode(HTML_TEXT);
 
     [Benchmark(Description = "UseHtmlAgilityPack")]
-    public void Benchmark_UseHtmlAgilityPack()
-    {
-        HtmlTagRemover.UseHtmlAgilityPack(HTML_TEXT);
-    }
+    public string Benchmark_UseHtmlAgilityPack() => HtmlTagRemover.UseHtmlAgilityPack(HTML_TEXT);
 
     [Benchmark(Description = "UseAngleSharp")]
-    public void Benchmark_UseAngleSharp()
-    {
-        HtmlTagRemover.UseAngleSharp(HTML_TEXT);
-    }
+    public string Benchmark_UseAngleSharp() => HtmlTagRemover.UseAngleSharp(HTML_TEXT);
 
     [Benchmark(Description = "UseXmlXElement")]
-    public void Benchmark_UseXmlXElement()
-    {
-        HtmlTagRemover.UseXmlXElement(HTML_TEXT);
-    }
+    public string Benchmark_UseXmlXElement() => HtmlTagRemover.UseXmlXElement(HTML_TEXT);
 }
