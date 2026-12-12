@@ -9,13 +9,8 @@ namespace CancellationIAsyncEnumerable
     {
         static async Task Main(string[] args)
         {
-            await IndefinitelyRunningMethod();
-
+            // IndefinitelyRunningMethod() and CompilerGeneratingExample() never finish, so Main runs the cancelled version only.
             await IndefinitelyRunningMethodCancelled();
-
-            await CompilerGeneratingExample();
-
-            await IndefinitelyRunningWrappedMethodCancelled();
         }
 
         public static async Task IndefinitelyRunningMethod()
