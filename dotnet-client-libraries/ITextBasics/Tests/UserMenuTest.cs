@@ -36,7 +36,7 @@ namespace Tests
 
             userMenu.DisplayOptions();
             IConsoleLineCounter consoleLineCounter = console;
-            Assert.AreEqual(consoleLineCounter.NumberOfLines, 8);
+            Assert.AreEqual(8, consoleLineCounter.NumberOfLines);
         }
     }
 }
