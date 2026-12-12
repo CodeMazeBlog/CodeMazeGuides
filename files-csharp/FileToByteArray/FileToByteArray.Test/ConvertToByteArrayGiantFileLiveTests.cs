@@ -8,90 +8,84 @@ public class ConvertToByteArrayGiantFileLiveTests(LiveTestGiantFileFixture fixtu
     [Fact]
     public void GivenGiantFileWithLengthExceedingMaxArray_WhenConvertingUsingReadAllBytes_ThenThrowsIOException()
     {
-        var action = () => _ = File.ReadAllBytes(fixture.GiantTestFile);
-
-        action.Should().Throw<IOException>();
+        Assert.Throws<IOException>(() => _ = File.ReadAllBytes(fixture.GiantTestFile));
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertingUsingReadAllBytesAsync_ThenThrowsIOException()
     {
-        var func = async () => _ = await File.ReadAllBytesAsync(fixture.GiantTestFile);
-
-        await func.Should().ThrowAsync<IOException>();
+        await Assert.ThrowsAsync<IOException>(async () => _ = await File.ReadAllBytesAsync(fixture.GiantTestFile));
     }
 
     [Fact]
     public void
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingPooledArray_ThenThrowsArgumentOutOfRangeException()
     {
-        var action = () =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             var (array, _) = ToByteArrayMethods.ConvertToPooledArray(fixture.GiantTestFile);
             ArrayPool<byte>.Shared.Return(array);
-        };
-
-        action.Should().Throw<ArgumentOutOfRangeException>();
+        });
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingMemoryStreamAsync_ThenThrowsArgumentOutOfRangeException()
     {
-        var func = async () => { _ = await ToByteArrayMethods.ConvertUsingMemoryStreamAsync(fixture.GiantTestFile); };
+        var ex = await Assert.ThrowsAnyAsync<Exception>(async () =>
+        {
+            _ = await ToByteArrayMethods.ConvertUsingMemoryStreamAsync(fixture.GiantTestFile);
+        });
 
-        await func.Should().ThrowAsync<Exception>().Where(ex =>
-            ex.GetType() == typeof(OutOfMemoryException) ||
-            ex.GetType() == typeof(IOException)
-        );
+        Assert.True(ex is OutOfMemoryException or IOException);
     }
 
     [Fact]
     public void
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingPooledWriter_ThenThrowsArgumentOutOfRangeException()
     {
-        var action = () => { _ = ToByteArrayMethods.ConvertUsingPooledWriter(fixture.GiantTestFile); };
-
-        action.Should().Throw<ArgumentOutOfRangeException>();
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            _ = ToByteArrayMethods.ConvertUsingPooledWriter(fixture.GiantTestFile);
+        });
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingPooledWriterAsync_ThenThrowsArgumentOutOfRangeException()
     {
-        var func = async () => { _ = await ToByteArrayMethods.ConvertUsingPooledWriterAsync(fixture.GiantTestFile); };
-
-        await func.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+        {
+            _ = await ToByteArrayMethods.ConvertUsingPooledWriterAsync(fixture.GiantTestFile);
+        });
     }
 
     [Fact]
     public void
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingMemoryStream_ThenThrowsException()
     {
-        var action = () => { _ = ToByteArrayMethods.ConvertUsingMemoryStream(fixture.GiantTestFile); };
+        var ex = Assert.ThrowsAny<Exception>(() =>
+        {
+            _ = ToByteArrayMethods.ConvertUsingMemoryStream(fixture.GiantTestFile);
+        });
 
-        action.Should().Throw<Exception>().Where(ex =>
-            ex.GetType() == typeof(OutOfMemoryException) ||
-            ex.GetType() == typeof(IOException)
-        );
+        Assert.True(ex is OutOfMemoryException or IOException);
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenGiantFileWithLengthExceedingMaxArray_WhenConvertUsingPooledArrayAsync_ThenThrowsArgumentOutOfRangeException()
     {
-        var func = async () =>
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
         {
             var (array, _) = await ToByteArrayMethods.ConvertToPooledArrayAsync(fixture.GiantTestFile);
             ArrayPool<byte>.Shared.Return(array);
-        };
-
-        await func.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        });
     }
 
     [Fact]
-    public async void GivenGiantFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
+    public async Task GivenGiantFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksMemoryMapped(fixture.GiantTestFile,
@@ -102,13 +96,12 @@ public class ConvertToByteArrayGiantFileLiveTests(LiveTestGiantFileFixture fixtu
         }
 
         md5Hasher.TransformFinalBlock([], 0, 0);
-        var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.GiantTestFileHash);
+        Assert.Equal(fixture.GiantTestFileHash, md5Hasher.Hash);
     }
 
     [Fact]
-    public async void GivenGiantFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
+    public async Task GivenGiantFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksFileStream(fixture.GiantTestFile,
@@ -119,8 +112,7 @@ public class ConvertToByteArrayGiantFileLiveTests(LiveTestGiantFileFixture fixtu
         }
 
         md5Hasher.TransformFinalBlock([], 0, 0);
-        var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.GiantTestFileHash);
+        Assert.Equal(fixture.GiantTestFileHash, md5Hasher.Hash);
     }
 }

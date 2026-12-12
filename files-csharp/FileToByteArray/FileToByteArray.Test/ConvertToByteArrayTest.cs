@@ -7,15 +7,15 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
     {
         var bytes = File.ReadAllBytes(fixture.SmallTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.SmallTestFileExpectedBytes);
+        Assert.Equal(fixture.SmallTestFileExpectedBytes, bytes);
     }
 
     [Fact]
-    public async void GivenFile_WhenConvertingUsingReadAllBytesAsync_ThenReturnsCorrectContent()
+    public async Task GivenFile_WhenConvertingUsingReadAllBytesAsync_ThenReturnsCorrectContent()
     {
         var bytes = await File.ReadAllBytesAsync(fixture.SmallTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.SmallTestFileExpectedBytes);
+        Assert.Equal(fixture.SmallTestFileExpectedBytes, bytes);
     }
 
     [Fact]
@@ -23,15 +23,15 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
     {
         var bytes = ToByteArrayMethods.ConvertUsingMemoryStream(fixture.SmallTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.SmallTestFileExpectedBytes);
+        Assert.Equal(fixture.SmallTestFileExpectedBytes, bytes);
     }
 
     [Fact]
-    public async void GivenFile_WhenConvertUsingMemoryStreamAsync_ThenReturnsCorrectContent()
+    public async Task GivenFile_WhenConvertUsingMemoryStreamAsync_ThenReturnsCorrectContent()
     {
         var bytes = await ToByteArrayMethods.ConvertUsingMemoryStreamAsync(fixture.SmallTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.SmallTestFileExpectedBytes);
+        Assert.Equal(fixture.SmallTestFileExpectedBytes, bytes);
     }
 
     [Fact]
@@ -39,15 +39,15 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
     {
         var bytes = ToByteArrayMethods.ConvertUsingMemoryStream(fixture.LargeTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.LargeTestFileExpectedBytes);
+        Assert.Equal(fixture.LargeTestFileExpectedBytes, bytes);
     }
 
     [Fact]
-    public async void GivenLargeFileExceedingBufferSize_WhenConvertUsingMemoryStreamAsync_ThenReturnsCorrectContent()
+    public async Task GivenLargeFileExceedingBufferSize_WhenConvertUsingMemoryStreamAsync_ThenReturnsCorrectContent()
     {
         var bytes = await ToByteArrayMethods.ConvertUsingMemoryStreamAsync(fixture.LargeTestFile);
 
-        bytes.Should().BeEquivalentTo(fixture.LargeTestFileExpectedBytes);
+        Assert.Equal(fixture.LargeTestFileExpectedBytes, bytes);
     }
 
 
@@ -60,7 +60,7 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         {
             (rentedArray, var length) = ToByteArrayMethods.ConvertToPooledArray(fixture.LargeTestFile);
 
-            rentedArray.AsSpan(0, length).Should().Equal(fixture.LargeTestFileExpectedBytes);
+            Assert.Equal(fixture.LargeTestFileExpectedBytes, rentedArray.AsSpan(0, length).ToArray());
         }
         finally
         {
@@ -72,7 +72,7 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenLargeFileExceedingBufferSize_WhenConvertingUsingPooledArrayAsync_ThenReturnsCorrectContent()
     {
         byte[]? rentedArray = null;
@@ -80,7 +80,7 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         {
             (rentedArray, var length) = await ToByteArrayMethods.ConvertToPooledArrayAsync(fixture.LargeTestFile);
 
-            rentedArray.AsSpan(0, length).Should().Equal(fixture.LargeTestFileExpectedBytes);
+            Assert.Equal(fixture.LargeTestFileExpectedBytes, rentedArray.AsSpan(0, length).ToArray());
         }
         finally
         {
@@ -97,20 +97,20 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
     {
         var bytes = ToByteArrayMethods.ConvertUsingPooledWriter(fixture.LargeTestFile);
 
-        bytes.Should().Equal(fixture.LargeTestFileExpectedBytes);
+        Assert.Equal(fixture.LargeTestFileExpectedBytes, bytes);
     }
 
     [Fact]
-    public async void
+    public async Task
         GivenLargeFileExceedingBufferSize_WhenConvertingUsingPooledWriterAsync_ThenReturnsCorrectContent()
     {
         var bytes = await ToByteArrayMethods.ConvertUsingPooledWriterAsync(fixture.LargeTestFile);
 
-        bytes.Should().Equal(fixture.LargeTestFileExpectedBytes);
+        Assert.Equal(fixture.LargeTestFileExpectedBytes, bytes);
     }
 
     [Fact]
-    public async void GivenSmallFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
+    public async Task GivenSmallFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksMemoryMapped(fixture.SmallTestFile,
@@ -122,11 +122,11 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         md5Hasher.TransformFinalBlock([], 0, 0);
         var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.SmallTestFileHash);
+        Assert.Equal(fixture.SmallTestFileHash, hash);
     }
 
     [Fact]
-    public async void GivenLargeFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
+    public async Task GivenLargeFile_WhenCallingConvertInChunksMemoryMapped_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksMemoryMapped(fixture.LargeTestFile,
@@ -138,11 +138,11 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         md5Hasher.TransformFinalBlock([], 0, 0);
         var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.LargeTestFileHash);
+        Assert.Equal(fixture.LargeTestFileHash, hash);
     }
 
     [Fact]
-    public async void GivenFile_WhenCallingConvertInChunksMemoryMappedWithGreaterThanMaxArrayChunkSize_ThenThrowsArgumentException()
+    public async Task GivenFile_WhenCallingConvertInChunksMemoryMappedWithGreaterThanMaxArrayChunkSize_ThenThrowsArgumentException()
     {
         var func = async () =>
         {
@@ -158,11 +158,11 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
             return md5Hasher.Hash;
         };
 
-        await func.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(func);
     }
 
     [Fact]
-    public async void GivenSmallFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
+    public async Task GivenSmallFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksFileStream(fixture.SmallTestFile,
@@ -174,11 +174,11 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         md5Hasher.TransformFinalBlock([], 0, 0);
         var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.SmallTestFileHash);
+        Assert.Equal(fixture.SmallTestFileHash, hash);
     }
 
     [Fact]
-    public async void GivenLargeFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
+    public async Task GivenLargeFile_WhenCallingConvertInChunksFileStream_ThenReturnsCorrectContent()
     {
         using var md5Hasher = MD5.Create();
         await foreach (var chunk in ToByteArrayMethods.ConvertInChunksFileStream(fixture.LargeTestFile,
@@ -190,11 +190,11 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
         md5Hasher.TransformFinalBlock([], 0, 0);
         var hash = md5Hasher.Hash;
 
-        hash.Should().BeEquivalentTo(fixture.LargeTestFileHash);
+        Assert.Equal(fixture.LargeTestFileHash, hash);
     }
 
     [Fact]
-    public async void GivenFile_WhenCallingConvertInChunksFileStreamWithGreaterThanMaxArrayChunkSize_ThenThrowsArgumentException()
+    public async Task GivenFile_WhenCallingConvertInChunksFileStreamWithGreaterThanMaxArrayChunkSize_ThenThrowsArgumentException()
     {
         var func = async () =>
         {
@@ -210,6 +210,6 @@ public sealed class ConvertToByteArrayTest(TestFilesFixture fixture) : IClassFix
             return md5Hasher.Hash;
         };
 
-        await func.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(func);
     }
 }

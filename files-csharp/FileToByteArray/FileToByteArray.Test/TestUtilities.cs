@@ -4,8 +4,6 @@ namespace FileToByteArray.Test;
 
 public static class TestUtilities
 {
-    public static GenericCollectionAssertions<T> Should<T>(this Span<T> span) => span.ToArray().Should();
-
     public static byte[] GenerateTestFile(string fileName, long fileLength)
     {
         using var span = SpanOwner<byte>.Allocate(1024 * 8);
