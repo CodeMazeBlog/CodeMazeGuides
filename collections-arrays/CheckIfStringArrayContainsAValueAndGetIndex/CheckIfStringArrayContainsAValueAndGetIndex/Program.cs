@@ -1,12 +1,4 @@
 ﻿using BenchmarkDotNet.Running;
+using CheckIfStringArrayContainsAValueAndGetIndex;
 
-namespace CheckIfStringArrayContainsAValueAndGetIndex
-{
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            BenchmarkRunner.Run<CheckMethodsBenchMark>();
-        }
-    }
-}
+BenchmarkRunner.Run<CheckMethodsBenchMark>();

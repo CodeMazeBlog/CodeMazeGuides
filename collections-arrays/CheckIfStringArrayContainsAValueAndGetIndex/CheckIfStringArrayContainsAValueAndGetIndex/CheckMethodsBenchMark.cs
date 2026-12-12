@@ -1,63 +1,69 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
 
-namespace CheckIfStringArrayContainsAValueAndGetIndex
+namespace CheckIfStringArrayContainsAValueAndGetIndex;
+
+[InProcess]
+[MemoryDiagnoser]
+[Orderer(SummaryOrderPolicy.FastestToSlowest)]
+public class CheckMethodsBenchMark
 {
-    [MemoryDiagnoser]
-    [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-    public class CheckMethodsBenchMark
+    private const string Value = "jane doe";
+    private string[] _stringArray = [];
+
+    [GlobalSetup]
+    public void Setup()
     {
-        private readonly string[] _stringArray = GenerateBenchMarkArray.CreateArray();
-        private const string Value = "jane doe";
+        _stringArray = [.. Enumerable.Range(1, 999).Select(i => $"item {i}"), Value];
+    }
 
-        [Benchmark]
-        public int ForLoop()
+    [Benchmark]
+    public int ForLoop()
+    {
+        int index = -1;
+        for (int i = 0; i < _stringArray.Length; i++)
         {
-            int index = -1;
-            for (int i = 0; i < _stringArray.Length; i++)
+            if (_stringArray[i] == Value)
             {
-                if (_stringArray[i] == Value)
-                {
-                    index = i;
-                    break;
-                }
+                index = i;
+                break;
             }
-
-            return index;
         }
 
-        [Benchmark]
-        public int ForEachLoop()
+        return index;
+    }
+
+    [Benchmark]
+    public int ForEachLoop()
+    {
+        int index = -1;
+        int step = 0;
+        foreach (var item in _stringArray)
         {
-            int index = -1;
-            int step = 0;
-            foreach (var item in _stringArray)
+            if (item == Value)
             {
-                if (item == Value)
-                {
-                    index = step;
-                    break;
-                }
-                step++;
+                index = step;
+                break;
             }
-
-            return index;
+            step++;
         }
 
-        [Benchmark]
-        public int ArrayIndexOf()
-        {
-            int index = Array.IndexOf(_stringArray, Value);
+        return index;
+    }
 
-            return index;
-        }
+    [Benchmark]
+    public int ArrayIndexOf()
+    {
+        int index = Array.IndexOf(_stringArray, Value);
 
-        [Benchmark]
-        public int ArrayFindIndex()
-        {
-            int index = Array.FindIndex(_stringArray, str => str == Value);
+        return index;
+    }
 
-            return index;
-        }
+    [Benchmark]
+    public int ArrayFindIndex()
+    {
+        int index = Array.FindIndex(_stringArray, str => str == Value);
+
+        return index;
     }
 }
