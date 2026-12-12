@@ -1,109 +1,160 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Globalization;
+using ConvertString2Int;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace ConvertString2IntTests
+namespace ConvertString2IntTests;
+
+[TestClass]
+public class ConvertString2IntTests
 {
-    [TestClass]
-    public class ConvertString2IntTests
+    [TestMethod]
+    public void GivenString_WhenConvertedWithIntParse_ThenReturnInt()
     {
-        [TestMethod]
-        public void GivenString_WhenConvertedWithIntParse_ThenReturnInt()
-        {
-            var number = 3;
-            var stringValue = "3";
+        var number = 3;
+        var stringValue = "3";
 
-            var numberConvertedFromString = int.Parse(stringValue);
+        var numberConvertedFromString = int.Parse(stringValue);
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
 
-        [TestMethod]
-        public void GivenStringNotANumber_WhenConvertedWithIntParse_ThenThrowsException()
-        {
-            var stringValue = "NotANumber";
-            var numberConvertedFromString = 0;
+    [TestMethod]
+    public void GivenStringNotANumber_WhenConvertedWithIntParse_ThenThrowsFormatException()
+    {
+        var stringValue = "NotANumber";
 
-            Assert.ThrowsException<FormatException>(() => numberConvertedFromString = int.Parse(stringValue));
-        }
+        Assert.ThrowsExactly<FormatException>(() => int.Parse(stringValue));
+    }
 
-        [TestMethod]
-        public void GivenString3_WhenConvertedWithIntTryParse_ThenReturnInt()
-        {
-            var number = 3;
-            var stringValue = "3";
-            var numberConvertedFromString = 0;
+    [TestMethod]
+    public void GivenNull_WhenConvertedWithIntParse_ThenThrowsArgumentNullException()
+    {
+        string? stringValue = null;
 
-            int.TryParse(stringValue, out numberConvertedFromString);
+        Assert.ThrowsExactly<ArgumentNullException>(() => int.Parse(stringValue!));
+    }
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
-        
-        [TestMethod]
-        public void GivenStringNotANumber_WhenConvertedWithIntTryParse_ThenReturn0()
-        {
-            var number = 0;
-            var stringValue = "NotANumber";
-            var numberConvertedFromString = 0;
+    [TestMethod]
+    public void GivenStringAboveIntMaxValue_WhenConvertedWithIntParse_ThenThrowsOverflowException()
+    {
+        var stringValue = "2147483648";
 
-            int.TryParse(stringValue, out numberConvertedFromString);
+        Assert.ThrowsExactly<OverflowException>(() => int.Parse(stringValue));
+    }
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+    [TestMethod]
+    public void GivenString3_WhenConvertedWithIntTryParse_ThenReturnInt()
+    {
+        var number = 3;
+        var stringValue = "3";
 
-        [TestMethod]
-        public void GivenStringEmpty_WhenConvertedWithIntTryParse_ThenReturn0()
-        {
-            var number = 0;
-            var stringValue = string.Empty;
-            var numberConvertedFromString = 0;
+        var converted = int.TryParse(stringValue, out var numberConvertedFromString);
 
-            int.TryParse(stringValue, out numberConvertedFromString);
+        Assert.IsTrue(converted);
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+    [TestMethod]
+    public void GivenStringNotANumber_WhenConvertedWithIntTryParse_ThenReturn0()
+    {
+        var number = 0;
+        var stringValue = "NotANumber";
 
-        [TestMethod]
-        public void GivenString_WhenConvertedWithConvertToInt32_ThenReturnInt()
-        {
-            var number = 3;
-            var stringValue = "3";
+        var converted = int.TryParse(stringValue, out var numberConvertedFromString);
 
-            var numberConvertedFromString = Convert.ToInt32(stringValue);
+        Assert.IsFalse(converted);
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+    [TestMethod]
+    public void GivenStringEmpty_WhenConvertedWithIntTryParse_ThenReturn0()
+    {
+        var number = 0;
+        var stringValue = string.Empty;
 
-        [TestMethod]
-        public void GivenNull_WhenConvertedWithConvertToInt32_ThenReturn0()
-        {
-            var number = 0;
-            var numberConvertedFromString = Convert.ToInt32(null);
+        var converted = int.TryParse(stringValue, out var numberConvertedFromString);
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+        Assert.IsFalse(converted);
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
 
-        [TestMethod]
-        public void GivenStringEmpty_WhenConvertedWithConvertToInt32_ThenThrowsException()
-        {
-            var stringValue = string.Empty;
-            var numberConvertedFromString = 0;
+    [TestMethod]
+    public void GivenStringAboveIntMaxValue_WhenConvertedWithIntTryParse_ThenReturnFalse()
+    {
+        var stringValue = "2147483648";
 
-            Assert.ThrowsException<FormatException>(() => numberConvertedFromString = Convert.ToInt32(stringValue));
-        }
+        var converted = int.TryParse(stringValue, out var numberConvertedFromString);
 
-        [TestMethod]
-        public void GivenString_WhenConvertedWithCustomConvert_ThenReturnInt()
-        {
-            var number = 333;
-            var stringValue = "333";
-            var numberConvertedFromString = 0;
+        Assert.IsFalse(converted);
+        Assert.AreEqual(0, numberConvertedFromString);
+    }
 
-            for (var i = 0; i < stringValue.Length; i++)
-            {
-                numberConvertedFromString = numberConvertedFromString * 10 + (stringValue[i] - '0');
-            }
+    [TestMethod]
+    public void GivenString_WhenConvertedWithConvertToInt32_ThenReturnInt()
+    {
+        var number = 3;
+        var stringValue = "3";
 
-            Assert.AreEqual(number, numberConvertedFromString);
-        }
+        var numberConvertedFromString = Convert.ToInt32(stringValue);
+
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
+
+    [TestMethod]
+    public void GivenNull_WhenConvertedWithConvertToInt32_ThenReturn0()
+    {
+        var number = 0;
+        string? stringValue = null;
+
+        var numberConvertedFromString = Convert.ToInt32(stringValue);
+
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
+
+    [TestMethod]
+    public void GivenStringEmpty_WhenConvertedWithConvertToInt32_ThenThrowsFormatException()
+    {
+        var stringValue = string.Empty;
+
+        Assert.ThrowsExactly<FormatException>(() => Convert.ToInt32(stringValue));
+    }
+
+    [TestMethod]
+    public void GivenString_WhenConvertedWithCustomConvert_ThenReturnInt()
+    {
+        var number = 333;
+        var stringValue = "333";
+
+        var numberConvertedFromString = CustomConvert.Parse(stringValue);
+
+        Assert.AreEqual(number, numberConvertedFromString);
+    }
+
+    [TestMethod]
+    public void GivenNegativeString_WhenConvertedWithCustomConvert_ThenReturnWrongNumber()
+    {
+        var numberConvertedFromString = CustomConvert.Parse("-7");
+
+        Assert.AreEqual(-23, numberConvertedFromString);
+    }
+
+    [TestMethod]
+    public void GivenStringWithThousandsSeparator_WhenParsedWithAllowThousands_ThenReturnInt()
+    {
+        var styles = NumberStyles.Integer | NumberStyles.AllowThousands;
+
+        var fromUs = int.Parse("1,250", styles, CultureInfo.InvariantCulture);
+        var fromGermany = int.Parse("1.250", styles, new CultureInfo("de-DE"));
+
+        Assert.AreEqual(1250, fromUs);
+        Assert.AreEqual(1250, fromGermany);
+    }
+
+    [TestMethod]
+    public void GivenStringWithThousandsSeparator_WhenParsedWithDefaults_ThenThrowsFormatException()
+    {
+        Assert.ThrowsExactly<FormatException>(() => int.Parse("1,250", CultureInfo.InvariantCulture));
+        Assert.ThrowsExactly<FormatException>(() => int.Parse("1.250", new CultureInfo("de-DE")));
     }
 }
