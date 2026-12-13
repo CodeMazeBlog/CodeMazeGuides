@@ -15,7 +15,7 @@ public abstract class JsonValidatorsTestBase(IJsonValidator sut)
         var result = _sut.IsValid(SimpleValidJson);
 
         // Assert
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -25,6 +25,6 @@ public abstract class JsonValidatorsTestBase(IJsonValidator sut)
         var result = _sut.IsValid(SimpleInvalidJson);
 
         // Assert
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 }
