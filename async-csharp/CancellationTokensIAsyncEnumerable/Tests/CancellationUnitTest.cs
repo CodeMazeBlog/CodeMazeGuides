@@ -11,13 +11,13 @@ namespace Tests
         [TestMethod]
         public async Task GivenIndefinitelyRunningMethodCancelled_WhenMethodIsCalled_ThenCancellationOccurs()
         {
-            await Assert.ThrowsExceptionAsync<TaskCanceledException>(() => Program.IndefinitelyRunningMethodCancelled());
+            await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => Program.IndefinitelyRunningMethodCancelled());
         }
 
         [TestMethod]
         public async Task GivenIndefinitelyRunningWrappedMethodCancelled_WhenMethodIsCalled_ThenCancellationOccurs()
         {
-            await Assert.ThrowsExceptionAsync<TaskCanceledException>(() => Program.IndefinitelyRunningWrappedMethodCancelled());
+            await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => Program.IndefinitelyRunningWrappedMethodCancelled());
         }
 
     }
