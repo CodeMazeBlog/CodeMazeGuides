@@ -11,6 +11,6 @@ public class RegularExpressionsTests() : JsonValidatorsTestBase(new RegularExpre
         var result = _sut.IsValid(invalidJson);
 
         // Assert
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 }
