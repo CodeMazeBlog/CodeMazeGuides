@@ -14,26 +14,30 @@ public class IntegrationTests
     public async Task GivenAStockPriceAppWithBackgroundService_WhenApiIsCalled_ThenDataIsPresent()
     {
         //Arrange
-        using var testServer =
-            new TestServer(
-                new WebHostBuilder()
+        using var host = await new HostBuilder()
+            .ConfigureWebHost(webBuilder => webBuilder
+                .UseTestServer()
                 .UseEnvironment("Development")
-                .UseStartup<StockPricesStartUp>());
+                .UseStartup<StockPricesStartUp>())
+            .StartAsync();
 
-        using var client = testServer.CreateClient();
+        using var client = host.GetTestClient();
 
         // Act
-        await Task.Delay(50);// allow some time for the initial call
-        var response = await client.GetAsync("/api/stockprice");
+        // ExecuteAsync() runs in the background, so poll until its first batch is stored
+        StockPrice[] stocks = [];
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (stocks.Length == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(50);
+            var response = await client.GetAsync("/api/stockprice");
+            response.EnsureSuccessStatusCode();
+            string actualContent = await response.Content.ReadAsStringAsync();
+            stocks = JsonSerializer.Deserialize<StockPrice[]>(actualContent,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+        }
 
         //Assert
-        Assert.IsNotNull(response);
-        Assert.IsNotNull(response.Content);
-
-        response.EnsureSuccessStatusCode();
-        string actualContent = await response.Content.ReadAsStringAsync();
-        
-        StockPrice[]? stocks = JsonSerializer.Deserialize<StockPrice[]>(actualContent, new JsonSerializerOptions() { PropertyNameCaseInsensitive = true});
-        Assert.IsTrue(stocks!.Length > 0);
+        Assert.IsTrue(stocks.Length > 0);
     }
 }
