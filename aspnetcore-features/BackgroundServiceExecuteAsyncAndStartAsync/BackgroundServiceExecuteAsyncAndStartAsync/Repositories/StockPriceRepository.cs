@@ -15,7 +15,7 @@ public class StockPriceRepository(StockPricesDbContext dbContext) : IStockPriceR
     public async Task<IReadOnlyCollection<StockPrice>> GetTodayStockPricesAsync()
     {
         return await dbContext.StockPrices
-                        .Where(s => s.MeasurementTimeStamp.Date == DateTime.Today)
+                        .Where(s => s.MeasurementTimeStamp.Date == DateTime.UtcNow.Date)
                         .OrderByDescending(s => s.MeasurementTimeStamp)
                         .AsNoTracking()
                         .ToListAsync();
