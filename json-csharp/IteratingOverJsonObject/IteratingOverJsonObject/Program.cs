@@ -1,4 +1,10 @@
-﻿// See https://aka.ms/new-console-template for more information
+﻿using IteratingOverJsonObject;
 
-Console.WriteLine("Application Started");
+var jsonIteration = new JsonIteration();
 
+jsonIteration.IterateOverJsonDynamically();
+jsonIteration.IterateUsingJArray();
+jsonIteration.IterateUsingStaticallyTypedObject();
+jsonIteration.IterateUsingSystemJson();
+jsonIteration.IterateOverPropertiesUsingJObject();
+jsonIteration.IterateOverPropertiesUsingJsonDocument();
