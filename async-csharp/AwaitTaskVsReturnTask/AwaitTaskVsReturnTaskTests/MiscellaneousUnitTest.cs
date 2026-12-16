@@ -29,7 +29,7 @@ public class MiscellaneousUnitTest
     }
 
     [Fact]
-    public async void GivenNonAsyncOverloadOfAsyncTask_WhenGetsCalled_ThenProducesExpectedOutcome()
+    public async Task GivenNonAsyncOverloadOfAsyncTask_WhenGetsCalled_ThenProducesExpectedOutcome()
     {
         var result = await CalculateTask();
 
