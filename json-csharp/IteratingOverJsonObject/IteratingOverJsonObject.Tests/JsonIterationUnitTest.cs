@@ -48,4 +48,22 @@ public class JsonIterationUnitTest
 
         Assert.Equal(expectedCount, actualCount);
     }
+
+    [Theory]
+    [InlineData(3)]
+    public void WhenJObjectPropertiesAreIterated_ThenReturnPropertyCount(int expectedCount)
+    {
+        var count = _jsonIteration.IterateOverPropertiesUsingJObject();
+
+        Assert.Equal(expectedCount, count);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    public void WhenJsonDocumentPropertiesAreIterated_ThenReturnPropertyCount(int expectedCount)
+    {
+        var count = _jsonIteration.IterateOverPropertiesUsingJsonDocument();
+
+        Assert.Equal(expectedCount, count);
+    }
 }
