@@ -6,20 +6,15 @@ namespace JsonValidators;
 
 public class DeserializeUseCase : IJsonValidator
 {
-    private readonly string _desiredJsonSchema;
+    private readonly string _desiredJsonSchema = @"{
+        'type': 'object',
+        'properties': {
+            'name': {'type':'string'},
+            'age': {'type': 'integer'}
+        },
+        'additionalProperties': false
+    }";
 
-    public DeserializeUseCase()
-    {
-        _desiredJsonSchema = @"{
-            'type': 'object',
-            'properties': {
-                'name': {'type':'string'},
-                'age': {'type': 'integer'}
-            },
-            'additionalProperties': false
-        }";
-    }
-    
     public bool IsValid(string jsonString)
     {
         try
@@ -27,14 +22,18 @@ public class DeserializeUseCase : IJsonValidator
             using var stringReader = new StringReader(jsonString);
             using var jsonTextReader = new JsonTextReader(stringReader);
             using var validatingReader = new JSchemaValidatingReader(jsonTextReader);
-            
+
             validatingReader.Schema = JSchema.Parse(_desiredJsonSchema);
             var serializer = new JsonSerializer();
             serializer.Deserialize<object>(validatingReader);
-            
+
             return true;
         }
         catch (JsonReaderException)
+        {
+            return false;
+        }
+        catch (JSchemaValidationException)
         {
             return false;
         }
