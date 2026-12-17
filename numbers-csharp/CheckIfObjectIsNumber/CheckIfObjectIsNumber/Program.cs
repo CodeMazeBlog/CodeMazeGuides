@@ -1,3 +1,4 @@
+using System.Numerics;
 using CheckIfObjectIsNumber;
 
 Console.WriteLine($">>> Using {nameof(Methods.CheckIfIntegerWithEqualityOperator)}");
@@ -39,6 +40,12 @@ Console.WriteLine(convertResult);
 convertResult = Methods.CheckIfShortUsingConvert("ABC");
 Console.WriteLine(convertResult);
 
+convertResult = Methods.CheckIfShortUsingConvert(new List<int>());
+Console.WriteLine(convertResult);
+
+convertResult = Methods.CheckIfShortUsingConvert(true);
+Console.WriteLine(convertResult);
+
 Console.WriteLine($">>> Using {nameof(Methods.CheckIfFloatWithIsOperator)}");
 var isFloat = Methods.CheckIfFloatWithIsOperator(6.99F);
 Console.WriteLine(isFloat);
@@ -75,4 +82,14 @@ Console.WriteLine(response);
 
 response = Methods.IsNumber<long>(1299951437765);
 Console.WriteLine(response);
+
+response = Methods.IsNumber<double>(5);
+Console.WriteLine(response);
+
+Console.WriteLine($">>> Using {nameof(Methods.ImplementsINumber)}");
+object?[] values = [5, 5.0, 5m, new BigInteger(5), 'A', true, "123", null];
+foreach (var item in values)
+{
+    Console.WriteLine($"{item?.GetType().Name ?? "null"}: {Methods.ImplementsINumber(item)}");
+}
 

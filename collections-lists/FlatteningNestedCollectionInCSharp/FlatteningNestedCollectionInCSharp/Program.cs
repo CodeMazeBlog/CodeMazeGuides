@@ -1,10 +1,15 @@
 ﻿using FlatteningNestedCollectionInCSharp;
 using FlatteningNestedCollectionInCSharp.Models;
 
+List<List<int>> listOfLists = [[1, 2], [3], [4, 5, 6]];
+
+Console.WriteLine(string.Join(", ", DataFlattener.FlattenListOfLists(listOfLists)));
+Console.WriteLine(string.Join(", ", DataFlattener.FlattenListOfListsWithQueryExpression(listOfLists)));
+
 var department = new Department(
-    "Human Resources", 
+    "Human Resources",
     [
-        new("Alice", "alice@mail.com"), 
+        new("Alice", "alice@mail.com"),
         new("Bob", "bob@mail.com")
     ]
 );
@@ -24,11 +29,11 @@ foreach (var flattenedObject in DataFlattener.FlattenWithQueryExpression(departm
 department = new Department(
     "Engineering",
     [
-        new("Charlie", "charlie@mail.com"), 
+        new("Charlie", "charlie@mail.com"),
         new("David", "david@mail.com")
     ],
     [
-        new("Product Development", 50000), 
+        new("Product Development", 50000),
         new("Research", 20000)
     ]
 );
@@ -51,8 +56,8 @@ department = new Department(
             ]
         ),
         new(
-            "Bob",
-            "bob@mail.com",
+            "David",
+            "david@mail.com",
             [
                 new("Certified Solutions Architect", new DateOnly(2017, 7, 5)),
                 new("CCNA", new DateOnly(2019, 10, 1))
@@ -66,3 +71,16 @@ foreach (var flattenedObject in DataFlattener.FlattenComplexWithSelectMany(depar
 {
     Console.WriteLine(flattenedObject);
 }
+
+var company = new OrgUnit("Company",
+[
+    new("Engineering",
+    [
+        new("Backend", []),
+        new("Frontend", [])
+    ]),
+    new("Human Resources", [])
+]);
+
+Console.WriteLine(string.Join(", ", DataFlattener.FlattenRecursively(company).Select(unit => unit.Name)));
+Console.WriteLine(string.Join(", ", DataFlattener.FlattenWithStack(company).Select(unit => unit.Name)));

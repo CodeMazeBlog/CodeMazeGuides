@@ -82,4 +82,32 @@ public class JsonIteration
 
         return employees;
     }
+
+    public int IterateOverPropertiesUsingJObject()
+    {
+        var jsonArray = JArray.Parse(Json);
+        var employee = (JObject)jsonArray[0];
+
+        foreach (var property in employee.Properties())
+        {
+            Console.WriteLine($"{property.Name}: {property.Value}");
+        }
+
+        return employee.Count;
+    }
+
+    public int IterateOverPropertiesUsingJsonDocument()
+    {
+        using var document = JsonDocument.Parse(Json);
+        var employee = document.RootElement[0];
+        var count = 0;
+
+        foreach (var property in employee.EnumerateObject())
+        {
+            Console.WriteLine($"{property.Name}: {property.Value}");
+            count++;
+        }
+
+        return count;
+    }
 }

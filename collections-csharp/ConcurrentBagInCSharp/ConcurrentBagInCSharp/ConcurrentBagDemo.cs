@@ -52,7 +52,10 @@ namespace ConcurrentBagInCSharp
                 if (bag.TryTake(out int number))
                 {
                     Console.WriteLine($"Thread {Environment.CurrentManagedThreadId} took item: {number}");
-                    numbersList.Add(number);
+                    lock (numbersList)
+                    {
+                        numbersList.Add(number);
+                    }
                 }
             });
 

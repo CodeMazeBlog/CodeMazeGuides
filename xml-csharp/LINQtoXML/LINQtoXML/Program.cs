@@ -1,43 +1,33 @@
-﻿using System;
-using System.Linq;
-using System.Xml.Linq;
+﻿using System.Xml.Linq;
 
-namespace LINQtoXML
+Console.WriteLine("Method Syntax");
+MethodSyntax();
+Console.WriteLine("Query Syntax");
+QuerySyntax();
+
+static void MethodSyntax()
 {
-    class Program
+    var studentsXML = XElement.Load("Students.xml");
+
+    var students = studentsXML.Elements("Student")
+        .Select(student => student.Element("FirstName").Value + " " + student.Element("LastName").Value);
+
+    foreach (var student in students)
     {
-        public void MethodSyntax()
-        {
-            var studentsXML = XElement.Load("Students.xml");
-            var students = studentsXML.Elements("Student")
-                .Select(student => student.Element("FirstName").Value + " " + student.Element("LastName").Value);
+        Console.WriteLine(student);
+    }
+}
 
-            foreach (var student in students)
-            {
-                Console.WriteLine(student);
-            }
-        }
+static void QuerySyntax()
+{
+    var studentsXML = XElement.Load("Students.xml");
 
-        public void QuerySyntax()
-        {
-            var studentsXML = XElement.Load("Students.xml");
-            var students = 
-                from student in studentsXML.Elements("Student")
-                select student.Element("FirstName").Value + " " + student.Element("LastName").Value;
+    var students =
+        from student in studentsXML.Elements("Student")
+        select student.Element("FirstName").Value + " " + student.Element("LastName").Value;
 
-            foreach (var student in students)
-            {
-                Console.WriteLine(student);
-            }
-        }
-
-        static void Main(string[] args)
-        {
-            var program = new Program();
-            Console.WriteLine("Method Syntax");
-            program.MethodSyntax();
-            Console.WriteLine("Query Syntax");
-            program.QuerySyntax();
-        }
+    foreach (var student in students)
+    {
+        Console.WriteLine(student);
     }
 }

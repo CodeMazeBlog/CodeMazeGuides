@@ -31,5 +31,40 @@
             } while (!(_consoleService.KeyAvailable && _consoleService.ReadKey(true).Key == ConsoleKey.X));
             _consoleService.WriteLine("Process stopped");
         }
+
+        public void ModifierKeysUse()
+        {
+            _consoleService.WriteLine("Press any key combination, or Esc to stop");
+
+            ConsoleKeyInfo keyInfo;
+            do
+            {
+                keyInfo = _consoleService.ReadKey(true);
+                _consoleService.WriteLine("You pressed: " + DescribeKey(keyInfo));
+            } while (keyInfo.Key != ConsoleKey.Escape);
+        }
+
+        public static string DescribeKey(ConsoleKeyInfo keyInfo)
+        {
+            if (keyInfo.Modifiers == ConsoleModifiers.None)
+            {
+                return keyInfo.Key.ToString();
+            }
+
+            var modifiers = keyInfo.Modifiers.ToString().Replace(", ", "+");
+
+            return $"{modifiers}+{keyInfo.Key}";
+        }
+
+        public void PressAnyKeyToContinue()
+        {
+            if (_consoleService.IsInputRedirected)
+            {
+                return;
+            }
+
+            _consoleService.WriteLine("Press any key to continue...");
+            _consoleService.ReadKey(true);
+        }
     }
 }

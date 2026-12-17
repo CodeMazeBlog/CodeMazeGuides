@@ -3,6 +3,7 @@ using UpdateItemInListCSharp.Models;
 
 namespace UpdateItemInListCSharp;
 
+[InProcess]
 [MemoryDiagnoser(true)]
 [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
 [RankColumn]
@@ -15,43 +16,49 @@ public class BenchmarkTester
     public void GlobalSetup()
     {
         _library = new Library();
-        var book = _library.Books.Last();
+        var book = _library.Books.First();
         _newBook = new Book(book.Title, book.Author, book.ISBN, book.IsCheckedOut);
     }
 
     [Benchmark]
-    public void CheckoutBookUsingFind()
+    public bool CheckoutBookUsingFind()
     {
         _library.CheckoutBookUsingFind("978-0439708180");
+        return _library.Books[0].IsCheckedOut;
     }
 
     [Benchmark]
-    public void CheckoutBookUsingFindIndex()
+    public bool CheckoutBookUsingFindIndex()
     {
         _library.CheckoutBookUsingFindIndex("978-0439708180");
+        return _library.Books[0].IsCheckedOut;
     }
 
     [Benchmark]
-    public void CheckoutBookUsingFirstOrDefault()
+    public bool CheckoutBookUsingFirstOrDefault()
     {
         _library.CheckoutBookUsingFirstOrDefault("978-0439708180");
+        return _library.Books[0].IsCheckedOut;
     }
 
     [Benchmark]
-    public void CheckoutBookUsingForeach()
+    public bool CheckoutBookUsingForeach()
     {
         _library.CheckoutBookUsingForeach("978-0439708180");
+        return _library.Books[0].IsCheckedOut;
     }
 
     [Benchmark]
-    public void CheckoutBookUsingIndexOf()
+    public bool CheckoutBookUsingIndexOf()
     {
         _library.CheckoutBookUsingIndexOf(_newBook);
+        return _library.Books[0].IsCheckedOut;
     }
 
     [Benchmark]
-    public void CheckoutBookUsingSingleOrDefault()
+    public bool CheckoutBookUsingSingleOrDefault()
     {
         _library.CheckoutBookUsingSingleOrDefault("978-0439708180");
+        return _library.Books[0].IsCheckedOut;
     }
 }

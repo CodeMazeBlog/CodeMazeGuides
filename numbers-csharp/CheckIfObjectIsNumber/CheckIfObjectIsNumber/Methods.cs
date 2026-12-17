@@ -38,6 +38,10 @@ public static class Methods
         {
             return false;
         }
+        catch (InvalidCastException)
+        {
+            return false;
+        }
     }
 
     public static bool CheckIfFloatWithIsOperator(object value) => value is float;
@@ -64,4 +68,9 @@ public static class Methods
     {
         return obj is INumber<T>;
     }
+
+    public static bool ImplementsINumber(object? value)
+        => value is not null
+            && value.GetType().GetInterfaces().Any(i =>
+                i.IsGenericType && i.GetGenericTypeDefinition() == typeof(INumber<>));
 }

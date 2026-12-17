@@ -151,5 +151,21 @@ public class ValidateNumberTest
 
         // Assert
         Assert.That(actualOutput, Is.EqualTo(expectedOutput));
-    }        
+    }
+
+    [Test]
+    public void GivenIntMinValue_WhenUsingMathAbsMethod_ThenThrowsOverflowException()
+    {
+        // Act and Assert
+        Assert.That(() => NumberValidation.IsPositiveOrNegativeUsingMathAbsMethod(int.MinValue),
+            Throws.TypeOf<OverflowException>());
+    }
+
+    [Test]
+    public void GivenNaN_WhenUsingMathSignMethod_ThenThrowsArithmeticException()
+    {
+        // Act and Assert
+        Assert.That(() => NumberValidation.IsPositiveOrNegativeUsingMathSignMethod(double.NaN),
+            Throws.TypeOf<ArithmeticException>());
+    }
 }
