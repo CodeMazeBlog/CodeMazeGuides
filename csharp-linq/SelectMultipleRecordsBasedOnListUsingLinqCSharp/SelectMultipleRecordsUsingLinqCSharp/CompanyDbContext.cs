@@ -8,6 +8,6 @@ public class CompanyDbContext() : DbContext()
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite($"DataSource=Company.db");
+        optionsBuilder.UseSqlite("DataSource=Company.db");
     }
 }
