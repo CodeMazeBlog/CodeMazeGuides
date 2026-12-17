@@ -2,8 +2,6 @@
 using Newtonsoft.Json.Serialization;
 using System.Reflection;
 
-#pragma warning disable CS8604
-
 namespace ExcludePropertyJsonInCSharp.Resolvers
 {
     public class IgnorePropertiesResolver : DefaultContractResolver
@@ -19,7 +17,7 @@ namespace ExcludePropertyJsonInCSharp.Resolvers
         {
             JsonProperty property = base.CreateProperty(member, memberSerialization);
 
-            if (_ignoreProps.Contains(property.PropertyName))
+            if (property.PropertyName is not null && _ignoreProps.Contains(property.PropertyName))
             {
                 property.ShouldSerialize = _ => false;
             }
