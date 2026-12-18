@@ -41,4 +41,14 @@ public class CarInfoUnitTest
         // Assert
         Assert.Equal("CarInfo", className);
     }
+
+    [Fact]
+    public void GivenCarInfoStaticClass_WhenDisplayClassNameWithReflectionInvoked_ThenReturnCarInfo()
+    {
+        // Act
+        var className = CarInfo.DisplayClassNameWithReflection();
+
+        // Assert
+        Assert.Equal("CarInfo", className);
+    }
 }
