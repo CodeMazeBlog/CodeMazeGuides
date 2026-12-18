@@ -19,7 +19,7 @@ public static class FairnessTest
         };
 
         var numberOfBooleans = 10_000_000;
-        Console.WriteLine($"{"Generator",30}: {"true",7} / {"False",7} | From the middle");
+        Console.WriteLine($"{"Generator",30}: {"True",7} / {"False",7} | From the middle");
         foreach (var booleanGenerator in booleanGenerators)
         {
             var numberOfTrue = 0;

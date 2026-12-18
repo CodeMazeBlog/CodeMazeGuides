@@ -27,19 +27,21 @@ namespace TestingExceptions.MSTestTests
             Action act = () => hero.LevelUp();
 
             // Assert
-            Assert.ThrowsException<ArgumentOutOfRangeException>(act);
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => hero.LevelUp());
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(act);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => hero.LevelUp());
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
-        public void GivenInsufficientExperience_WhenLevelUpIsInvoked_ThenExceptionIsThrownWithoutAssert()
+        public void GivenInsufficientExperience_WhenLevelUpIsInvoked_ThenBaseExceptionTypeIsAccepted()
         {
             // Arrange
             var hero = new Hero(500);
 
             // Act
-            hero.LevelUp();
+            Action act = () => hero.LevelUp();
+
+            // Assert
+            Assert.Throws<ArgumentException>(act);
         }
 
         [TestMethod]
@@ -52,8 +54,8 @@ namespace TestingExceptions.MSTestTests
             Func<Task> act = hero.LevelUpAsync;
 
             // Assert
-            await Assert.ThrowsExceptionAsync<ArgumentOutOfRangeException>(act);
-            await Assert.ThrowsExceptionAsync<ArgumentOutOfRangeException>(() => hero.LevelUpAsync());
+            await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(act);
+            await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => hero.LevelUpAsync());
         }
 
         [TestMethod]
@@ -63,7 +65,7 @@ namespace TestingExceptions.MSTestTests
             var hero = new Hero(500);
 
             // Act
-            var exception = Assert.ThrowsException<ArgumentOutOfRangeException>(() => hero.LevelUp());
+            var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => hero.LevelUp());
 
             // Assert
             Assert.IsNotNull(exception);
@@ -77,7 +79,7 @@ namespace TestingExceptions.MSTestTests
             var hero = new Hero(500);
 
             // Act
-            var exception = await Assert.ThrowsExceptionAsync<ArgumentOutOfRangeException>(() => hero.LevelUpAsync());
+            var exception = await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => hero.LevelUpAsync());
 
             // Assert
             Assert.IsNotNull(exception);

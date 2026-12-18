@@ -2,13 +2,13 @@
 
 public class Book(string title, string author, string isbn, bool isCheckedOut)
 {
+    public string Title { get; set; } = title;
+
     public string Author { get; set; } = author;
 
     public string ISBN { get; set; } = isbn;
 
     public bool IsCheckedOut { get; set; } = isCheckedOut;
-
-    public string Title { get; set; } = title;
 
     public override bool Equals(object? obj)
     {

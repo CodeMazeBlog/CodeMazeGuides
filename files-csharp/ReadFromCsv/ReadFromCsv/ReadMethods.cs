@@ -1,6 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
-using System.Globalization;
 
 namespace ReadFromCsv;
 
@@ -8,17 +6,14 @@ public static class ReadMethods
 {
     public static List<Person> ReadPersons()
     {
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var options = new CsvReaderOptions
         {
-            Delimiter = ",",
-            Comment = '#',
-            HasHeaderRecord = false
+            Separator = ',',
+            CommentPrefix = '#',
+            HasHeader = false
         };
 
-        using var reader = new StreamReader("filePersons.csv");
-        using var csv = new CsvReader(reader, configuration);
-
-        csv.Context.RegisterClassMap<PersonMap>();
+        using var csv = CsvReader.FromFile("filePersons.csv", options);
 
         return csv.GetRecords<Person>().ToList();
     }

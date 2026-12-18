@@ -2,44 +2,49 @@
 using BenchmarkDotNet.Running;
 using RemoveFromListWhileIterating;
 
-namespace RemoveFromListWhileIteratingBenchmark
+namespace RemoveFromListWhileIteratingBenchmark;
+
+[InProcess]
+[MemoryDiagnoser]
+public class RemoveFromListWhileIteratingBenchmark
 {
-    [MemoryDiagnoser]
-    public class RemoveFromListWhileIteratingBenchmark
+    private List<int> _sourceList = [];
+
+    [Params(1_000, 10_000, 100_000)]
+    public int Size { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
     {
-        private readonly int _testIterations = 100;
-        private readonly List<int> _numberList = Enumerable.Range(1, 200000).ToList();
+        _sourceList = Enumerable.Range(1, Size).ToList();
+    }
 
-        [Benchmark]
-        public void RunReverseIterate()
-        {
-            for (int i = 0; i < _testIterations; i++)
-            {
-                RemoveFromListWhileIteratingProgram.ReverseIterate(_numberList);
-            }
-        }
+    [Benchmark]
+    public List<int> RunReverseIterate()
+    {
+        return RemoveFromListWhileIteratingProgram.ReverseIterate(new List<int>(_sourceList));
+    }
 
-        [Benchmark]
-        public void RunSimpleIterateRemoveWithToList()
-        {
-            for (int i = 0; i < _testIterations; i++)
-            {
-                RemoveFromListWhileIteratingProgram.SimpleIterateRemoveWithToList(_numberList);
-            }
-        }
+    [Benchmark]
+    public List<int> RunSimpleIterateRemoveWithToList()
+    {
+        return RemoveFromListWhileIteratingProgram.SimpleIterateRemoveWithToList(new List<int>(_sourceList));
+    }
 
-        [Benchmark]
-        public void RunOneLineRemoveAll()
-        {
-            for (int i = 0; i < _testIterations; i++)
-            {
-                RemoveFromListWhileIteratingProgram.OneLineRemoveAll(_numberList);
-            }
-        }
+    [Benchmark(Baseline = true)]
+    public List<int> RunOneLineRemoveAll()
+    {
+        return RemoveFromListWhileIteratingProgram.OneLineRemoveAll(new List<int>(_sourceList));
+    }
 
-        public static void Main(string[] args)
-        {
-            BenchmarkRunner.Run<RemoveFromListWhileIteratingBenchmark>();
-        }
+    [Benchmark]
+    public List<int> RunFilterToNewList()
+    {
+        return RemoveFromListWhileIteratingProgram.FilterToNewList(_sourceList);
+    }
+
+    public static void Main(string[] args)
+    {
+        BenchmarkRunner.Run<RemoveFromListWhileIteratingBenchmark>();
     }
 }

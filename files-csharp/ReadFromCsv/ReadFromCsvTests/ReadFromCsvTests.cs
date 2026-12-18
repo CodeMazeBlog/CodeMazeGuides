@@ -1,6 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
-using CsvHelper.TypeConversion;
 using Microsoft.VisualBasic.FileIO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReadFromCsv;
@@ -16,144 +14,152 @@ namespace ReadFromCsvTests;
 [TestClass]
 public class ReadFromCsvTests
 {
-    private static CsvReader CreateReader(string csvContent, CsvConfiguration configuration, out StreamReader reader)
+    private static readonly DateTime FifthOfMarch2006 = new(2006, 3, 5);
+
+    [TestMethod]
+    public void GivenTheSampleFile_WhenReadingPersons_ThenEveryRowIsMapped()
     {
-        var stream = new MemoryStream(Encoding.UTF8.GetBytes(csvContent));
+        var persons = ReadMethods.ReadPersons();
 
-        reader = new StreamReader(stream);
-
-        return new CsvReader(reader, configuration);
+        Assert.AreEqual(3, persons.Count);
+        Assert.AreEqual("Steve", persons[1].Name);
+        Assert.IsFalse(persons[1].IsLiving);
+        Assert.AreEqual(FifthOfMarch2006, persons[2].DateOfBirth);
     }
 
     [TestMethod]
     public void GivenHeaderlessCsvFile_WhenReadingPersons_ThenEveryFieldIsMapped()
     {
-        var csvFile = "1,John,True,03/05/2006 00:00:00\n"
-            + "2,Steve,False,03/05/2006 00:00:00\n"
-            + "3,James,True,03/05/2006 00:00:00";
+        var csvFile = "1,John,True,03/05/2006\n"
+            + "2,Steve,False,03/05/2006\n"
+            + "3,James,True,03/05/2006";
 
-        var expectedPersons = new List<Person>
-        {
-            new() { Id = 1, Name = "John", IsLiving = true, DateOfBirth = DateTime.Parse("03/05/2006", CultureInfo.InvariantCulture) },
-            new() { Id = 2, Name = "Steve", IsLiving = false, DateOfBirth = DateTime.Parse("03/05/2006", CultureInfo.InvariantCulture) },
-            new() { Id = 3, Name = "James", IsLiving = true, DateOfBirth = DateTime.Parse("03/05/2006", CultureInfo.InvariantCulture) }
-        };
+        using var csv = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false });
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
-        {
-            HasHeaderRecord = false
-        };
+        var persons = csv.GetRecords<Person>().ToList();
 
-        using var csv = CreateReader(csvFile, configuration, out var reader);
-        using (reader)
-        {
-            var persons = csv.GetRecords<Person>().ToList();
-
-            Assert.AreEqual(expectedPersons.Count, persons.Count);
-
-            for (var i = 0; i < expectedPersons.Count; i++)
-            {
-                Assert.AreEqual(expectedPersons[i].Id, persons[i].Id);
-                Assert.AreEqual(expectedPersons[i].Name, persons[i].Name);
-                Assert.AreEqual(expectedPersons[i].IsLiving, persons[i].IsLiving);
-                Assert.AreEqual(expectedPersons[i].DateOfBirth, persons[i].DateOfBirth);
-            }
-        }
+        Assert.AreEqual(3, persons.Count);
+        Assert.AreEqual(1, persons[0].Id);
+        Assert.AreEqual("John", persons[0].Name);
+        Assert.IsTrue(persons[0].IsLiving);
+        Assert.AreEqual(FifthOfMarch2006, persons[0].DateOfBirth);
     }
 
     [TestMethod]
-    public void GivenHeaderlessCsvFile_WhenTheConfigurationIsNotPassedToTheReader_ThenTheFirstRowIsLost()
+    public void GivenHeaderlessCsvFile_WhenHasHeaderIsLeftOn_ThenTheFirstRowIsLost()
     {
-        var csvFile = "1,John,True,03/05/2006 00:00:00\n2,Steve,False,03/05/2006 00:00:00";
+        var csvFile = "1,John,True,03/05/2006\n2,Steve,False,03/05/2006";
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
-        {
-            HasHeaderRecord = false
-        };
+        using var csv = CsvReader.FromText(csvFile);
 
-        using (var csv = CreateReader(csvFile, configuration, out var withConfiguration))
-        using (withConfiguration)
+        var persons = csv.GetRecords<Person>().ToList();
+
+        Assert.AreEqual(1, persons.Count);
+        Assert.AreEqual(2, persons[0].Id);
+    }
+
+    [TestMethod]
+    public void GivenAClassWeCannotAnnotate_WhenItHasARecordMap_ThenTheMapSuppliesTheColumns()
+    {
+        var csvFile = "1,John,True,03/05/2006\n2,Steve,False,03/05/2006";
+
+        using var csv = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false });
+
+        var persons = csv.GetRecords<ReadFromCsv.Mapped.Person>().ToList();
+
+        Assert.AreEqual(2, persons.Count);
+        Assert.AreEqual("Steve", persons[1].Name);
+        Assert.AreEqual(FifthOfMarch2006, persons[1].DateOfBirth);
+    }
+
+    [TestMethod]
+    public void GivenADate_WhenTheFormatProviderChanges_ThenTheDayAndMonthSwap()
+    {
+        var csvFile = "1,John,True,03/05/2006";
+
+        using (var invariant = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false }))
         {
-            Assert.AreEqual(2, csv.GetRecords<Person>().ToList().Count);
+            Assert.AreEqual(FifthOfMarch2006, invariant.GetRecords<Person>().Single().DateOfBirth);
         }
 
-        var cultureOnly = new CsvConfiguration(CultureInfo.InvariantCulture);
-
-        using (var csv = CreateReader(csvFile, cultureOnly, out var withCulture))
-        using (withCulture)
+        var british = new CsvReaderOptions
         {
-            var persons = csv.GetRecords<Person>().ToList();
+            HasHeader = false,
+            FormatProvider = new CultureInfo("en-GB")
+        };
 
-            Assert.AreEqual(1, persons.Count);
-            Assert.AreEqual(2, persons[0].Id);
+        using (var csv = CsvReader.FromText(csvFile, british))
+        {
+            Assert.AreEqual(new DateTime(2006, 5, 3), csv.GetRecords<Person>().Single().DateOfBirth);
         }
     }
 
     [TestMethod]
     public void GivenAQuotedComma_WhenReadingTheRow_ThenTheFieldSurvivesIntact()
     {
-        var csvFile = "Id,Name,IsLiving,DateOfBirth\n1,\"Close, Josh\",true,03/05/2006 00:00:00";
+        var csvFile = "1,\"Close, Josh\",true,03/05/2006";
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture);
+        using var csv = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false });
 
-        using var csv = CreateReader(csvFile, configuration, out var reader);
-        using (reader)
-        {
-            var persons = csv.GetRecords<Person>().ToList();
+        var persons = csv.GetRecords<Person>().ToList();
 
-            Assert.AreEqual(1, persons.Count);
-            Assert.AreEqual("Close, Josh", persons[0].Name);
-        }
+        Assert.AreEqual(1, persons.Count);
+        Assert.AreEqual("Close, Josh", persons[0].Name);
     }
 
     [TestMethod]
-    public void GivenACommentLine_WhenAllowCommentsIsFalse_ThenTheCommentIsReadAsData()
+    public void GivenACommentLine_WhenCommentPrefixIsNotSet_ThenTheCommentIsReadAsData()
     {
-        var csvFile = "1;John;True;03/05/2006 00:00:00\n% a comment line\n2;Steve;False;03/05/2006 00:00:00";
+        var csvFile = "1;John;True;03/05/2006\n% a comment line\n2;Steve;False;03/05/2006";
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var options = new CsvReaderOptions
         {
-            HasHeaderRecord = false,
-            Delimiter = ";",
-            Comment = '%'
+            HasHeader = false,
+            Separator = ';'
         };
 
-        Assert.IsFalse(configuration.AllowComments);
+        using var csv = CsvReader.FromText(csvFile, options);
 
-        using var csv = CreateReader(csvFile, configuration, out var reader);
-        using (reader)
-        {
-            Assert.ThrowsExactly<TypeConverterException>(() => csv.GetRecords<Person>().ToList());
-        }
+        Assert.ThrowsExactly<CsvFormatException>(() => csv.GetRecords<Person>().ToList());
     }
 
     [TestMethod]
-    public void GivenACommentLine_WhenAllowCommentsIsTrue_ThenTheCommentIsSkipped()
+    public void GivenACommentLine_WhenCommentPrefixIsSet_ThenTheCommentIsSkipped()
     {
-        var csvFile = "1;John;True;03/05/2006 00:00:00\n% a comment line\n2;Steve;False;03/05/2006 00:00:00";
+        var csvFile = "1;John;True;03/05/2006\n% a comment line\n2;Steve;False;03/05/2006";
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var options = new CsvReaderOptions
         {
-            HasHeaderRecord = false,
-            Delimiter = ";",
-            Comment = '%',
-            AllowComments = true
+            HasHeader = false,
+            Separator = ';',
+            CommentPrefix = '%'
         };
 
-        using var csv = CreateReader(csvFile, configuration, out var reader);
-        using (reader)
-        {
-            var persons = csv.GetRecords<Person>().ToList();
+        using var csv = CsvReader.FromText(csvFile, options);
 
-            Assert.AreEqual(2, persons.Count);
-            Assert.AreEqual("Steve", persons[1].Name);
-        }
+        var persons = csv.GetRecords<Person>().ToList();
+
+        Assert.AreEqual(2, persons.Count);
+        Assert.AreEqual("Steve", persons[1].Name);
+    }
+
+    [TestMethod]
+    public void GivenASemicolonFile_WhenSeparatorIsNotSet_ThenItIsDetected()
+    {
+        var csvFile = "1;John;True;03/05/2006\n2;Steve;False;03/05/2006";
+
+        using var csv = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false });
+
+        var persons = csv.GetRecords<Person>().ToList();
+
+        Assert.AreEqual(2, persons.Count);
+        Assert.AreEqual("Steve", persons[1].Name);
     }
 
     [TestMethod]
     public void GivenAQuotedComma_WhenSplittingTheLine_ThenSplitBreaksItAndTextFieldParserDoesNot()
     {
-        var row = "1,\"Close, Josh\",true,03/05/2006 00:00:00";
+        var row = "1,\"Close, Josh\",true,03/05/2006";
 
         Assert.AreEqual(5, row.Split(',').Length);
 
@@ -174,36 +180,42 @@ public class ReadFromCsvTests
     }
 
     [TestMethod]
-    public void GivenAnUnconvertibleField_WhenReadingExceptionOccurredReturnsFalse_ThenTheBadRowIsSkipped()
+    public void GivenAnUnconvertibleField_WhenOnRecordErrorReturnsTrue_ThenTheBadRowIsSkipped()
     {
-        var csvFile = "1,John,True,03/05/2006 00:00:00\n"
-            + "2,Steve,notabool,03/05/2006 00:00:00\n"
-            + "3,James,True,03/05/2006 00:00:00";
+        var csvFile = "1,John,True,03/05/2006\n"
+            + "2,Steve,notabool,03/05/2006\n"
+            + "3,James,True,03/05/2006";
 
-        var strict = new CsvConfiguration(CultureInfo.InvariantCulture)
+        using (var csv = CsvReader.FromText(csvFile, new CsvReaderOptions { HasHeader = false }))
         {
-            HasHeaderRecord = false
-        };
-
-        using (var csv = CreateReader(csvFile, strict, out var strictReader))
-        using (strictReader)
-        {
-            Assert.ThrowsExactly<TypeConverterException>(() => csv.GetRecords<Person>().ToList());
+            Assert.ThrowsExactly<CsvFormatException>(() => csv.GetRecords<Person>().ToList());
         }
 
-        var tolerant = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var tolerant = new CsvReaderOptions
         {
-            HasHeaderRecord = false,
-            ReadingExceptionOccurred = args => false
+            HasHeader = false,
+            OnRecordError = error => true
         };
 
-        using (var csv = CreateReader(csvFile, tolerant, out var tolerantReader))
-        using (tolerantReader)
+        using (var csv = CsvReader.FromText(csvFile, tolerant))
         {
             var persons = csv.GetRecords<Person>().ToList();
 
             Assert.AreEqual(2, persons.Count);
             Assert.AreEqual(3, persons[1].Id);
         }
+    }
+
+    [TestMethod]
+    public void GivenTheReaderIsDisposed_WhenTheSequenceIsEnumeratedLater_ThenItThrows()
+    {
+        IEnumerable<Person> persons;
+
+        using (var csv = CsvReader.FromText("1,John,True,03/05/2006", new CsvReaderOptions { HasHeader = false }))
+        {
+            persons = csv.GetRecords<Person>();
+        }
+
+        Assert.ThrowsExactly<ObjectDisposedException>(() => persons.ToList());
     }
 }

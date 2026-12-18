@@ -83,7 +83,7 @@ public class HowToUseTheArraySegmentStructInCSharpTest
         var emptySegment = ArraySegment<int>.Empty;
 
         //Assert
-        Assert.Empty(emptySegment);
+        Assert.Equal(0, emptySegment.Count);
     }
 
     [Fact]
@@ -145,5 +145,36 @@ public class HowToUseTheArraySegmentStructInCSharpTest
         //Assert
         Assert.Equal(expectedValue, segment[2]);
         Assert.Equal(expectedValue, array[5]);
+    }
+
+    [Fact]
+    public void GivenSegmentsOverDifferentArraysWithSameElements_WhenCompared_ThenAreNotEqual()
+    {
+        // Arrange
+        int[] first = [1, 2, 3];
+        int[] second = [1, 2, 3];
+        var segment1 = new ArraySegment<int>(first);
+        var segment2 = new ArraySegment<int>(second);
+
+        //Assert
+        Assert.False(segment1 == segment2);
+        Assert.False(segment1.Equals(segment2));
+    }
+
+    [Fact]
+    public void GivenArraySegment_WhenConvertedToSpan_ThenSpanSharesTheSameElements()
+    {
+        // Arrange
+        int[] array = [1, 2, 3, 4, 5, 6, 7, 8];
+        var segment = new ArraySegment<int>(array, 3, 4); // [4, 5, 6, 7]
+
+        // Act
+        Span<int> span = segment;
+        span[0] = 42;
+
+        //Assert
+        Assert.Equal(segment.Count, span.Length);
+        Assert.Equal(42, array[3]);
+        Assert.Equal(42, segment[0]);
     }
 }

@@ -89,4 +89,18 @@ public class LibraryTest
         // Assert
         Assert.True(book.IsCheckedOut);
     }
+
+    [Fact]
+    public void WhenReplaceBook_ThenListHoldsNewBook()
+    {
+        // Arrange
+        var newBook = new Book("Harry Potter and the Philosopher's Stone", "J.K. Rowling", "978-0439708180", true);
+
+        // Act
+        _library.ReplaceBook("978-0439708180", newBook);
+
+        // Assert
+        Assert.Same(newBook, _library.Books[0]);
+        Assert.Equal(5, _library.Books.Count);
+    }
 }
