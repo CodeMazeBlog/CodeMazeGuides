@@ -5,9 +5,12 @@ namespace JsonSerializeExceptions;
 
 public class SimpleExceptionConverter : JsonConverter<Exception>
 {
+    public override bool CanConvert(Type typeToConvert)
+        => typeof(Exception).IsAssignableFrom(typeToConvert);
+
     public override Exception? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        return new NotImplementedException();
+        throw new NotImplementedException();
     }
 
     public override void Write(Utf8JsonWriter writer, Exception value, JsonSerializerOptions options)

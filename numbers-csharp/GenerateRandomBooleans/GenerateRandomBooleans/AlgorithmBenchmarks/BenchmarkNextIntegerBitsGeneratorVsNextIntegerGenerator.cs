@@ -4,6 +4,7 @@ using GenerateRandomBooleans.BooleanGenerators;
 
 namespace GenerateRandomBooleans.AlgorithmBenchmarks;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest, MethodOrderPolicy.Declared)]
 public class BenchmarkNextIntegerBitsGeneratorVsNextIntegerGenerator : BenchmarkBase
@@ -23,6 +24,14 @@ public class BenchmarkNextIntegerBitsGeneratorVsNextIntegerGenerator : Benchmark
     public long NextIntegerBitsGenerator()
     {
         var generator = new NextIntegerBitsGenerator(RandomGenerator);
+
+        return RoundRobin(generator, NumberOfBooleans);
+    }
+
+    [Benchmark]
+    public long GetItemsWithBufferGenerator()
+    {
+        var generator = new GetItemsWithBufferGenerator(RandomGenerator, 128);
 
         return RoundRobin(generator, NumberOfBooleans);
     }

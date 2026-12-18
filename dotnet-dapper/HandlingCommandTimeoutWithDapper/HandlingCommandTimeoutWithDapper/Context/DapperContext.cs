@@ -1,28 +1,16 @@
-﻿using Microsoft.Data.SqlClient;
-using System.Data;
+﻿using System.Data;
+using Microsoft.Data.SqlClient;
 
-namespace HandlingCommandTimeoutWithDapper.Context
+namespace HandlingCommandTimeoutWithDapper.Context;
+
+public class DapperContext(IConfiguration configuration)
 {
-    public class DapperContext
-    {
-        private readonly string _connectionString;
-        private readonly string _connectionStringWithTimeout;
-        private readonly string _connectionStringMaster;
+    public IDbConnection CreateConnection()
+        => new SqlConnection(configuration.GetConnectionString("SqlConnection"));
 
-        public DapperContext(IConfiguration configuration)
-        {
-            _connectionString = configuration.GetConnectionString("SqlConnection");
-            _connectionStringWithTimeout = configuration.GetConnectionString("SqlConnectionWithTimeout");
-            _connectionStringMaster = configuration.GetConnectionString("SqlMasterConnection");
-        }
+    public IDbConnection CreateConnectionWithCommandTimeout()
+        => new SqlConnection(configuration.GetConnectionString("SqlConnectionWithTimeout"));
 
-        public IDbConnection CreateConnectionWithoutTimeout()
-            => new SqlConnection(_connectionString);
-
-        public IDbConnection CreateConnectionWithTimeout()
-            => new SqlConnection(_connectionStringWithTimeout);
-
-        public IDbConnection CreateMasterConnection()
-            => new SqlConnection(_connectionStringMaster);
-    }
+    public IDbConnection CreateMasterConnection()
+        => new SqlConnection(configuration.GetConnectionString("SqlMasterConnection"));
 }

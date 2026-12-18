@@ -1,34 +1,42 @@
-using HandlingCommandTimeoutWithDapper.Contracts;
 using HandlingCommandTimeoutWithDapper.Model;
+using HandlingCommandTimeoutWithDapper.Repository;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
-namespace HandlingCommandTimeoutWithDapper.Controllers
+namespace HandlingCommandTimeoutWithDapper.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class CompanyController(CompanyRepository companyRepo) : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class CompanyController : ControllerBase
+    [HttpGet("{id:guid}", Name = "timeoutInConnectionString")]
+    public async Task<ActionResult<Company>> GetCompanyWithTimeoutInConnectionString(Guid id)
     {
-        private readonly ICompanyRepository _companyRepo;
+        var company = await companyRepo.GetCompanyWithTimeoutInConnectionString(id);
 
-        public CompanyController(ICompanyRepository companyRepo)
+        return company is null ? NotFound() : Ok(company);
+    }
+
+    [HttpGet("timeoutInQueryMultiple")]
+    public async Task<ActionResult<IEnumerable<Company>>> GetCompaniesWithTimeoutInQueryMultiple()
+    {
+        var companies = await companyRepo.GetCompaniesWithTimeoutInQueryMultiple();
+
+        return Ok(companies);
+    }
+
+    [HttpGet("slowQuery")]
+    public async Task<ActionResult<IEnumerable<Company>>> GetCompaniesWithSlowQuery()
+    {
+        try
         {
-            _companyRepo = companyRepo;
-        }
-
-        [HttpGet("{id:guid}", Name = "timeoutInConnectionString")]
-        public async Task<ActionResult<Company>> GetCompanyWithTimeoutInConnectionString(Guid id)
-        {
-            var company = await _companyRepo.GetCompanyWithTimeoutInConnectionString(id);
-
-            return Ok(company);
-        }
-
-        [HttpGet("timeoutInQueryMultiple")]
-        public async Task<ActionResult<IEnumerable<Company>>> GetCompaniesWithTimeoutInInQueryMultiple()
-        {
-            var companies = await _companyRepo.GetCompaniesWithTimeoutInInQueryMultiple();
+            var companies = await companyRepo.GetCompaniesWithSlowQuery();
 
             return Ok(companies);
+        }
+        catch (SqlException ex) when (ex.Number == -2)
+        {
+            return Problem("The database query timed out.", statusCode: StatusCodes.Status504GatewayTimeout);
         }
     }
 }

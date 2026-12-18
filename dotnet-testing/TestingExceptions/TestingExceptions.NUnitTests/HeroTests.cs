@@ -1,14 +1,7 @@
-using System;
-
 namespace TestingExceptions.NUnitTests
 {
     public class HeroTests
     {
-        [SetUp]
-        public void Setup()
-        {
-        }
-
         [Test]
         public void GivenSufficientExperience_WhenLevelUpIsInvoked_ThenLeveIsIncreased()
         {
@@ -30,25 +23,40 @@ namespace TestingExceptions.NUnitTests
             var hero = new Hero(500);
 
             // Act
-            TestDelegate act = hero.LevelUp;
+            Action act = hero.LevelUp;
 
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(act);
             Assert.Throws<ArgumentOutOfRangeException>(hero.LevelUp);
+            Assert.That(hero.LevelUp, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
         [Test]
-        public void GivenInsufficientExperience_WhenLevelUpAsyncIsInvoked_ThenExceptionIsThrown()
+        public void GivenInsufficientExperience_WhenLevelUpIsInvoked_ThenBaseExceptionTypeIsAccepted()
         {
             // Arrange
             var hero = new Hero(500);
 
             // Act
-            AsyncTestDelegate act = hero.LevelUpAsync;
+            Action act = hero.LevelUp;
 
             // Assert
-            Assert.ThrowsAsync<ArgumentOutOfRangeException>(act);
-            Assert.ThrowsAsync<ArgumentOutOfRangeException>(hero.LevelUpAsync);
+            Assert.Catch<ArgumentException>(act);
+            Assert.That(act, Throws.InstanceOf<ArgumentException>());
+        }
+
+        [Test]
+        public async Task GivenInsufficientExperience_WhenLevelUpAsyncIsInvoked_ThenExceptionIsThrown()
+        {
+            // Arrange
+            var hero = new Hero(500);
+
+            // Act
+            Func<Task> act = hero.LevelUpAsync;
+
+            // Assert
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(act);
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(hero.LevelUpAsync);
         }
 
         [Test]
@@ -66,13 +74,13 @@ namespace TestingExceptions.NUnitTests
         }
 
         [Test]
-        public void GivenInsufficientExperience_WhenLevelUpAsyncIsInvoked_ThenExceptionIsThrownWithCorrectMessage()
+        public async Task GivenInsufficientExperience_WhenLevelUpAsyncIsInvoked_ThenExceptionIsThrownWithCorrectMessage()
         {
             // Arrange
             var hero = new Hero(500);
 
             // Act
-            var exception = Assert.ThrowsAsync<ArgumentOutOfRangeException>(hero.LevelUpAsync);
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(hero.LevelUpAsync);
 
             // Assert
             Assert.That(exception, Is.Not.Null);

@@ -4,3 +4,7 @@ Console.WriteLine(BackslashMethods.UsingUnicodeEscapeSequence());
 Console.WriteLine(BackslashMethods.UsingStringFormat());
 Console.WriteLine(BackslashMethods.UsingStringInterpolation());
 Console.WriteLine(BackslashMethods.UsingRawStringLiterals());
+Console.WriteLine(BackslashMethods.UsingDoubleBackslash().Length);
+Console.WriteLine(BackslashMethods.ContainsBackslash(@"C:\Users\User\Documents"));
+Console.WriteLine(BackslashMethods.ContainsBackslashUsingVerbatimPattern(@"C:\Users\User\Documents"));
+Console.WriteLine(BackslashMethods.EscapeForRegex(@"C:\Users\User\Documents"));

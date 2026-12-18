@@ -51,7 +51,35 @@ public class HowToCheckIfURLIsValidUnitTests
     }
 
     [Fact]
-    public void GivenAnIncorrectUrl_WhenValidatedWithUriTryCreate_ThenItShouldBeInvalid()
+    public void GivenPlainText_WhenValidatedWithUriTryCreateRelativeOrAbsolute_ThenItIsAcceptedAsRelative()
+    {
+        Assert.True(UrlValidator.ValidateUrlWithUriCreate("hello world", out var uri));
+        Assert.False(uri!.IsAbsoluteUri);
+    }
+
+    [Fact]
+    public void GivenAWebUrl_WhenValidatedWithWebUrlCheck_ThenOnlyAbsoluteHttpAndHttpsPass()
+    {
+        Assert.True(UrlValidator.ValidateWebUrlWithUriCreate("https://api.facebook.com:443"));
+        Assert.True(UrlValidator.ValidateWebUrlWithUriCreate("http://localhost:5000/api"));
+
+        List<string> urls =
+        [
+            "hello world",
+            "https:/www.twitter.com",
+            "javascript:alert(1)",
+            "ftp://api.site.com",
+            "//example.com"
+        ];
+
+        foreach (var url in urls)
+        {
+            Assert.False(UrlValidator.ValidateWebUrlWithUriCreate(url));
+        }
+    }
+
+    [Fact]
+    public void GivenUrls_WhenValidatedWithIsWellFormedUriString_ThenOnlyCorrectlyEscapedUrlsPass()
     {
         List<string> urls =
         [
@@ -71,15 +99,15 @@ public class HowToCheckIfURLIsValidUnitTests
     }
 
     [Fact]
-    public async Task GivenACorrectUrl_WhenValidatedWithUriHttpRequest_ThenItShouldBeValid()
+    public async Task GivenACorrectUrl_WhenValidatedWithUriHttpRequest_ThenItShouldBeValid_Live()
     {
-        var url = "https://api.facebook.com";
+        var url = "https://example.com";
         
         Assert.True(await UrlValidator.ValidateUrlWithHttpClient(url));
     }
 
     [Fact]
-    public async Task GivenAnIncorrectUrl_WhenValidatedWithUriHttpRequest_ThenItShouldBeInvalid()
+    public async Task GivenAnIncorrectUrl_WhenValidatedWithUriHttpRequest_ThenItShouldBeInvalid_Live()
     {
         var url = "https://www.example-nonexistent-url.com";
         

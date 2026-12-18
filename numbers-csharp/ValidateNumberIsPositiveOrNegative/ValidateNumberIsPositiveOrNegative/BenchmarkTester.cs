@@ -2,71 +2,90 @@
 
 namespace ValidateNumberIsPositiveOrNegative
 {
+    [InProcess]
     [MemoryDiagnoser(true)]
     [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
     [RankColumn]
     public class BenchmarkTester
     {
-        private int[] data;
+        private int[] data = [];
 
         [GlobalSetup]
         public void GlobalSetup()
         {
-            data = Enumerable.Range(-500, 499).ToArray();
+            data = Enumerable.Range(-500, 1000).ToArray();
         }
 
         [Benchmark]
-        public void ConditionalMethod()
+        public int ConditionalMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingConditionalMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingConditionalMethod(data[i]);
             }
+
+            return sum;
         }
 
         [Benchmark]
-        public void LeftShiftMethod()
+        public int LeftShiftMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingLeftShiftMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingLeftShiftMethod(data[i]);
             }
+
+            return sum;
         }
 
         [Benchmark]
-        public void RightShiftMethod()
+        public int RightShiftMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingRightShiftMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingRightShiftMethod(data[i]);
             }
+
+            return sum;
         }
 
         [Benchmark]
-        public void MathAbsMethod()
+        public int MathAbsMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingMathAbsMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingMathAbsMethod(data[i]);
             }
+
+            return sum;
         }
 
         [Benchmark]
-        public void MathSignMethod()
+        public int MathSignMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingMathSignMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingMathSignMethod(data[i]);
             }
+
+            return sum;
         }
 
         [Benchmark]
-        public void BuiltInMethod()
+        public int BuiltInMethod()
         {
+            var sum = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                NumberValidation.IsPositiveOrNegativeUsingBuiltInMethod(data[i]);
+                sum += NumberValidation.IsPositiveOrNegativeUsingBuiltInMethod(data[i]);
             }
+
+            return sum;
         }
     }
 }

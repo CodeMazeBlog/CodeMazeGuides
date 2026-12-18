@@ -1,7 +1,6 @@
-﻿namespace DependencyInjectionWithConstructorParameters
+﻿namespace DependencyInjectionWithConstructorParameters;
+
+public interface IDogSoundService
 {
-    public interface IDogSoundService
-    {
-        string GetSound();
-    }
+    string GetSound();
 }

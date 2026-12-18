@@ -1,4 +1,6 @@
-﻿namespace SelectMultipleRecordsUsingLinqCSharp;
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace SelectMultipleRecordsUsingLinqCSharp;
 
 public class EmployeeRepository(CompanyDbContext dbContext)
 {
@@ -28,6 +30,13 @@ public class EmployeeRepository(CompanyDbContext dbContext)
     public List<Employee> GetEmployeesUsingJoin(HashSet<int> ids)
     {
         var query = _dbContext.Employees.Join(ids, e => e.Id, id => id, (e, id) => e);
+
+        return [.. query];
+    }
+
+    public List<Employee> GetEmployeesUsingJsonParameter(IList<int> ids)
+    {
+        var query = _dbContext.Employees.Where(e => EF.Parameter(ids).Contains(e.Id));
 
         return [.. query];
     }

@@ -1,26 +1,18 @@
-using HandlingCommandTimeoutWithDapper.Contracts;
 using HandlingCommandTimeoutWithDapper.Model;
+using HandlingCommandTimeoutWithDapper.Repository;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HandlingCommandTimeoutWithDapper.Controllers
+namespace HandlingCommandTimeoutWithDapper.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class EmployeeController(EmployeeRepository employeeRepo) : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class EmployeeController : ControllerBase
+    [HttpGet("globalTimeout")]
+    public async Task<ActionResult<IEnumerable<Employee>>> GetEmployees()
     {
-        private readonly IEmployeeRepository _employeeRepo;
+        var employees = await employeeRepo.GetEmployees();
 
-        public EmployeeController(IEmployeeRepository employeeRepo)
-        {
-            _employeeRepo = employeeRepo;
-        }
-
-        [HttpGet("globalTimeoutCorrect")]
-        public async Task<ActionResult<IEnumerable<Employee>>> GetCompanies()
-        {
-            var companies = await _employeeRepo.GetEmployees();
-
-            return Ok(companies);
-        }
+        return Ok(employees);
     }
 }

@@ -1,3 +1,4 @@
+using System.Buffers;
 using UsingTrieForPatternSearch;
 
 namespace Tests
@@ -204,6 +205,81 @@ namespace Tests
             var actual = SortedListPatternSearcher.Search(text, pattern);
 
             Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void WhenPatternInText_ThenTrieContainsPattern_ReturnsTrue()
+        {
+            var trie = new Trie();
+            trie.AddWord("dc");
+            trie.AddWord("xyz");
+
+            var actual = trie.ContainsPattern("abcdefghijklmnopqrstuvwxyz");
+
+            Assert.True(actual);
+        }
+
+        [Fact]
+        public void WhenPatternNotInText_ThenTrieContainsPattern_ReturnsFalse()
+        {
+            var trie = new Trie();
+            trie.AddWord("dc");
+
+            var actual = trie.ContainsPattern("abcdefghijklmnopqrstuvwxyz");
+
+            Assert.False(actual);
+        }
+
+        [Fact]
+        public void WhenGivenPrefix_ThenGetWordsWithPrefix_ReturnsEveryWordBelowIt()
+        {
+            var trie = new Trie();
+
+            foreach (var word in new[] { "cat", "car", "cart", "dog" })
+            {
+                trie.AddWord(word);
+            }
+
+            var actual = trie.GetWordsWithPrefix("ca");
+
+            Assert.Equal(new[] { "car", "cart", "cat" }, actual.Order());
+        }
+
+        [Fact]
+        public void WhenPrefixNotInTrie_ThenGetWordsWithPrefix_ReturnsEmpty()
+        {
+            var trie = new Trie();
+
+            foreach (var word in new[] { "cat", "car", "cart", "dog" })
+            {
+                trie.AddWord(word);
+            }
+
+            var actual = trie.GetWordsWithPrefix("x");
+
+            Assert.Empty(actual);
+        }
+
+        [Fact]
+        public void WhenRunningBenchmarks_ThenEveryMethodFindsThePatternEveryTime()
+        {
+            var benchmark = new PatternSearchBenchmark();
+            benchmark.Setup();
+
+            Assert.Equal(1000000, benchmark.TrieSearch());
+            Assert.Equal(1000000, benchmark.HashSetSearch());
+            Assert.Equal(1000000, benchmark.ListSearch());
+            Assert.Equal(1000000, benchmark.StringContainsSearch());
+        }
+
+        [Fact]
+        public void WhenUsingSearchValues_ThenContainsAny_FindsPattern()
+        {
+            var patterns = SearchValues.Create(["dc", "xyz"], StringComparison.Ordinal);
+
+            var actual = "abcdefghijklmnopqrstuvwxyz".AsSpan().ContainsAny(patterns);
+
+            Assert.True(actual);
         }
     }
 }
