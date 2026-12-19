@@ -6,6 +6,9 @@ namespace JsonSerializeExceptions;
 
 public class DetailExceptionConverter : JsonConverter<Exception>
 {
+    public override bool CanConvert(Type typeToConvert)
+        => typeof(Exception).IsAssignableFrom(typeToConvert);
+
     public override void Write(Utf8JsonWriter writer, Exception value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
@@ -36,6 +39,6 @@ public class DetailExceptionConverter : JsonConverter<Exception>
 
     public override Exception? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        return new NotImplementedException();
+        throw new NotImplementedException();
     }
 }

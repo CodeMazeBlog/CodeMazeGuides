@@ -1,4 +1,6 @@
-﻿using ConvertStringToSpan;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using ConvertStringToSpan;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ConvertStringToSpanTests
@@ -76,6 +78,56 @@ namespace ConvertStringToSpanTests
             // Assert
             Assert.AreEqual(myString.Length, span.Length);
             Assert.AreEqual(myString, span.ToString());
+        }
+
+        [TestMethod]
+        public void GivenString_WhenConvertStringToReadOnlySpanUsingAsSpan_ThenSpanSharesStringMemory()
+        {
+            // Arrange
+            var myString = "Hello, World!";
+
+            // Act
+            var span = _stringExample.ConvertStringToReadOnlySpanUsingAsSpan();
+
+            // Assert
+            Assert.IsTrue(Unsafe.AreSame(
+                ref MemoryMarshal.GetReference(span),
+                ref MemoryMarshal.GetReference(myString.AsSpan())));
+        }
+
+        [TestMethod]
+        public void GivenString_WhenConvertStringToCharArray_ThenSpanIsACopy()
+        {
+            // Arrange
+            var myString = "Hello, World!";
+
+            // Act
+            var span = _stringExample.ConvertStringToSpanUsingToCharArray();
+
+            // Assert
+            Assert.IsFalse(Unsafe.AreSame(
+                ref MemoryMarshal.GetReference(span),
+                ref MemoryMarshal.GetReference(myString.AsSpan())));
+        }
+
+        [TestMethod]
+        public void GivenString_WhenSliceStringUsingAsSpan_ThenReturnWorld()
+        {
+            // Act
+            var span = _stringExample.SliceStringUsingAsSpan();
+
+            // Assert
+            Assert.AreEqual("World", span.ToString());
+        }
+
+        [TestMethod]
+        public void GivenString_WhenCallSpanExtensionOnString_ThenCountCommas()
+        {
+            // Act
+            var commas = "a,b,c".CountCommas();
+
+            // Assert
+            Assert.AreEqual(2, commas);
         }
     }
 }

@@ -16,13 +16,18 @@ namespace ZipFilesInNet
         public void ExtractAllFilesToFolderUsingAlgorithm(string zipFileName, string destinationFolder)
         {
             using var zipFile = ZipFile.OpenRead(zipFileName);
-            var rootFolder = destinationFolder;
+            var rootFolder = Path.GetFullPath(destinationFolder);
             foreach (var entry in zipFile.Entries)
             {
-                // combine the root folder with a folder in the zip file 
-                var wholePath = Path.Combine(
+                // combine the root folder with a folder in the zip file
+                var wholePath = Path.GetFullPath(Path.Combine(
                     rootFolder,
-                    Path.GetDirectoryName(entry.FullName) ?? string.Empty);
+                    Path.GetDirectoryName(entry.FullName) ?? string.Empty));
+
+                // refuse entries such as "../evil.txt" that point outside the root folder (zip slip)
+                if (wholePath != rootFolder &&
+                    !wholePath.StartsWith(rootFolder + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                    throw new IOException($"Entry '{entry.FullName}' is outside the target folder.");
 
                 // if the folder does not exist, create one
                 if (!Directory.Exists(wholePath))
