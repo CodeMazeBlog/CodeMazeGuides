@@ -2,7 +2,7 @@
 {
     public interface IPdfCreator
     {
-        string EnsurePFDDocumentsFolderExists();
+        string EnsurePDFDocumentsFolderExists();
 
         string CreatePDFFileName(string pdfFolder, string pdfFilePrefix);
 
