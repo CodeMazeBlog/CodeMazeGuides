@@ -12,7 +12,7 @@ namespace Tests
         public void GivenZipFile_WhenListContent_ThenExpectedNumberOfLinesShouldExists(
             string zipFile, int expectedNumberOfLines)
         {
-            Assert.IsTrue(expectedNumberOfLines == CountOutputLines(zipFile));
+            Assert.AreEqual(expectedNumberOfLines, CountOutputLines(zipFile));
         }
 
         private int CountOutputLines(string zipName)

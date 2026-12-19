@@ -2,35 +2,36 @@
 
 namespace HowToCheckIfURLIsValid;
 
+[InProcess]
 [MemoryDiagnoser]
 [CsvExporter]
 [MarkdownExporterAttribute.Default]
 [MarkdownExporterAttribute.GitHub]
 public class Benchmarks
 {
-    public const string Url = "https://site.company?q=search";
+    public const string Url = "https://site.company/?q=search";
 
     [Benchmark]
-    public void RegexUrlValidationBenchmark()
+    public bool RegexUrlValidationBenchmark()
     {
-        var success = UrlValidator.ValidateUrlWithRegex(Url);
+        return UrlValidator.ValidateUrlWithRegex(Url);
     }
     
     [Benchmark]
-    public void UriCreateValidationBenchmark()
+    public bool UriCreateValidationBenchmark()
     {
-        var success = UrlValidator.ValidateUrlWithUriCreate(Url, out _);
+        return UrlValidator.ValidateUrlWithUriCreate(Url, out _);
     }
     
     [Benchmark]
-    public void UriWellFormedStringValidationBenchmark()
+    public bool WebUrlUriCreateValidationBenchmark()
     {
-        var success = UrlValidator.ValidateUrlWithUriWellFormedString(Url);
+        return UrlValidator.ValidateWebUrlWithUriCreate(Url);
     }
     
     [Benchmark]
-    public async Task HttpClientValidationBenchmark()
+    public bool UriWellFormedStringValidationBenchmark()
     {
-        var success = await UrlValidator.ValidateUrlWithHttpClient(Url);
+        return UrlValidator.ValidateUrlWithUriWellFormedString(Url);
     }
 }
