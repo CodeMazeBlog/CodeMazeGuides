@@ -9,11 +9,11 @@
             _temperatureValue = temperatureValue;
         }
 
-        public string ToString(string format, IFormatProvider _) => format switch
+        public string ToString(string? format, IFormatProvider? formatProvider) => format switch
         {
-            "F" => $"{_temperatureValue * 9 / 5 + 32} F",
-            "K" => $"{_temperatureValue + 273.15} K",
-            _ => $"{_temperatureValue} C"
+            "F" => string.Create(formatProvider, $"{_temperatureValue * 9 / 5 + 32} F"),
+            "K" => string.Create(formatProvider, $"{_temperatureValue + 273.15} K"),
+            _ => string.Create(formatProvider, $"{_temperatureValue} C")
         };
     }
 }
