@@ -9,8 +9,8 @@ public class SystemTextJsonUseCase : IJsonValidator
     {
         try
         {
-            JsonDocument.Parse(jsonString);
-            
+            using var jsonDocument = JsonDocument.Parse(jsonString);
+
             return true;
         }
         catch (JsonException)
