@@ -17,6 +17,16 @@ Console.WriteLine($"{expected:G17}");
 Console.WriteLine($"{calculation == double.BitIncrement(expected)}");
 Console.WriteLine($"{double.BitDecrement(calculation) == expected}");
 
+var calculationBits = BitConverter.DoubleToInt64Bits(calculation);
+var expectedBits = BitConverter.DoubleToInt64Bits(expected);
+Console.WriteLine($"{long.Abs(calculationBits - expectedBits)}");
+
+Console.WriteLine(0.0 == -0.0);
+
+Console.WriteLine(double.Epsilon);
+Console.WriteLine(double.Abs(calculation - expected) < double.Epsilon);
+Console.WriteLine(1.0 + double.Epsilon == 1.0);
+
 Console.WriteLine("\n----------------------------------------------------------\n");
 
 Console.WriteLine($"{0.29999999999999999:G17}");
