@@ -1,11 +1,11 @@
-﻿using iText.IO.Image;
+﻿using iText.IO.Font.Constants;
+using iText.IO.Image;
+using iText.Kernel.Font;
 using iText.Kernel.Pdf;
 using iText.Layout;
 using iText.Layout.Borders;
 using iText.Layout.Element;
 using iText.Layout.Properties;
-using System.Diagnostics;
-using System.Reflection;
 
 namespace ITextBasics
 {
@@ -32,7 +32,7 @@ namespace ITextBasics
             var para = new Paragraph(message)
                 .SetTextAlignment(TextAlignment.RIGHT)
                 .SetFontSize(50)
-                .SetBold()
+                .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD))
                 .SetBorder(new SolidBorder(4));
 
             document.Add(para);
@@ -59,8 +59,7 @@ namespace ITextBasics
             using var pdfDocument = new PdfDocument(writer);
             using var document = new Document(pdfDocument);
 
-            string? executablePath = Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location);
-            string imageFile = Path.Combine(executablePath!, "Resources", "Flower.jpg");
+            var imageFile = Path.Combine(AppContext.BaseDirectory, "Resources", "Flower.jpg");
 
             var imageData = ImageDataFactory.Create(imageFile);
             var image = new Image(imageData);

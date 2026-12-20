@@ -12,11 +12,9 @@ namespace ITextBasics.PdfCreatorManager
             _console = console;
         }
 
-        public string EnsurePFDDocumentsFolderExists()
+        public string EnsurePDFDocumentsFolderExists()
         {
-            string executablePath = Path.GetDirectoryName(Environment.ProcessPath)!;
-
-            var pdfFolder = Path.Combine(executablePath, "PFDDocuments");
+            var pdfFolder = Path.Combine(AppContext.BaseDirectory, "PDFDocuments");
             if (!Directory.Exists(pdfFolder))
                 Directory.CreateDirectory(pdfFolder);
 
@@ -45,7 +43,7 @@ namespace ITextBasics.PdfCreatorManager
         public void CreatePDFFile(string pdfFilePrefix, Action<string> pdfCreateAction)
         {
             _console.Clear();
-            var pdfFolder = EnsurePFDDocumentsFolderExists();
+            var pdfFolder = EnsurePDFDocumentsFolderExists();
             var pdfFileName = CreatePDFFileName(pdfFolder, pdfFilePrefix);
 
             _console.WriteLine($"\n Creating PDF file '{pdfFileName}'");

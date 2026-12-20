@@ -1,26 +1,22 @@
-﻿using iText.IO.Image;
+﻿using iText.IO.Font.Constants;
+using iText.IO.Image;
+using iText.Kernel.Font;
 using iText.Kernel.Pdf;
 using iText.Layout;
 using iText.Layout.Element;
 using iText.Layout.Properties;
-using System.Reflection;
-using System.Text;
 
 namespace ITextBasics
 {
     public static class BigDocument
     {
-        private static readonly string loremIpsumText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
-        private static readonly string[] loremIpsumWords = loremIpsumText.Split(' ');
-
         public static void Create(string pdfFileName)
         {
             using var writer = new PdfWriter(pdfFileName);
             using var pdfDocument = new PdfDocument(writer);
             using var document = new Document(pdfDocument);
 
-            string? executablePath = Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location);
-            string imageFile = Path.Combine(executablePath!, "Resources", "Flower.jpg");
+            var imageFile = Path.Combine(AppContext.BaseDirectory, "Resources", "Flower.jpg");
 
             for (int i = 0; i < 3; i++)
             {
@@ -46,7 +42,7 @@ namespace ITextBasics
             return new Paragraph(caption)
                 .SetTextAlignment(TextAlignment.CENTER)
                 .SetFontSize(20)
-                .SetBold();
+                .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD));
         }
 
         private static Paragraph CreateHeader2(string caption)
@@ -54,7 +50,7 @@ namespace ITextBasics
             return new Paragraph(caption)
                 .SetTextAlignment(TextAlignment.LEFT)
                 .SetFontSize(15)
-                .SetBold();
+                .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD));
         }
 
         private static Paragraph CreateNormalParagraph(string text)
@@ -73,15 +69,18 @@ namespace ITextBasics
 
         private static string LoremIpsum(int numberOfWords)
         {
-            StringBuilder sb = new(numberOfWords * 10);
+            var loremIpsumText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
+            var words = loremIpsumText.Split(' ');
+
+            var sentences = new List<string>();
             while (numberOfWords > 0)
             {
-                int wordsToTake = Math.Min(numberOfWords, loremIpsumWords.Length);
-                _ = sb.AppendJoin(' ', loremIpsumWords.Take(wordsToTake));
+                var wordsToTake = Math.Min(numberOfWords, words.Length);
+                sentences.Add(string.Join(' ', words.Take(wordsToTake)));
                 numberOfWords -= wordsToTake;
             }
 
-            return sb.ToString();
+            return string.Join(' ', sentences);
         }
     }
 }

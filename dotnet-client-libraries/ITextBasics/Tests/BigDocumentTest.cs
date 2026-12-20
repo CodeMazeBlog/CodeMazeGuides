@@ -7,10 +7,14 @@ namespace Tests
     public class BigDocumentTest
     {
         [TestMethod]
-        public void GivenCreateCommand_WhenRunning_ThenExpectCreatedFile()
+        public void GivenCreateCommand_WhenRunning_ThenExpectMultiPageDocument()
         {
             var runner = new PdfRunnerTest();
-            runner.DoTest(BigDocument.Create);
+            var (text, pages) = runner.DoTest(BigDocument.Create);
+
+            Assert.IsTrue(pages > 1);
+            StringAssert.Contains(text, "Lorem ipsum dolor");
+            Assert.IsFalse(text.Contains("laborum.Lorem"));
         }
     }
 }
