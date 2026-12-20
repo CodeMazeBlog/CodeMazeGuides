@@ -1,8 +1,7 @@
-﻿namespace GetListOfProperties.Entity
+﻿namespace GetListOfProperties.Entity;
+
+public class Configuration
 {
-    public class Configuration
-    {
-        public static string StaticProperty { get; set; } = default!;
-        public string NonStaticProperty { get; set; } = default!;
-    }
+    public static string StaticProperty { get; set; } = default!;
+    public string NonStaticProperty { get; set; } = default!;
 }
