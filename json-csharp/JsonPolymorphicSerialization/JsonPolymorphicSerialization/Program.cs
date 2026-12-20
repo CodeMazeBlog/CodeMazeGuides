@@ -39,7 +39,7 @@ var options = new JsonSerializerOptions
     WriteIndented = true
 };
 
-string membersJson = JsonSerializer.Serialize<Member[]>(members, options);
+var membersJson = JsonSerializer.Serialize<Member[]>(members, options);
 membersJson = JsonSerializer.Serialize<object[]>(members, options);
 
 options = new JsonSerializerOptions
@@ -49,5 +49,5 @@ options = new JsonSerializerOptions
 };
 
 membersJson = JsonSerializer.Serialize<Member[]>(members, options);
-var newMembers = JsonSerializer.Deserialize <Member[]>(membersJson, options);
+var newMembers = JsonSerializer.Deserialize<Member[]>(membersJson, options);
 
