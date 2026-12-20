@@ -24,14 +24,16 @@
 
         private static void IncrementCounter()
         {
+            if (!mutex.WaitOne(1000))
+            {
+                return;
+            }
+
             try
             {
-                if (mutex.WaitOne(1000))
+                for (var cnt = 0; cnt < 100000; cnt++)
                 {
-                    for (var cnt = 0; cnt < 100000; cnt++)
-                    {
-                        _counter++;
-                    }
+                    _counter++;
                 }
             }
             finally
