@@ -1,103 +1,102 @@
 using NUnit.Framework;
-using System;
-using System.Linq;
 using System.Xml.Linq;
 
 namespace LINQtoXMLUnitTests
 {
     public class SimpleFunctionalityUnitTests
     {
-        XElement StudentsXML;
+        XElement studentsXML;
 
         [SetUp]
         public void Setup()
         {
-            StudentsXML = XElement.Load("./Students.xml");
+            studentsXML = XElement.Load("./Students.xml");
         }
 
         [Test]
         public void WhenUsingQuerySyntax_ThenWeGetAllStudents()
         {
             var students = 
-                from student in StudentsXML.Elements("Student")
+                from student in studentsXML.Elements("Student")
                 select student.Element("FirstName").Value + " " + student.Element("LastName").Value;
 
             var expected = new string[] { "John Doe", "Jane Doe", "Jim Doe" };
-            CollectionAssert.AreEqual(expected, students.ToArray());
+            Assert.That(students.ToArray(), Is.EqualTo(expected));
         }
 
         [Test]
         public void WhenUsingMethodSyntax_ThenWeGetAllStudents()
         {
-            var students = StudentsXML.Elements("Student")
+            var students = studentsXML.Elements("Student")
                 .Select(student => student.Element("FirstName").Value + " " + student.Element("LastName").Value);
 
             var expected = new string[] { "John Doe", "Jane Doe", "Jim Doe" };
-            CollectionAssert.AreEqual(expected, students.ToArray());
+            Assert.That(students.ToArray(), Is.EqualTo(expected));
         }
 
         [Test]
         public void WhenCastingElementsToString_ThenWeGetAllStudents()
         {
-            var students = StudentsXML.Elements("Student")
+            var students = studentsXML.Elements("Student")
                 .Select(student => (string)student.Element("FirstName") + " " + (string)student.Element("LastName"));
 
             var expected = new string[] { "John Doe", "Jane Doe", "Jim Doe" };
-            CollectionAssert.AreEqual(expected, students.ToArray());
+            Assert.That(students.ToArray(), Is.EqualTo(expected));
         }
 
         [Test]
         public void WhenFilteringForDate_ThenWeGetStudentsFrom2000()
         {
-            var students = StudentsXML.Elements("Student")
+            var students = studentsXML.Elements("Student")
                 .Where(student => ((DateTime)student.Element("DateOfBirth")).Year == 2000)
                 .Select(student => (string)student.Element("FirstName")
                     + " " + (string)student.Element("LastName")
                     + " (" + ((DateTime)student.Element("DateOfBirth")).ToShortDateString() + ")");
 
-            Assert.AreEqual(2, students.Count());
-            Assert.IsTrue(students.ElementAt(0).StartsWith("John Doe"));
-            Assert.IsTrue(students.ElementAt(1).StartsWith("Jim Doe"));
+            Assert.That(students.Count(), Is.EqualTo(2));
+            Assert.That(students.ElementAt(0).StartsWith("John Doe"), Is.True);
+            Assert.That(students.ElementAt(1).StartsWith("Jim Doe"), Is.True);
         }
 
         [Test]
         public void WhenFilteringForId_ThenWeGetStudentWithId222()
         {
-            var student = StudentsXML.Elements("Student")
+            var student = studentsXML.Elements("Student")
                 .Where(student => (int)student.Attribute("ID") == 222)
                 .FirstOrDefault();
 
-            Assert.AreEqual(student.Attribute("ID").Value, "222");
+            Assert.That(student.Attribute("ID").Value, Is.EqualTo("222"));
         }
 
         [Test]
         public void WhenFilteringForClassId_ThenWeGetTwoStudents()
         {
-            var students = StudentsXML.Elements("Student")
+            var students = studentsXML.Elements("Student")
                 .Where(student => student.Elements("Courses").Elements("Course")
                     .Any(course => (string)course.Attribute("ID") == "CS103"));
 
-            Assert.AreEqual(2, students.Count());
-            Assert.AreEqual("111", students.ElementAt(0).Attribute("ID").Value);
-            Assert.AreEqual("333", students.ElementAt(1).Attribute("ID").Value);
+            Assert.That(students.Count(), Is.EqualTo(2));
+            Assert.That(students.ElementAt(0).Attribute("ID").Value, Is.EqualTo("111"));
+            Assert.That(students.ElementAt(1).Attribute("ID").Value, Is.EqualTo("333"));
         }
 
         [Test]
         public void WhenUpdatingStudentName_ThenWeGetCorrectStudent()
         {
-            var student = StudentsXML.Elements("Student")
+            var student = studentsXML.Elements("Student")
                 .Where(student => (int)student.Attribute("ID") == 333)
                 .FirstOrDefault();
 
             student.Element("FirstName").Value = "Jimmy";
 
-            Assert.AreEqual(student.Attribute("ID").Value, "333");
+            Assert.That(student.Attribute("ID").Value, Is.EqualTo("333"));
+            Assert.That(studentsXML.Elements("Student").Last().Element("FirstName").Value, Is.EqualTo("Jimmy"));
         }
 
         [Test]
         public void WhenUpdatingMajor_ThenWeGetUpdatedStudent()
         {
-            var students = StudentsXML.Elements("Student")
+            var students = studentsXML.Elements("Student")
                 .Where(student => (int)student.Element("Semester") == 2
                     && (string)student.Element("Major") == "Computer Science");
 
@@ -106,23 +105,23 @@ namespace LINQtoXMLUnitTests
                 student.Element("Courses").Add(new XElement("Course", new XAttribute("ID", "CS204"), new XElement("Grade")));
             }
 
-            Assert.AreEqual("111", students.ElementAt(0).Attribute("ID").Value);
-            Assert.AreEqual(3, students.ElementAt(0).Element("Courses").Elements("Course").Count());
-            Assert.AreEqual("333", students.ElementAt(1).Attribute("ID").Value);
-            Assert.AreEqual(3, students.ElementAt(1).Element("Courses").Elements("Course").Count());
+            Assert.That(students.ElementAt(0).Attribute("ID").Value, Is.EqualTo("111"));
+            Assert.That(students.ElementAt(0).Element("Courses").Elements("Course").Count(), Is.EqualTo(3));
+            Assert.That(students.ElementAt(1).Attribute("ID").Value, Is.EqualTo("333"));
+            Assert.That(students.ElementAt(1).Element("Courses").Elements("Course").Count(), Is.EqualTo(3));
         }
 
         [Test]
         public void WhenDeletingStudent_ThenWeGetCorrectRemainingStudent()
         {
-            StudentsXML.Elements("Student")
+            studentsXML.Elements("Student")
                 .Where(student => (int)student.Attribute("ID") == 333)
                 .Remove();
 
-            var students = StudentsXML.Elements("Student");
+            var students = studentsXML.Elements("Student");
 
-            Assert.AreEqual("111", students.ElementAt(0).Attribute("ID").Value);
-            Assert.AreEqual("222", students.ElementAt(1).Attribute("ID").Value);
+            Assert.That(students.ElementAt(0).Attribute("ID").Value, Is.EqualTo("111"));
+            Assert.That(students.ElementAt(1).Attribute("ID").Value, Is.EqualTo("222"));
         }
 
         [Test]
@@ -150,7 +149,7 @@ namespace LINQtoXMLUnitTests
                     )
                 );
 
-            Assert.AreEqual(1, students.Elements("Student").Count());
+            Assert.That(students.Elements("Student").Count(), Is.EqualTo(1));
         }
 
         [Test]
@@ -179,7 +178,7 @@ namespace LINQtoXMLUnitTests
                     )
                 );
 
-            Assert.AreEqual(1, students.Elements(st + "Student").Count());
+            Assert.That(students.Elements(st + "Student").Count(), Is.EqualTo(1));
         }
 
         [Test]
@@ -209,7 +208,7 @@ namespace LINQtoXMLUnitTests
                     )
                 );
 
-            Assert.AreEqual(1, students.Elements(st + "Student").Count());
+            Assert.That(students.Elements(st + "Student").Count(), Is.EqualTo(1));
         }
     }
 }

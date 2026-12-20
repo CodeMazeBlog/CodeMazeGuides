@@ -1,9 +1,9 @@
 ﻿namespace GenericListOfAnonymousTypes;
 
-public class GenericMethod<T>
+public static class GenericMethod
 {
-    public static List<T> CreateGenericList<T>(T[] listItems) 
-    { 
-        return new List<T>(listItems); 
+    public static List<T> CreateGenericList<T>(T[] listItems)
+    {
+        return new List<T>(listItems);
     }
 }

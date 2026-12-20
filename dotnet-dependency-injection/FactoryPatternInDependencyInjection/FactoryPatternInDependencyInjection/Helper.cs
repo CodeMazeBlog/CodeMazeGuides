@@ -10,9 +10,11 @@ public class Helper
 {
     public static IServiceProvider CreateServiceProvider()
     {
-        var host = Host.CreateDefaultBuilder()
-            .ConfigureServices(ConfigureServices)
-            .Build();
+        var builder = Host.CreateApplicationBuilder();
+
+        ConfigureServices(builder.Services);
+
+        var host = builder.Build();
 
         return host.Services;
     }
@@ -42,6 +44,11 @@ public class Helper
         services.AddTransient<IRelayService, LiveRelayService>();
         services.AddTransient<IRelayService, OfflineRelayService>();
         services.AddTransient<RelayServiceFactory>();
+
+        services.AddKeyedTransient<IRelayService, SandboxRelayService>(RelayMode.Sandbox);
+        services.AddKeyedTransient<IRelayService, LiveRelayService>(RelayMode.Live);
+        services.AddKeyedTransient<IRelayService, OfflineRelayService>(RelayMode.Offline);
+        services.AddTransient<KeyedRelayServiceFactory>();
 
         services.AddTransient<RecorderServiceFactory>();
     }

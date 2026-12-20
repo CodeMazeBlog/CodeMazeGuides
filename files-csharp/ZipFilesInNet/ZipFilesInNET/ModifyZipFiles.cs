@@ -15,11 +15,11 @@ namespace ZipFilesInNet
                 .Where(e => IsPatternMach(e.Name, filePattern))
                 .ToList();
 
-            // removing all images 
-            // NOTE: here, we can't use a foreach loop, because
-            //       we are modifying the collection in the loop
-            for (var i = images.Count - 1; i >= 0; --i)
-                images[i].Delete();
+            // removing all images
+            // NOTE: ToList() copies the matches first, because deleting
+            //       while looping over zipFile.Entries itself throws
+            foreach (var image in images)
+                image.Delete();
         }
 
         private static bool IsPatternMach(string fileName, string filePattern)

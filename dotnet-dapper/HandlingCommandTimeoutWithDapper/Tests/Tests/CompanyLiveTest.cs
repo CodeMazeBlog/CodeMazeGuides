@@ -1,48 +1,48 @@
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
-using HandlingCommandTimeoutWithDapper.Model;
 using System.Net.Http.Json;
+using HandlingCommandTimeoutWithDapper.Model;
+using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace Tests
+namespace Tests;
+
+public class CompanyLiveTest : IClassFixture<WebApplicationFactory<Program>>
 {
-    public class CompanyLiveTest
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public CompanyLiveTest(WebApplicationFactory<Program> factory) => _factory = factory;
+
+    [Fact]
+    public async Task WhenGetCompanyWithTimeoutInConnectionString_ThenReturnRequestFulfilled()
     {
-        private readonly WebApplicationFactory<Program> _factory;
+        const string ExistingCompanyId = "67FBAC34-1EE1-4697-B916-1748861DD275";
+        var client = _factory.CreateClient();
 
-        public CompanyLiveTest()
-        {
-            _factory = new WebApplicationFactory<Program>();
-        }
+        var response = await client.GetAsync($"/company/{ExistingCompanyId}");
+        var company = await response.Content.ReadFromJsonAsync<Company>();
 
-        [Fact]
-        public async Task WhenGetCompanyWithTimeoutInConnectionString_ThenReturnRequestFulfilled()
-        {
-            // Arrange
-            const string ExistingCompanyId = "67FBAC34-1EE1-4697-B916-1748861DD275";
-            var client = _factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(new Guid(ExistingCompanyId), company!.Id);
+    }
 
-            // Act
-            var response = await client.GetAsync($"/company/{ExistingCompanyId}");
-            var company = await response.Content.ReadFromJsonAsync<Company>();
+    [Fact]
+    public async Task WhenGetCompaniesWithTimeoutInQueryMultiple_ThenReturnsRequestFulfilled()
+    {
+        var client = _factory.CreateClient();
 
-            // Assert
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal(new Guid(ExistingCompanyId), company.Id);
-        }
+        var response = await client.GetAsync("/company/timeoutInQueryMultiple");
+        var companies = await response.Content.ReadFromJsonAsync<IEnumerable<Company>>();
 
-        [Fact]
-        public async Task WhenGetCompaniesWithTimeoutInQueryMultiple_ThenReturnsRequestFulfilled()
-        {
-            // Arrange
-            var client = _factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotEmpty(companies!);
+    }
 
-            // Act
-            var response = await client.GetAsync("/company/timeoutInQueryMultiple");
-            var companies = await response.Content.ReadFromJsonAsync<IEnumerable<Company>>();
+    [Fact]
+    public async Task WhenQueryRunsLongerThanCommandTimeout_ThenReturnsGatewayTimeout()
+    {
+        var client = _factory.CreateClient();
 
-            // Assert
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.NotEmpty(companies);
-        }
+        var response = await client.GetAsync("/company/slowQuery");
+
+        Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
     }
 }

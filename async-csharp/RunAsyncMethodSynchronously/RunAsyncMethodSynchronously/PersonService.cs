@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace RunAsyncMethodSynchronously;
+﻿namespace RunAsyncMethodSynchronously;
 
 public class PersonService
 {
@@ -8,7 +6,7 @@ public class PersonService
     {
         var task = new Task<List<Person>>(() =>
         {
-            Thread.Sleep(200);
+            Thread.Sleep(1000);
 
             return new List<Person>
             {
@@ -18,6 +16,14 @@ public class PersonService
             };
         });
 
+        task.RunSynchronously();
+
+        return task.Result;
+    }
+
+    public List<Person> GetPeopleUsingRunSynchronouslyOnAsyncMethod()
+    {
+        var task = GetPeopleAsync();
         task.RunSynchronously();
 
         return task.Result;
@@ -48,7 +54,7 @@ public class PersonService
 
     private async Task<List<Person>> GetPeopleAsync()
     {
-        await Task.Delay(200);
+        await Task.Delay(1000);
 
         return new List<Person>
         {
@@ -60,7 +66,7 @@ public class PersonService
 
     public async Task ThrowExceptionAsync()
     {
-        await Task.Delay(200);
+        await Task.Delay(1000);
 
         throw new InvalidOperationException("The task threw an invalid operation exception");
     }
@@ -77,8 +83,9 @@ public class PersonService
             foreach (var innerException in e.InnerExceptions)
             {
                 Console.WriteLine(innerException.Message);
-                throw;
             }
+
+            throw;
         }
     }
 
@@ -93,6 +100,24 @@ public class PersonService
         {
             Console.WriteLine($"Error Message: {e.Message}");
             throw;
+        }
+    }
+
+    public bool WaitOnSingleThread(bool useTaskRun, TimeSpan timeout)
+    {
+        var previous = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new SingleThreadSynchronizationContext());
+        try
+        {
+            var task = useTaskRun
+                ? Task.Run(() => GetPeopleAsync())
+                : GetPeopleAsync();
+
+            return task.Wait(timeout);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
         }
     }
 }

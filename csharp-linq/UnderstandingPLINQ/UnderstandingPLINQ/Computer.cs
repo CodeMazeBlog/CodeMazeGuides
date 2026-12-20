@@ -4,7 +4,7 @@ namespace UnderstandingPLINQ;
 
 public class Computer
 {
-    private static readonly object networkObj = new object();
+    private static readonly Lock networkLock = new();
     public IPAddress IPAddress { get; private set; } = null!;
     public int GbRam { get; init; }
     public int GbSecondaryMemory { get; init; }
@@ -15,7 +15,7 @@ public class Computer
     {
         if (testCount > 0)
             Thread.Sleep(testCount);
-        return new Random().Next() % (testCount + 1);
+        return Random.Shared.Next(testCount + 1);
     }
 
     public double GetPrice()
@@ -26,9 +26,9 @@ public class Computer
 
     public string RegisterToNetwork()
     {
-        lock (networkObj)
+        lock (networkLock)
         {
-            IPAddress = new IPAddress(new Random().Next());
+            IPAddress = new IPAddress(Random.Shared.Next());
             return IPAddress.ToString();
         }
     }

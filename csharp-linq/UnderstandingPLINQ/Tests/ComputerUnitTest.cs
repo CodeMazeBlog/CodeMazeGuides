@@ -24,10 +24,10 @@ public class ComputerUnitTest
         return sw.ElapsedTicks;
     }
 
-    async Task<long> GetExecutionTime(string label, Task action)
+    async Task<long> GetExecutionTimeAsync(string label, Func<Task> action)
     {
         var sw = Stopwatch.StartNew();
-        await action;
+        await action();
         sw.Stop();
 
         Debug.WriteLine($"{label,-20}: {sw.ElapsedTicks:##,#}");
@@ -72,15 +72,15 @@ public class ComputerUnitTest
         var computers = GetComputers(50);
         const int TEST_COUNT = 0;
 
-        var sequentialExecTime = GetExecutionTime("sequential", () =>
-        {
-            computers.Sum(comp => comp.Test(TEST_COUNT));
-        });
+        Action sequential = () => computers.Sum(comp => comp.Test(TEST_COUNT));
+        Action parallel = () => computers.AsParallel().Sum(comp => comp.Test(TEST_COUNT));
 
-        var parallelExecTime = GetExecutionTime("parallel", () =>
-        {
-            computers.AsParallel().Sum(comp => comp.Test(TEST_COUNT));
-        });
+        // untimed warm-up, so JIT cost lands on neither timed run
+        sequential();
+        parallel();
+
+        var sequentialExecTime = GetExecutionTime("sequential", sequential);
+        var parallelExecTime = GetExecutionTime("parallel", parallel);
 
         Assert.IsTrue(parallelExecTime >= sequentialExecTime);
     }
@@ -89,7 +89,7 @@ public class ComputerUnitTest
     public void GivenComputersInGroups_WhenTest_ThenAvoidOverParallelization()
     {
         var computers = GetComputers(100);
-        const int GROUP_FROM = 1;
+        const int GROUP_FROM = 0;
         const int GROUP_TO = 100;
 
         var overParallelExecTime = GetExecutionTime("over-parallel", () =>
@@ -121,30 +121,35 @@ public class ComputerUnitTest
     {
         var computers = GetComputers(100);
 
-        var sequentialExecTime = GetExecutionTime("sequential", () =>
+        Action sequential = () =>
         {
             var query = from comp in computers
                         select comp.RegisterToNetwork();
             query.ToList();
-        });
-
-        var parallelExecTime = GetExecutionTime("parallel", () =>
+        };
+        Action parallel = () =>
         {
             var query = from comp in computers.AsParallel()
                         select comp.RegisterToNetwork();
             query.ToList();
-        });
+        };
+
+        // untimed warm-up, so JIT cost lands on neither timed run
+        sequential();
+        parallel();
+
+        var sequentialExecTime = GetExecutionTime("sequential", sequential);
+        var parallelExecTime = GetExecutionTime("parallel", parallel);
 
         Assert.IsTrue(parallelExecTime >= sequentialExecTime);
     }
 
     [TestMethod]
-    public void GivenComputers_WhenWePingTheirIP_ThenTasksAreBetterThanPLINQ()
+    public async Task GivenComputers_WhenWePingTheirIP_ThenTasksAreBetterThanPLINQ()
     {
         var computers = GetComputers(20);
-        computers.Select(comp => comp.RegisterToNetwork());
 
-        var sequentialExecTime = GetExecutionTime("async sequential", async () =>
+        var sequentialExecTime = await GetExecutionTimeAsync("async sequential", async () =>
         {
             var query = await Task.WhenAll(computers.Select(comp => comp.Ping()));
             query.ToList();
@@ -172,19 +177,22 @@ public class ComputerUnitTest
         var notBufferedQuery = buildQuery(ParallelMergeOptions.NotBuffered);
         var notBufferedExecTime = GetExecutionTime("NotBuffered", () =>
         {
-            var dummy = notBufferedQuery.GetEnumerator().MoveNext();
+            using var enumerator = notBufferedQuery.GetEnumerator();
+            enumerator.MoveNext();
         });
 
         var autoBufferedQuery = buildQuery(ParallelMergeOptions.AutoBuffered);
         var autoBufferedExecTime = GetExecutionTime("AutoBuffered", () =>
         {
-            var dummy = autoBufferedQuery.GetEnumerator().MoveNext();
+            using var enumerator = autoBufferedQuery.GetEnumerator();
+            enumerator.MoveNext();
         });
 
         var fullyBufferedQuery = buildQuery(ParallelMergeOptions.FullyBuffered);
         var fullyBufferedExecTime = GetExecutionTime("FullyBuffered", () =>
         {
-            var dummy = fullyBufferedQuery.GetEnumerator().MoveNext();
+            using var enumerator = fullyBufferedQuery.GetEnumerator();
+            enumerator.MoveNext();
         });
 
         // we cannot assert autoBufferedExecTime < fullyBufferedExecTime because 
@@ -196,16 +204,57 @@ public class ComputerUnitTest
     [TestMethod]
     public void GivenComputers_WhenWeCachePreviousResults_ThenMakeSequentialTheSecondTime()
     {
-        var cache = new ConcurrentDictionary<Tuple<int, int, int>, double>();
+        var cache = new ConcurrentDictionary<(int, int, int), double>();
         var computers = GetComputers(100);
 
-        var query = computers.AsParallel().Select(comp =>
-        {
-            var key = Tuple.Create(comp.GbRam, comp.GbSecondaryMemory, comp.MIPS);
-            return cache.GetOrAdd(key, k => comp.GetPrice());
-        });
+        double GetCachedPrice(Computer comp) =>
+            cache.GetOrAdd((comp.GbRam, comp.GbSecondaryMemory, comp.MIPS), _ => comp.GetPrice());
 
-        CollectionAssert.AreEquivalent(query.ToList(), query.AsSequential().ToList());
+        var prices = computers.AsParallel().Select(GetCachedPrice).ToList();
+        var checkedPrices = computers.Select(GetCachedPrice).ToList();
+
+        CollectionAssert.AreEquivalent(prices, checkedPrices);
+    }
+
+    [TestMethod]
+    public void GivenAParallelQuery_WhenAsSequentialIsCalled_ThenEarlierOperatorsStillRunInParallel()
+    {
+        var computers = GetComputers(200).ToList();
+        var threadIds = new ConcurrentDictionary<int, bool>();
+
+        var prices = computers.AsParallel()
+            .WithDegreeOfParallelism(2)
+            .Select(comp =>
+            {
+                threadIds.TryAdd(Environment.CurrentManagedThreadId, true);
+                return comp.GetPrice();
+            })
+            .AsSequential()
+            .ToList();
+
+        Assert.AreEqual(computers.Count, prices.Count);
+        Assert.IsTrue(threadIds.Count > 1 || Environment.ProcessorCount == 1);
+    }
+
+    [TestMethod]
+    public void GivenAParallelFilter_WhenRegistrationRunsAfterAsSequential_ThenOneThreadRegisters()
+    {
+        var computers = GetComputers(100).ToList();
+        var registeringThreads = new ConcurrentDictionary<int, bool>();
+
+        var registeredIps = computers.AsParallel()
+            .Where(comp => comp.GetPrice() < 300)
+            .AsSequential()
+            .Select(comp =>
+            {
+                registeringThreads.TryAdd(Environment.CurrentManagedThreadId, true);
+                return comp.RegisterToNetwork();
+            })
+            .ToList();
+
+        var expectedCount = computers.Count(comp => comp.GetPrice() < 300);
+        Assert.AreEqual(expectedCount, registeredIps.Count);
+        Assert.AreEqual(1, registeringThreads.Count);
     }
 
     [TestMethod]
@@ -225,16 +274,13 @@ public class ComputerUnitTest
     public void GivenComputersDuringTest_WhenThereIsTimeLimit_ThenCancelTheQueryInAdvanced()
     {
         var computers = GetComputers(500);
-        CancellationTokenSource cts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
+        cts.CancelAfter(TimeSpan.FromSeconds(1));
 
         var query = from comp in computers.AsParallel().WithCancellation(cts.Token)
                     select comp.Test(100);
 
-        Assert.ThrowsException<OperationCanceledException>(() =>
-        {
-            var task = Task.Delay(1000).ContinueWith(t => cts.Cancel());
-            query.ToList();
-        });
+        Assert.ThrowsExactly<OperationCanceledException>(() => query.ToList());
     }
 
     [TestMethod]
