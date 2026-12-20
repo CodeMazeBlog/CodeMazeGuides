@@ -46,4 +46,49 @@ public class ExceptionPropagationUnitTest
 
         await Task.Delay(duration);
     }
+
+    [Fact]
+    public async Task GivenTryCatchAroundReturnedTask_WhenTaskFails_ThenCatchBlockIsSkipped()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(ReadWithFallback);
+    }
+
+    [Fact]
+    public async Task GivenTryCatchAroundAwaitedTask_WhenTaskFails_ThenCatchBlockHandlesIt()
+    {
+        var result = await ReadWithFallbackAsync();
+
+        Assert.Equal("Fallback", result);
+    }
+
+    private static Task<string> ReadWithFallback()
+    {
+        try
+        {
+            return FailLaterAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            return Task.FromResult("Fallback");
+        }
+    }
+
+    private static async Task<string> ReadWithFallbackAsync()
+    {
+        try
+        {
+            return await FailLaterAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            return "Fallback";
+        }
+    }
+
+    private static async Task<string> FailLaterAsync()
+    {
+        await Task.Delay(10);
+
+        throw new InvalidOperationException("Failed after the first await");
+    }
 }

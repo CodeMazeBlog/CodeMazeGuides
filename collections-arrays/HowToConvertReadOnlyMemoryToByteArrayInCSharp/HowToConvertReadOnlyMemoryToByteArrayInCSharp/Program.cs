@@ -1,38 +1,30 @@
-﻿using System.Runtime.InteropServices;
-using System.Security.Cryptography;
+﻿byte[] source = [1, 2, 3, 4, 5];
+ReadOnlyMemory<byte> memory = source;
 
-public class Program
-{
-    public static void Main(string[] args)
-    {
-        const string text = "foo";
+byte[] copy = memory.ToArray();
+source[0] = 99;
 
-        var byteArray = ReadOnlyMemoryToByteArray<int>(new[] { 1, 2, 3 });
-        Console.WriteLine(BitConverter.ToString(byteArray));
+Console.WriteLine(BitConverter.ToString(copy));
+Console.WriteLine(ReferenceEquals(copy, source));
+Console.WriteLine(BitConverter.ToString(memory[1..4].ToArray()));
 
-        byteArray = ReadOnlyMemoryToByteArray(text.AsMemory());
-        Console.WriteLine(BitConverter.ToString(byteArray));
+byte[] buffer = [1, 2, 3, 4, 5];
 
-        var path = Path.GetTempFileName();
-        byteArray = SaveText(path, text.AsMemory());
-        Console.WriteLine(BitConverter.ToString(byteArray));
+Console.WriteLine(ReferenceEquals(MemoryConversions.GetArrayOrCopy(buffer), buffer));
+Console.WriteLine(ReferenceEquals(MemoryConversions.GetArrayOrCopy(buffer.AsMemory(1, 3)), buffer));
 
-        File.Delete(path);
-    }
+var byteArray = MemoryConversions.ReadOnlyMemoryToByteArray<int>(new[] { 1, 2, 3 });
+Console.WriteLine(BitConverter.ToString(byteArray));
 
-    public static byte[] ReadOnlyMemoryToByteArray<T>(ReadOnlyMemory<T> input)
-        where T : struct
-    {
-        return MemoryMarshal.AsBytes(input.Span).ToArray();
-    }
+byteArray = MemoryConversions.ReadOnlyMemoryToByteArray("foo".AsMemory());
+Console.WriteLine(BitConverter.ToString(byteArray));
 
-    public static byte[] SaveText(string path, ReadOnlyMemory<char> text)
-    {
-        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
-        var byteArray = MemoryMarshal.AsBytes(text.Span).ToArray();
-        stream.Write(byteArray, 0, byteArray.Length);
+var path = Path.GetTempFileName();
 
-        using var hashAlgorithm = SHA256.Create();
-        return hashAlgorithm.ComputeHash(byteArray);
-    }
-}
+byte[] hash = MemoryConversions.SaveText(path, "foo".AsMemory());
+Console.WriteLine(BitConverter.ToString(hash));
+
+hash = MemoryConversions.SaveTextWithoutCopy(path, "foo".AsMemory());
+Console.WriteLine(BitConverter.ToString(hash));
+
+File.Delete(path);

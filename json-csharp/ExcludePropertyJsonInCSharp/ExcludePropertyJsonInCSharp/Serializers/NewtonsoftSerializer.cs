@@ -59,5 +59,17 @@ namespace ExcludePropertyJsonInCSharp.Serializers
 
             return json;
         }
+
+        public static string ConditionalIgnore(ProductNewtonsoft product)
+        {
+            var json = JsonConvert.SerializeObject(product,
+                Formatting.Indented,
+                new JsonSerializerSettings
+                {
+                    NullValueHandling = NullValueHandling.Ignore
+                });
+
+            return json;
+        }
     }
 }

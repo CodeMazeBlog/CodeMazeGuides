@@ -5,7 +5,7 @@ namespace FactoryPatternInDependencyInjection.Tests;
 public class RelayServiceFactoryUnitTests : BaseUnitTest
 {
     [Fact]
-    public void GivenMultipleConcereteServices_WhenUsedWithFactory_ThenCanBeResolvedConditionally()
+    public void GivenMultipleConcreteServices_WhenUsedWithFactory_ThenCanBeResolvedConditionally()
     {
         var factory = _serviceProvider.GetService<RelayServiceFactory>()!;
 

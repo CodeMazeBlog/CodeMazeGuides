@@ -40,6 +40,16 @@ namespace ExcludePropertyJsonInCSharp
             Description = "It is based on accounts of the sinking of the RMS Titanic"
         };
 
+        public static Product Product => new Product()
+        {
+            Id = 1
+        };
+
+        public static ProductNewtonsoft ProductNewtonsoft => new ProductNewtonsoft()
+        {
+            Id = 1
+        };
+
         public static void Main(string[] args)
         {
             // Ignore Individual Properties
@@ -69,6 +79,17 @@ namespace ExcludePropertyJsonInCSharp
 
             // Ignore using IContractResolver
             json = NewtonsoftSerializer.ExcludeUsingContractResolver(Movie);
+            Console.WriteLine(json);
+
+            // Ignore at runtime with a System.Text.Json modifier
+            json = MicrosoftSerializer.ExcludeUsingModifier(Movie);
+            Console.WriteLine(json);
+
+            // Conditional ignore of individual properties
+            json = MicrosoftSerializer.ConditionalIgnore(Product);
+            Console.WriteLine(json);
+
+            json = NewtonsoftSerializer.ConditionalIgnore(ProductNewtonsoft);
             Console.WriteLine(json);
         }
     }

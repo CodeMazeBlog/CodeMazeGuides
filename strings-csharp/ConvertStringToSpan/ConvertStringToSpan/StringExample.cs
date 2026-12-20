@@ -1,9 +1,9 @@
 ﻿using BenchmarkDotNet.Attributes;
-using System.Runtime.InteropServices;
 using BenchmarkDotNet.Order;
 
 namespace ConvertStringToSpan
 {
+    [InProcess]
     [Orderer(SummaryOrderPolicy.FastestToSlowest)]
     [MemoryDiagnoser]
     public class StringExample
@@ -21,12 +21,9 @@ namespace ConvertStringToSpan
         [Benchmark]
         public unsafe Span<char> ConvertStringToSpanUsingUnsafe()
         {
-            unsafe
+            fixed (char* ptr = _myString)
             {
-                fixed (char* ptr = _myString)
-                {
-                    return new Span<char>(ptr, _myString.Length);
-                }
+                return new Span<char>(ptr, _myString.Length);
             }
         }
 
@@ -49,9 +46,14 @@ namespace ConvertStringToSpan
         [Benchmark]
         public ReadOnlySpan<char> ConvertStringToSpan()
         {
-            var span = _myString;
+            ReadOnlySpan<char> span = _myString;
 
             return span;
+        }
+
+        public ReadOnlySpan<char> SliceStringUsingAsSpan()
+        {
+            return _myString.AsSpan(7, 5);
         }
     }
 }

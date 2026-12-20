@@ -4,9 +4,11 @@ using CommunityToolkit.HighPerformance.Buffers;
 
 namespace FileToByteArray;
 
-public class GiantFileBenchmarks
+[InProcess]
+[MemoryDiagnoser]
+public class ChunkedReadBenchmarks
 {
-    private const long _3GB = 3L * 1024 * 1024 * 1024;
+    private const long FileSize = 64L * 1024 * 1024;
 
     private static readonly Random _rand = new(42);
 
@@ -22,7 +24,7 @@ public class GiantFileBenchmarks
         using var fs = File.OpenWrite(_tempFile);
 
         var bytesWritten = 0L;
-        while (bytesWritten < _3GB)
+        while (bytesWritten < FileSize)
         {
             fs.Write(span.Span);
             bytesWritten += span.Length;
