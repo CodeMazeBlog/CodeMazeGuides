@@ -1,3 +1,5 @@
+global using CountFilesInaFolderLibrary.AdvancedApproach.UsingEnumerationOptions;
+global using CountFilesInaFolderLibrary.AdvancedApproach.UsingFileSystemEnumerable;
 global using CountFilesInaFolderLibrary.AdvancedApproach.UsingLINQWithDirectoryEnumerateFiles;
 global using CountFilesInaFolderLibrary.AdvancedApproach.UsingWinAPI;
 global using CountFilesInaFolderLibrary.BasicApproach;
