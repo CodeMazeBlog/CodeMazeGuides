@@ -112,6 +112,16 @@
             Assert.AreEqual(3, resultXml.Descendants("Name").Count());
         }
 
+        [TestMethod]
+        public void GivenNoCsvLines_WhenExecutingConvert_ThenXmlDocumentHasOnlyAnEmptyRootElement()
+        {
+            var convertCsv2Xml = new ConvertCsv2Xml([], true, "people", "person");
+
+            var resultXml = convertCsv2Xml.Convert();
+
+            Assert.AreEqual("<people />", resultXml.ToString());
+        }
+
         private static string[] GetTestCsvLines()
         {
             return

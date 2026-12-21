@@ -102,5 +102,19 @@ namespace WriteXML.Create
             return stringWriter.ToString();
         }
 
+        public static void SaveSimpleXml(Person person, string path)
+        {
+            var xmlPerson = new XDocument(
+                new XElement("person",
+                    new XElement("name",
+                        new XElement("firstName", person.FirstName),
+                        new XElement("lastName", person.LastName)),
+                    new XElement("email", person.Email),
+                    new XElement("age", person.Age))
+            );
+
+            xmlPerson.Save(path);
+        }
+
     }
 }
