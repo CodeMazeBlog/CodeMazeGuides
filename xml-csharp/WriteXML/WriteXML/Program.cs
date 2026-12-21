@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Xml;
+using System.Xml.Linq;
 using WriteXML;
 using WriteXML.Create;
 
@@ -6,117 +7,92 @@ var people = People.Get(5);
 
 var usingLinq = new CreateXmlUsingLinq();
 
-Console.Clear();
-Console.WriteLine("Linq To XML: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingLinq.CreateSimpleXml(people[0]));
-Console.ReadKey();
-
-Console.Clear();
-Console.WriteLine("Linq To XML: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingLinq.CreateSimpleXmlWithAttributes(people[0]));
-Console.ReadKey();
-
-Console.Clear();
-Console.WriteLine("Linq To XML: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingLinq.CreateXmlWithNamespace(people[0]));
-Console.ReadKey();
-
-Console.Clear();
-Console.WriteLine("Linq To XML: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingLinq.CreateXmlWithThreeNamespaces(people[0]));
-Console.ReadKey();
-
-Console.Clear();
-Console.WriteLine("Linq To XML: Display XML with declaration.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(CreateXmlUsingLinq.CreateSimpleXmlWithXmlDeclaration(people[0]));
-Console.ReadKey();
-
-Console.Clear();
-Console.WriteLine("Linq To XML: Create XML using array of people.\n");
-Persons2String(people)
-    .ToList()
-    .ForEach(Console.WriteLine);
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingLinq.CreateAnArrayOfPeople(people));
-Console.ReadKey();
-
+Show("LINQ to XML: Create XML using this person data.", Person2String(people[0]),
+    usingLinq.CreateSimpleXml(people[0]));
+Show("LINQ to XML: Create XML with attributes.", Person2String(people[0]),
+    usingLinq.CreateSimpleXmlWithAttributes(people[0]));
+Show("LINQ to XML: Create XML with a namespace.", Person2String(people[0]),
+    usingLinq.CreateXmlWithNamespace(people[0]));
+Show("LINQ to XML: Create XML with three namespaces.", Person2String(people[0]),
+    usingLinq.CreateXmlWithThreeNamespaces(people[0]));
+Show("LINQ to XML: Display XML with declaration.", Person2String(people[0]),
+    CreateXmlUsingLinq.CreateSimpleXmlWithXmlDeclaration(people[0]));
+Show("LINQ to XML: Create XML using array of people.", string.Join(Environment.NewLine, Persons2String(people)),
+    usingLinq.CreateAnArrayOfPeople(people));
 
 var usingXmlWriter = new CreateXmlUsingXmlWriter();
 
-Console.Clear();
-Console.WriteLine("XmlWriter: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingXmlWriter.CreateSimpleXml(people[0]));
-Console.ReadKey();
+Show("XmlWriter: Create XML using this person data.", Person2String(people[0]),
+    usingXmlWriter.CreateSimpleXml(people[0]));
+Show("XmlWriter: Create XML with attributes.", Person2String(people[0]),
+    usingXmlWriter.CreateSimpleXmlWithAttributes(people[0]));
+Show("XmlWriter: Create XML with a namespace.", Person2String(people[0]),
+    usingXmlWriter.CreateXmlWithNamespace(people[0]));
+Show("XmlWriter: Create XML with three namespaces.", Person2String(people[0]),
+    usingXmlWriter.CreateXmlWithThreeNamespaces(people[0]));
+Show("XmlWriter: Create XML using array of people.", string.Join(Environment.NewLine, Persons2String(people)),
+    usingXmlWriter.CreateAnArrayOfPeople(people));
+Show("XmlWriter: Forget one WriteEndElement() call.", Person2String(people[0]),
+    CreateXmlUsingXmlWriter.CreateWrongXml(people[0]));
 
-Console.Clear();
-Console.WriteLine("XmlWriter: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingXmlWriter.CreateSimpleXmlWithAttributes(people[0]));
-Console.ReadKey();
+var person = People.GetOne();
 
-Console.Clear();
-Console.WriteLine("XmlWriter: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingXmlWriter.CreateXmlWithNamespace(people[0]));
-Console.ReadKey();
+CreateXmlUsingLinq.SaveSimpleXml(person, "person.xml");
+Show("LINQ to XML: Save the XML to person.xml.", Person2String(person),
+    File.ReadAllText("person.xml"));
 
-Console.Clear();
-Console.WriteLine("XmlWriter: Create XML using this person data.\n");
-Console.WriteLine(Person2String(people[0]));
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingXmlWriter.CreateXmlWithThreeNamespaces(people[0]));
-Console.ReadKey();
+CreateXmlUsingXmlWriter.SaveSimpleXml(person, "person-writer.xml");
+Show("XmlWriter: Write the XML to person-writer.xml.", Person2String(person),
+    File.ReadAllText("person-writer.xml"));
 
-Console.Clear();
-Console.WriteLine("XmlWriter: Create XML using array of people.\n");
-Persons2String(people)
-    .ToList()
-    .ForEach(Console.WriteLine);
-Console.WriteLine("\n---\n");
-Console.WriteLine(usingXmlWriter.CreateAnArrayOfPeople(people));
-Console.ReadKey();
+var xml = CreateXmlUsingLinq.CreateSimpleXmlWithXmlDeclaration(person);
+File.WriteAllText("person-utf16.xml", xml);
 
-Console.Clear();
-Console.WriteLine("XmlReader: Convert CSV into XML:\n");
-var currentFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-var csvFile = Path.Combine(currentFolder!, "resources", "teams.csv");
-var csvLines = File.ReadAllLines(csvFile);
+string loadResult;
+try
+{
+    var document = XDocument.Load("person-utf16.xml");
+    loadResult = "Loaded without an error.";
+}
+catch (XmlException ex)
+{
+    loadResult = $"{ex.GetType().Name}: {ex.Message}";
+}
+Show("Don't do this: save a UTF-16 string with File.WriteAllText().", Person2String(person),
+    loadResult);
+
+var resources = Path.Combine(AppContext.BaseDirectory, "Resources");
+
+var csvLines = File.ReadAllLines(Path.Combine(resources, "teams.csv"));
 var converter = new ConvertCsv2Xml(csvLines, false, "teams", "team");
 var document1 = converter.Convert();
-Console.WriteLine("\n---\n");
-Console.WriteLine(document1.ToString());
-Console.ReadKey();
+document1.Save("teams.xml");
+Show("LINQ to XML: Convert teams.csv into teams.xml.", "teams.csv, no caption line",
+    File.ReadAllText("teams.xml"));
 
-Console.Clear();
-Console.WriteLine("XmlReader: Convert CSV into XML:\n");
-csvFile = Path.Combine(currentFolder!, "resources", "names.csv");
-csvLines = File.ReadAllLines(csvFile);
+csvLines = File.ReadAllLines(Path.Combine(resources, "names.csv"));
 converter = new ConvertCsv2Xml(csvLines, true, "people", "person");
 var document2 = converter.Convert();
-Console.WriteLine("\n---\n");
-Console.WriteLine(document2.ToString());
-Console.ReadKey();
+document2.Save("people.xml");
+Show("LINQ to XML: Convert names.csv into people.xml.", "names.csv, with a caption line",
+    File.ReadAllText("people.xml"));
 
-string Person2String(Person person)
+static void Show(string title, string input, string output)
+{
+    Console.WriteLine(title);
+    Console.WriteLine();
+    Console.WriteLine(input);
+    Console.WriteLine("\n---\n");
+    Console.WriteLine(output);
+    Console.WriteLine();
+}
+
+static string Person2String(Person person)
 {
     return $"Person: {person.FirstName} {person.LastName}, {person.Email}, {person.Age}";
 }
 
-string[] Persons2String(Person[] persons)
+static string[] Persons2String(Person[] persons)
 {
-    return persons.Select(p => Person2String(p)).ToArray();
+    return persons.Select(Person2String).ToArray();
 }
