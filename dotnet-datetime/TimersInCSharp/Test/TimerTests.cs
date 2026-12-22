@@ -18,7 +18,7 @@ namespace Test
             var sw = new StringWriter();
             Console.SetOut(sw);
 
-            var timer = new Timer(100);
+            using var timer = new Timer(100);
             timer.Elapsed += OnEventExecution;
             timer.Start();
 
@@ -26,7 +26,7 @@ namespace Test
             Assert.IsTrue(regex.Matches(sw.ToString()).Count >= 1);
         }
 
-        public void OnEventExecution(Object? sender, ElapsedEventArgs eventArgs)
+        public void OnEventExecution(object? sender, ElapsedEventArgs eventArgs)
         {
             Console.WriteLine($"Elapsed event at {eventArgs.SignalTime:G}");
         }
@@ -37,7 +37,7 @@ namespace Test
             var regex = new Regex("Elapsed event at");
             var sw = new StringWriter();
 
-            var timer = new Timer(100);
+            using var timer = new Timer(100);
             timer.Elapsed += (sender, eventArgs) =>
             {
                 sw.WriteLine($"Elapsed event at {eventArgs.SignalTime:G}");
@@ -55,7 +55,7 @@ namespace Test
             var regex = new Regex("Elapsed event at");
             var sw = new StringWriter();
 
-            var timer = new Timer(100);
+            using var timer = new Timer(100);
             timer.AutoReset = false;
             timer.Elapsed += (sender, eventArgs) =>
             {
@@ -74,7 +74,7 @@ namespace Test
             var regex = new Regex("Elapsed event at");
             var sw = new StringWriter();
 
-            var timer = new Timer(100);
+            using var timer = new Timer(100);
             timer.Elapsed += async (sender, eventArgs) =>
             {
                 await sw.WriteLineAsync($"Elapsed event at {eventArgs.SignalTime:G}");
@@ -92,7 +92,7 @@ namespace Test
             var regex = new Regex("Elapsed event at");
             var sw = new StringWriter();
 
-            var timer = new Timer(100);
+            using var timer = new Timer(100);
             timer.Elapsed += (sender, eventArgs) =>
             {
                 sw.WriteLine($"Elapsed event at {eventArgs.SignalTime:G}");
@@ -101,6 +101,102 @@ namespace Test
 
             timer.Start();
             Thread.Sleep(300);
+
+            // The timer swallowed the first exception and kept raising Elapsed.
+            Assert.IsTrue(regex.Matches(sw.ToString()).Count > 1);
+        }
+
+        [TestMethod]
+        public void WhenHandlerOutlastsInterval_HandlersOverlap()
+        {
+            var gate = new object();
+            var running = 0;
+            var maxRunning = 0;
+
+            using var timer = new Timer(50);
+            timer.Elapsed += (sender, eventArgs) =>
+            {
+                lock (gate)
+                {
+                    running++;
+                    maxRunning = Math.Max(maxRunning, running);
+                }
+
+                Thread.Sleep(200);
+
+                lock (gate)
+                {
+                    running--;
+                }
+            };
+
+            timer.Start();
+            Thread.Sleep(600);
+            timer.Stop();
+
+            lock (gate)
+            {
+                Assert.IsTrue(maxRunning > 1);
+            }
+        }
+
+        [TestMethod]
+        public void WhenAutoResetIsFalseAndHandlerRestartsTimer_HandlersNeverOverlap()
+        {
+            var gate = new object();
+            var running = 0;
+            var maxRunning = 0;
+            var runs = 0;
+
+            using var timer = new Timer(50);
+            timer.AutoReset = false;
+            timer.Elapsed += (sender, eventArgs) =>
+            {
+                try
+                {
+                    lock (gate)
+                    {
+                        running++;
+                        runs++;
+                        maxRunning = Math.Max(maxRunning, running);
+                    }
+
+                    Thread.Sleep(200);
+
+                    lock (gate)
+                    {
+                        running--;
+                    }
+                }
+                finally
+                {
+                    timer.Start();
+                }
+            };
+
+            timer.Start();
+            Thread.Sleep(800);
+
+            lock (gate)
+            {
+                Assert.IsTrue(runs > 1);
+                Assert.AreEqual(1, maxRunning);
+            }
+        }
+
+        [TestMethod]
+        public void WhenThreadingTimerPeriodIsInfinite_CallbackRunsOnce()
+        {
+            var count = 0;
+
+            using var timer = new System.Threading.Timer(
+                callback: _ => System.Threading.Interlocked.Increment(ref count),
+                state: null,
+                dueTime: TimeSpan.FromMilliseconds(50),
+                period: System.Threading.Timeout.InfiniteTimeSpan);
+
+            Thread.Sleep(300);
+            Assert.AreEqual(1, System.Threading.Volatile.Read(ref count));
         }
 
         [TestMethod]
