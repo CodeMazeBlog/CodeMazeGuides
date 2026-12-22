@@ -10,6 +10,12 @@ public static class EventBasedAsyncPatternHelper
 
         eapUserProvider.GetUserCompleted += (sender, args) =>
         {
+            if (args.Error is not null)
+            {
+                Console.WriteLine(args.Error.Message);
+                return;
+            }
+
             var result = args.Result;
             Console.WriteLine($"Id: {result.Id}\nName: {result.Name}");
         };
