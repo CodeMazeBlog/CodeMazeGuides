@@ -1,57 +1,61 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 
-namespace EncryptingAndDecryptingStringInCSharp
+namespace EncryptingAndDecryptingStringInCSharp;
+
+public class StringEncryptionService
 {
-    public class StringEncryptionService
+    private const int SaltSize = 16; // 16 bytes equal 128 bits.
+    private const int NonceSize = 12;
+    private const int TagSize = 16;
+    private const int KeySize = 32; // 32 bytes equal 256 bits.
+    private const int Iterations = 600_000;
+
+    private static byte[] DeriveKeyFromPassword(string password, byte[] salt)
     {
-        private byte[] IV =
-        {
-            0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-            0x09, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16
-        };
+        return Rfc2898DeriveBytes.Pbkdf2(password,
+                                         salt,
+                                         Iterations,
+                                         HashAlgorithmName.SHA256,
+                                         KeySize);
+    }
 
-        private byte[] DeriveKeyFromPassword(string password)
-        {
-            var emptySalt = Array.Empty<byte>();
-            var iterations = 1000;
-            var desiredKeyLength = 16; // 16 bytes equal 128 bits.
-            var hashMethod = HashAlgorithmName.SHA384;
-            return Rfc2898DeriveBytes.Pbkdf2(Encoding.Unicode.GetBytes(password),
-                                             emptySalt,
-                                             iterations,
-                                             hashMethod,
-                                             desiredKeyLength);
-        }
+    public string Encrypt(string clearText, string passphrase)
+    {
+        var salt = RandomNumberGenerator.GetBytes(SaltSize);
+        var nonce = RandomNumberGenerator.GetBytes(NonceSize);
+        var key = DeriveKeyFromPassword(passphrase, salt);
 
-        public async Task<byte[]> EncryptAsync(string clearText, string passphrase)
-        {
-            using Aes aes = Aes.Create();
-            aes.Key = DeriveKeyFromPassword(passphrase);
-            aes.IV = IV;
+        var clearBytes = Encoding.UTF8.GetBytes(clearText);
+        var cipherBytes = new byte[clearBytes.Length];
+        var tag = new byte[TagSize];
 
-            using MemoryStream output = new();
-            using CryptoStream cryptoStream = new(output, aes.CreateEncryptor(), CryptoStreamMode.Write);
+        using var aes = new AesGcm(key, TagSize);
+        aes.Encrypt(nonce, clearBytes, cipherBytes, tag);
 
-            await cryptoStream.WriteAsync(Encoding.Unicode.GetBytes(clearText));
-            await cryptoStream.FlushFinalBlockAsync();
+        byte[] result = [.. salt, .. nonce, .. tag, .. cipherBytes];
 
-            return output.ToArray();
-        }
+        return Convert.ToBase64String(result);
+    }
 
-        public async Task<string> DecryptAsync(byte[] encrypted, string passphrase)
-        {
-            using Aes aes = Aes.Create();
-            aes.Key = DeriveKeyFromPassword(passphrase);
-            aes.IV = IV;
+    public string Decrypt(string encryptedText, string passphrase)
+    {
+        var data = Convert.FromBase64String(encryptedText);
 
-            using MemoryStream input = new(encrypted);
-            using CryptoStream cryptoStream = new(input, aes.CreateDecryptor(), CryptoStreamMode.Read);
+        var tagStart = SaltSize + NonceSize;
+        var cipherStart = tagStart + TagSize;
 
-            using MemoryStream output = new();
-            await cryptoStream.CopyToAsync(output);
+        var salt = data[..SaltSize];
+        var nonce = data[SaltSize..tagStart];
+        var tag = data[tagStart..cipherStart];
+        var cipherBytes = data[cipherStart..];
 
-            return Encoding.Unicode.GetString(output.ToArray());
-        }
+        var key = DeriveKeyFromPassword(passphrase, salt);
+        var clearBytes = new byte[cipherBytes.Length];
+
+        using var aes = new AesGcm(key, TagSize);
+        aes.Decrypt(nonce, cipherBytes, tag, clearBytes);
+
+        return Encoding.UTF8.GetString(clearBytes);
     }
 }
