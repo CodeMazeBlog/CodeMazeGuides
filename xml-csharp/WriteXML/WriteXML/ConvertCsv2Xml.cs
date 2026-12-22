@@ -12,7 +12,7 @@ namespace WriteXML
         public XDocument Convert()
         {
             if (!csvLines.Any())
-                return new XDocument();
+                return new XDocument(new XElement(mainTag));
 
             var captions = hasCaptionLine
                 ? GetCaptions(csvLines.First())
