@@ -1,6 +1,4 @@
-﻿using FluentAssertions;
-
-namespace HowToGetFormattedJson.Tests
+﻿namespace HowToGetFormattedJson.Tests
 {
     public class DogTests
     {
@@ -18,8 +16,22 @@ namespace HowToGetFormattedJson.Tests
 
             var result = dog.ToString();
 
-            result.Should().NotBeNull();
-            result.Should().NotBeEmpty();
+            var expected = """
+                {
+                  "FavoriteFoods": [
+                    "Five",
+                    "Six"
+                  ],
+                  "id": "One",
+                  "Breed": "Two",
+                  "Age": 3,
+                  "favoriteToys": [
+                    "Four"
+                  ]
+                }
+                """;
+
+            Assert.Equal(expected, result, ignoreLineEndingDifferences: true);
         }
     }
 }

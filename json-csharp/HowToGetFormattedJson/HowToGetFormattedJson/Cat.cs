@@ -5,6 +5,14 @@ namespace HowToGetFormattedJson
 {
     public class Cat
     {
+        private static readonly JsonSerializerOptions Options = new()
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            NumberHandling = JsonNumberHandling.WriteAsString,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
+
         [JsonPropertyName("id")]
         public string? Name { get; set; }
         [JsonIgnore]
@@ -16,15 +24,7 @@ namespace HowToGetFormattedJson
 
         public override string ToString()
         {
-            var options = new JsonSerializerOptions()
-            {
-                WriteIndented = true,
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                NumberHandling = JsonNumberHandling.WriteAsString,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            };
-
-            return JsonSerializer.Serialize(this, options);
+            return JsonSerializer.Serialize(this, Options);
         }
     }
 }
