@@ -78,7 +78,29 @@
             var result = CreateXmlUsingXmlWriter.CreateWrongXml(person);
 
             StringAssert.Contains(result, "<person>");
-            Assert.ThrowsException<XmlException>(() => XDocument.Parse(result));
+            Assert.ThrowsExactly<XmlException>(() => XDocument.Parse(result));
+        }
+
+        [TestMethod]
+        public void GivenPerson_WhenSavingXmlToFile_ThenFileHasUtf8Declaration()
+        {
+            var person = new Person("John", "Doe", "john.doe@code-maze.com", new DateTime(1980, 4, 13));
+            var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+
+            try
+            {
+                CreateXmlUsingXmlWriter.SaveSimpleXml(person, path);
+
+                var firstLine = File.ReadLines(path).First();
+                var document = XDocument.Load(path);
+
+                Assert.AreEqual("<?xml version=\"1.0\" encoding=\"utf-8\"?>", firstLine);
+                Assert.AreEqual("John", document.Root?.Element("name")?.Element("firstName")?.Value);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
     }
 }
