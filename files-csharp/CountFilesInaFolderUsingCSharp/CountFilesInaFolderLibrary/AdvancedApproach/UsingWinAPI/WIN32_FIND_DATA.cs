@@ -2,7 +2,7 @@
 
 namespace CountFilesInaFolderLibrary.AdvancedApproach.UsingWinAPI;
 
-[Serializable, StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 struct WIN32_FIND_DATA
 {
     public FileAttributes dwFileAttributes;

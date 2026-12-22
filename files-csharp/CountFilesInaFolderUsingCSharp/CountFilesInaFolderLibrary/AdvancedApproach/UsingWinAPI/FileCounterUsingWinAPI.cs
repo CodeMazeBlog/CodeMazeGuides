@@ -1,12 +1,13 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.ComponentModel;
+using System.Runtime.InteropServices;
 
 namespace CountFilesInaFolderLibrary.AdvancedApproach.UsingWinAPI;
 
 public class FileCounterUsingWinAPI
 {
-    [DllImport("kernel32.dll")]
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern IntPtr FindFirstFile(string lpFileName, out WIN32_FIND_DATA lpFindFileData);
-    [DllImport("kernel32.dll")]
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool FindNextFile(IntPtr hFindFile, out WIN32_FIND_DATA lpFindFileData);
     [DllImport("kernel32.dll")]
     static extern bool FindClose(IntPtr hFindFile);
@@ -16,29 +17,35 @@ public class FileCounterUsingWinAPI
         if (!Directory.Exists(directoryPath))
             throw new DirectoryNotFoundException(directoryPath);
 
-        var searchPattern = Path.Combine(directoryPath, "*");
-        var findData = new WIN32_FIND_DATA();
+        const nint InvalidHandleValue = -1;
 
-        var handleFindFile = FindFirstFile(searchPattern, out findData);
+        var searchPattern = Path.Combine(directoryPath, "*");
+        var handleFindFile = FindFirstFile(searchPattern, out var findData);
+
+        if (handleFindFile == InvalidHandleValue)
+            throw new Win32Exception(Marshal.GetLastPInvokeError());
 
         var fileCount = 0;
 
-        if (handleFindFile != IntPtr.Zero)
+        try
         {
             do
             {
-                if ((findData.dwFileAttributes & FileAttributes.Directory) == 0)
+                var isDirectory = (findData.dwFileAttributes & FileAttributes.Directory) != 0;
+
+                if (!isDirectory)
                 {
                     fileCount++;
                 }
-                if (searchSubDirectories
-                    && findData.cFileName != "..")
+                else if (searchSubDirectories && findData.cFileName is not ("." or ".."))
                 {
                     var subDir = Path.Combine(directoryPath, findData.cFileName);
-                    fileCount += CountFilesUsingWinAPI(subDir, false);
+                    fileCount += CountFilesUsingWinAPI(subDir, true);
                 }
             } while (FindNextFile(handleFindFile, out findData));
-
+        }
+        finally
+        {
             FindClose(handleFindFile);
         }
 

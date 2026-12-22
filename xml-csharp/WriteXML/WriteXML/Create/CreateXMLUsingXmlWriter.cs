@@ -155,5 +155,20 @@ namespace WriteXML.Create
             return sb.ToString();
         }
 
+        public static void SaveSimpleXml(Person person, string path)
+        {
+            using var xmlWriter = XmlWriter.Create(path,
+                new XmlWriterSettings { Indent = true });
+
+            xmlWriter.WriteStartElement("person");
+            xmlWriter.WriteStartElement("name");
+            xmlWriter.WriteElementString("firstName", person.FirstName);
+            xmlWriter.WriteElementString("lastName", person.LastName);
+            xmlWriter.WriteEndElement();
+
+            xmlWriter.WriteElementString("email", person.Email);
+            xmlWriter.WriteElementString("age", person.Age.ToString());
+            xmlWriter.WriteEndElement();
+        }
     }
 }
