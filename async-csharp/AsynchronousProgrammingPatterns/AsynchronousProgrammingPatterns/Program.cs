@@ -3,6 +3,8 @@ using AsynchronousProgrammingPatterns.Providers;
 
 new ApmFileReader().BeginReadAsync();
 
+DelegateBeginInvokeHelper.InvokeAndPrintError();
+
 EventBasedAsyncPatternHelper.FetchAndPrintUser(100);
 
 await TaskBasedAsyncPatternHelper.FetchAndPrintUser(100);
