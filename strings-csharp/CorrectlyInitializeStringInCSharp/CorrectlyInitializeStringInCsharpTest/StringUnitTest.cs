@@ -64,11 +64,10 @@ namespace CorrectlyInitializeStringInCsharpTest
         public void GivenMultiLineString_WhenExecuted_ThenReturnsStringWithNewlines()
         {
             // Arrange            
-            var expected = @"This is
-            a multi-line
-            string.";
+            var expected = "This is a\nmulti-line\nstring.";
+
             // Act
-            var actual = StringExamples.MultiLineString();
+            var actual = StringExamples.MultiLineString().ReplaceLineEndings("\n");
 
             // Assert
             Assert.AreEqual(expected, actual);
@@ -149,7 +148,7 @@ namespace CorrectlyInitializeStringInCsharpTest
         public void GivenStringBuilderInsertString_WhenExecuted_ThenInsertString()
         {
             // Arrange
-            var expected = "Hello,  World!";
+            var expected = "Hello, World!";
             // Act
             var actual = StringExamples.StringBuilderInsert();
 
@@ -183,6 +182,46 @@ namespace CorrectlyInitializeStringInCsharpTest
 
             // Assert
             Assert.AreEqual(expected, actual);
+        }
+
+        [TestMethod]
+        public void GivenRawString_WhenExecuted_ThenIndentationIsRemoved()
+        {
+            // Arrange
+            var expected = "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\"\n}";
+
+            // Act
+            var actual = StringExamples.RawString().ReplaceLineEndings("\n");
+
+            // Assert
+            Assert.AreEqual(expected, actual);
+        }
+
+        [TestMethod]
+        public void GivenCharArray_WhenStringFromCharArrayCalled_ThenReturnsCopyOfAllCharacters()
+        {
+            // Arrange
+            char[] letters = ['M', 'a', 'z', 'e'];
+
+            // Act
+            var actual = StringExamples.StringFromCharArray(letters);
+            letters[0] = 'D';
+
+            // Assert
+            Assert.AreEqual("Maze", actual);
+        }
+
+        [TestMethod]
+        public void GivenPartOfCharArray_WhenStringFromPartOfCharArrayCalled_ThenReturnsThatPart()
+        {
+            // Arrange
+            char[] letters = ['C', 'o', 'd', 'e', ' ', 'M', 'a', 'z', 'e'];
+
+            // Act
+            var actual = StringExamples.StringFromPartOfCharArray(letters, 5, 4);
+
+            // Assert
+            Assert.AreEqual("Maze", actual);
         }
     }
 }
