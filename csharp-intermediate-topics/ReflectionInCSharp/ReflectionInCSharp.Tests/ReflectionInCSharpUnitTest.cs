@@ -13,6 +13,20 @@ namespace ReflectionInCSharp.Tests;
 public class ReflectionInCSharpUnitTest
 {
     [Fact]
+    public void GivenObject_WhenCallsMembersByName_ThenReturnsTheirValues()
+    {
+        object value = "Code Maze";
+
+        var type = value.GetType();
+        var length = type.GetProperty("Length")!.GetValue(value);
+        var upper = type.GetMethod("ToUpperInvariant")!.Invoke(value, null);
+
+        Assert.Equal("System.String", type.FullName);
+        Assert.Equal(9, length);
+        Assert.Equal("CODE MAZE", upper);
+    }
+
+    [Fact]
     public void GivenClassNameOrObject_WhenCallsGetType_ThenReturnsType()
     {
         var type1 = typeof(MotionSensor);
