@@ -6,7 +6,7 @@ public class DateComparerEqualTests
 
     public DateComparerEqualTests()
     {
-        _dateComparer = new DateComparer(DateTime.Today.ToString("MM/dd/yyyy"));
+        _dateComparer = new DateComparer(DateTime.Today.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture));
     }
 
     [Fact]
@@ -37,6 +37,14 @@ public class DateComparerEqualTests
     public void WhenCheckWithTimeSpanIsCalledWithEqualDate_ThenReturnsTrue()
     {
         bool result = _dateComparer.CheckWithTimeSpan();
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void WhenCheckWithFreshTodayIsCalledWithEqualDate_ThenReturnsTrue()
+    {
+        bool result = _dateComparer.CheckWithFreshToday();
 
         Assert.True(result);
     }
