@@ -8,7 +8,7 @@
         {
             const int number = 12345;
 
-            int digits = DigitCounter.GetIfChainCount(number);
+            int digits = DigitCounter.GetBitManipulationCount(number);
 
             Assert.AreEqual(5, digits);
         }
@@ -18,7 +18,7 @@
         {
             const int number = -1234;
 
-            int digits = DigitCounter.GetIfChainCount(number);
+            int digits = DigitCounter.GetBitManipulationCount(number);
 
             Assert.AreEqual(4, digits);
         }
@@ -28,7 +28,7 @@
         {
             const int number = 0;
 
-            int digits = DigitCounter.GetIfChainCount(number);
+            int digits = DigitCounter.GetBitManipulationCount(number);
 
             Assert.AreEqual(1, digits);
         }
