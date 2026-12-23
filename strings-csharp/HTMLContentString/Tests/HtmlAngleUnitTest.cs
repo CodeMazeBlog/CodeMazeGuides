@@ -2,18 +2,18 @@ using HTMLContentString;
 
 namespace Tests;
 
-public class HtmlAngleUnitTest
+public class HtmlAngleUnitTest(LocalPageServer server) : IClassFixture<LocalPageServer>
 {
     [Fact]
-    public async Task WhenGetHtmlAsString_ThenStringResult()
+    public async Task WhenGetHtmlAsString_ThenWholePageReturned()
     {
-        var url = "https://www.wikipedia.org/";
         var angle = new HtmlAngle();
 
-        var html = await angle.GetHtmlAsStringAsync(url);
-        
-        Assert.NotNull(html);
-        Assert.IsType<string>(html);
+        var html = await angle.GetHtmlAsStringAsync(server.Url);
+
+        Assert.StartsWith("<!DOCTYPE html>", html);
+        Assert.Contains("<title>Fruit Café</title>", html);
+        Assert.Contains("<h1>Welcome to the Café</h1>", html);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class HtmlAngleUnitTest
                     <ul class=""list"">
                         <li>Apple</li>
                         <li>Orange</li>
-                        <li>Mango</li>
+                        <li>Salt &amp; Pepper</li>
                     </ul>
                 </body>
                 </html>";
@@ -40,6 +40,18 @@ public class HtmlAngleUnitTest
         var angle = new HtmlAngle();
         var result = angle.GetList(html);
         
-        Assert.Equal(["Apple", "Orange", "Mango"], result);
+        Assert.Equal(["Apple", "Orange", "Salt & Pepper"], result);
+    }
+
+    [Fact]
+    public async Task WhenGetTitleFromFile_ThenTitleReturned()
+    {
+        var path = Path.GetTempFileName();
+        await File.WriteAllTextAsync(path, LocalPageServer.Page);
+
+        var title = new HtmlAngle().GetTitleFromFile(path);
+        File.Delete(path);
+
+        Assert.Equal("Fruit Café", title);
     }
 }
