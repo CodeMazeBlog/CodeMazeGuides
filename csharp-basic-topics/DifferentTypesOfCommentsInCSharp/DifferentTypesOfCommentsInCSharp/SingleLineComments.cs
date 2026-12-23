@@ -1,6 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace DifferentTypesOfCommentsInCSharp
+﻿namespace DifferentTypesOfCommentsInCSharp
 {
     // IMPORTANT:
     //   There are too many comments in this code. These comments
