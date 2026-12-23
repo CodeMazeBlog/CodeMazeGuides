@@ -2,7 +2,5 @@
 
 var serviceProvider = Helper.CreateServiceProvider();
 
-serviceProvider.GetService<IMessageService>()!
+serviceProvider.GetRequiredService<IMessageService>()
     .Send("A sample message.");
-
-Console.ReadLine();

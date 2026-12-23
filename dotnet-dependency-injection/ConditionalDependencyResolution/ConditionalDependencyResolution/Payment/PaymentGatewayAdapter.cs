@@ -19,7 +19,7 @@ public class PaymentGatewayAdapter : IPaymentGatewayAdapter
         {
             GatewayType.One => _gatewayOne.Pay(amount, "USD"),
             GatewayType.Two => _gatewayTwo.SendPayment(amount),
-            _ => throw new NotImplementedException(),
+            _ => throw new ArgumentOutOfRangeException(nameof(type)),
         };
     }
 }
