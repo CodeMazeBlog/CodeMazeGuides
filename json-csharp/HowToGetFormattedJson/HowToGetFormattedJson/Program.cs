@@ -7,6 +7,19 @@ namespace HowToGetFormattedJson
     {
         static void Main(string[] args)
         {
+            var json = """{"name":"Rex","breed":"German Shepherd","toys":["Bone"]}""";
+
+            Console.WriteLine(JsonFormatter.Format(json));
+
+            var visit = """{"owner":"Zoë","weight":32.50,"nextVisit":"2027-03-15T09:30:00.000Z"}""";
+
+            Console.WriteLine(JsonFormatter.Format(visit));
+            Console.WriteLine(JsonNetFormatter.Format(visit));
+            Console.WriteLine(JsonNetFormatter.FormatKeepingValues(visit));
+
+            Console.WriteLine(JsonFormatter.FormatWithFourSpaces(json));
+            Console.WriteLine(JsonNetFormatter.FormatWithFourSpaces(json));
+
             var rex = new Dog
             {
                 Name = "Rex",
