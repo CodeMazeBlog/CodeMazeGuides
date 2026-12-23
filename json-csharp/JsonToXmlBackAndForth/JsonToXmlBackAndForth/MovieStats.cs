@@ -11,16 +11,17 @@ public class MovieStats
       <Budget />
     </SquidGame>";
 
-    public static string Json => @"
-    {
-        ""SquidGame"": {
-            ""Genre"": ""Thriller"",
-            ""Rating"": {
-                ""@Type"": ""Imdb"",
-                ""#text"": ""8.1""
+    public static string Json => """
+        {
+          "SquidGame": {
+            "Genre": "Thriller",
+            "Rating": {
+              "@Type": "Imdb",
+              "#text": "8.1"
             },
-            ""Stars"": [""Lee Jung-jae"", ""Park Hae-soo""],
-            ""Budget"": null
+            "Stars": ["Lee Jung-jae", "Park Hae-soo"],
+            "Budget": null
+          }
         }
-    }";
+        """;
 }
