@@ -2,12 +2,12 @@
 
 public class Car
 {
-    public string Name { get; set; }
-    public string Make { get; set; }
-    public string Model { get; set; }
-    public Price Price { get; set; }
+    public string? Name { get; set; }
+    public string? Make { get; set; }
+    public string? Model { get; set; }
+    public Price? Price { get; set; }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj == null || GetType() != obj.GetType())
         {
@@ -16,6 +16,8 @@ public class Car
 
         var car = (Car)obj;
 
-        return Name == car.Name && Model == car.Model && Make == car.Make && Price == car.Price;
+        return Name == car.Name && Model == car.Model && Make == car.Make && Equals(Price, car.Price);
     }
+
+    public override int GetHashCode() => HashCode.Combine(Name, Make, Model, Price);
 }

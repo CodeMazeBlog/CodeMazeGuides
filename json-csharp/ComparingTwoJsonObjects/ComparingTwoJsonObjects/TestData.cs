@@ -4,20 +4,20 @@ public class TestData
 {
     public string GeneratePlainJsonString()
     {
-        const string jsonString = $$"""
+        const string jsonString = """
             {
               "name": "Sporty Ride",
               "make": "Toyota",
               "model": "Supra"
             }
-            """ ;
+            """;
 
         return jsonString;
     }
 
     public string GenerateNestedJsonString()
     {
-        const string jsonString = $$"""
+        const string jsonString = """
             {
               "name": "Sporty Ride",
               "make": "Toyota",
@@ -27,7 +27,7 @@ public class TestData
                 "currency": "USD"
               }
             }
-            """ ;
+            """;
 
         return jsonString;
     }
