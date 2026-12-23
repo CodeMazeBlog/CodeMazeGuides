@@ -18,15 +18,25 @@ public class DotnetCliWrap
     public async Task<Version> GetVersion()
     {
         var result = await Cli.Wrap("dotnet")
-            .WithArguments("--version")
+            .WithArguments(["--version"])
             .ExecuteBufferedAsync();
 
         return Version.Parse(result.StandardOutput);
     }
 
+    public async Task<(int exitCode, string? error)> RunInvalidCommand()
+    {
+        var result = await Cli.Wrap("dotnet")
+            .WithArguments(["invalid", "command"])
+            .WithValidation(CommandResultValidation.None)
+            .ExecuteBufferedAsync();
+
+        return (result.ExitCode, result.StandardError);
+    }
+
     public async Task ListProjects()
     {
-        var cmd = Cli.Wrap("dotnet").WithArguments("new list");
+        var cmd = Cli.Wrap("dotnet").WithArguments(["new", "list"]);
 
         await foreach (var cmdEvent in cmd.ListenAsync())
         {
@@ -46,15 +56,5 @@ public class DotnetCliWrap
                     break;
             }
         }
-    }
-
-    public async Task<(int exitCode, string? error)> RunInvalidCommand()
-    {
-        var result = await Cli.Wrap("dotnet")
-            .WithArguments("invalid command")
-            .WithValidation(CommandResultValidation.None)
-            .ExecuteBufferedAsync();
-
-        return (result.ExitCode, result.StandardError);
     }
 }
