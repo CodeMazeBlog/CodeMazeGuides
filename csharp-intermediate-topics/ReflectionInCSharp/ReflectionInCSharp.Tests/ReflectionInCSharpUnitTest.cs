@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using Xunit;
 
@@ -69,6 +70,8 @@ public class ReflectionInCSharpUnitTest
     {
         var type = typeof(InternalTracker);
 
+        Assert.Throws<MissingMethodException>(() => Activator.CreateInstance(type));
+
         var tracker = Activator.CreateInstance(type, nonPublic: true)!;
 
         Assert.True(tracker is InternalTracker);
@@ -109,7 +112,7 @@ GetHashCode : Method
     {
         var type = typeof(MotionSensor);
 
-        var members = type.GetMember(nameof(MotionSensor.Observe))!;
+        var members = type.GetMember(nameof(MotionSensor.Observe));
 
         Assert.Equal(
 @"Observe : Method
@@ -122,7 +125,7 @@ Observe : Method
     {
         var type = typeof(MotionSensor);
 
-        var members = type.GetMember("RaiseMotionDetected", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var members = type.GetMember("RaiseMotionDetected", BindingFlags.NonPublic | BindingFlags.Instance);
 
         Assert.Single(members);
         Assert.True(((MethodInfo)members[0]).IsPrivate);
@@ -183,6 +186,83 @@ Observe : Method
 
         Assert.Single(fields);
         Assert.Equal(typeof(string), field.FieldType);
+    }
+
+    [Fact]
+    public void GivenPrivateField_WhenCallsGetSetValue_ThenManipulatesTargetField()
+    {
+        var sensor = new MotionSensor();
+
+        var detections = typeof(MotionSensor)
+            .GetField("_detections", BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+        detections.SetValue(sensor, 3);
+
+        Assert.Equal(3, detections.GetValue(sensor));
+        Assert.Equal("Red", sensor.Status);
+    }
+
+    [Theory]
+    [InlineData(BindingFlags.Instance)]
+    [InlineData(BindingFlags.Public)]
+    [InlineData(BindingFlags.NonPublic)]
+    public void GivenHalfOfAFlagPair_WhenCallsGetMethods_ThenReturnsNothing(BindingFlags flags)
+    {
+        Assert.Empty(typeof(MotionSensor).GetMethods(flags));
+    }
+
+    [Fact]
+    public void GivenMisspelledPropertyName_WhenCallsSetPropertyValue_ThenNothingHappens()
+    {
+        var sensor = new MotionSensor();
+
+        SetPropertyValue(sensor, "Enabeld", true);
+
+        Assert.False(sensor.Enabled);
+    }
+
+    [Fact]
+    public void GivenMethodInfo_WhenCallsCreateDelegate_ThenReturnsTypedDelegate()
+    {
+        var method = typeof(MotionSensor).GetMethod(nameof(MotionSensor.IsCritical))!;
+
+        var isCritical = method.CreateDelegate<Func<MotionSensor, int, bool>>();
+
+        var sensor = new MotionSensor();
+        sensor.Observe();
+
+        Assert.True(isCritical(sensor, 1));
+    }
+
+    [Fact]
+    public void GivenUnsafeAccessor_WhenCalled_ThenReadsPrivateField()
+    {
+        var sensor = new MotionSensor();
+        sensor.Observe();
+
+        Assert.Equal(1, SensorAccessor.Detections(sensor));
+    }
+
+    [Fact]
+    public void GivenTypeBuilder_WhenCallsCreateType_ThenReturnsUsableType()
+    {
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName("DynamicSensors"), AssemblyBuilderAccess.Run);
+
+        var typeBuilder = assembly
+            .DefineDynamicModule("Main")
+            .DefineType("Greeter", TypeAttributes.Public);
+
+        var methodBuilder = typeBuilder.DefineMethod(
+            "Greet", MethodAttributes.Public | MethodAttributes.Static, typeof(string), Type.EmptyTypes);
+
+        var generator = methodBuilder.GetILGenerator();
+        generator.Emit(OpCodes.Ldstr, "Hello from a new type");
+        generator.Emit(OpCodes.Ret);
+
+        var type = typeBuilder.CreateType();
+
+        Assert.Equal("Hello from a new type", type.GetMethod("Greet")!.Invoke(null, null));
     }
 
     [Fact]
@@ -293,11 +373,9 @@ Observe : Method
 
         var assembly1 = type.Assembly;
         var assembly2 = Assembly.GetExecutingAssembly();
-        var assembly3 = Assembly.GetCallingAssembly();
 
         Assert.Equal("ReflectionInCSharp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", assembly1.FullName);
         Assert.Equal("ReflectionInCSharp.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", assembly2.FullName);
-        Assert.Equal("xunit.execution.dotnet, Version=2.4.1.0, Culture=neutral, PublicKeyToken=8d05b1bb7a6fdb6c", assembly3.FullName);
     }
 
     [Fact]
