@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Data;
-
-namespace LinkedList
+﻿namespace LinkedList
 {
     public class LinkedListManipulator
     {
@@ -10,14 +7,23 @@ namespace LinkedList
             var linkedList = new LinkedList<int>();
 
             AddFirst(linkedList);
-            Find(linkedList);
-            AddAfter(linkedList);
-            AddBefore(linkedList);
-            AddLast(linkedList);
-            Remove(linkedList);
-            Clear(linkedList);
-
             PrintLinkedList(linkedList);
+
+            Find(linkedList);
+
+            AddAfter(linkedList);
+            PrintLinkedList(linkedList);
+
+            AddBefore(linkedList);
+            PrintLinkedList(linkedList);
+
+            AddLast(linkedList);
+            PrintLinkedList(linkedList);
+
+            Remove(linkedList);
+            PrintLinkedList(linkedList);
+
+            Clear(linkedList);
         }
 
         public void AddFirst(LinkedList<int> linkedList)
@@ -33,16 +39,16 @@ namespace LinkedList
 
         public static void AddAfter(LinkedList<int> linkedList)
         {
-            var node = linkedList.Find(2);
-            if (node is not null)
-                linkedList.AddAfter(node, 3);
+            var nodeWithTwo = linkedList.Find(2);
+            if (nodeWithTwo is not null)
+                linkedList.AddAfter(nodeWithTwo, 3);
         }
 
         public static void AddBefore(LinkedList<int> linkedList)
         {
-            var node = linkedList.Find(1);
-            if (node is not null)
-                linkedList.AddBefore(node, 4);
+            var nodeWithOne = linkedList.Find(1);
+            if (nodeWithOne is not null)
+                linkedList.AddBefore(nodeWithOne, 4);
         }
 
         public void AddLast(LinkedList<int> linkedList)
@@ -62,14 +68,7 @@ namespace LinkedList
 
         public void PrintLinkedList(LinkedList<int> list)
         {
-            foreach (var item in list)
-            {
-                Console.Write($" ==> {item}");
-            }
-
-            Console.WriteLine();
-            Console.WriteLine();
-            Console.WriteLine("---------------------------------");
+            Console.WriteLine($"==> {string.Join(" ==> ", list)}");
         }
     }
 }
