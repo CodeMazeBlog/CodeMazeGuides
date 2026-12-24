@@ -11,38 +11,68 @@ public class TryCatchSampleSetup
         }
         catch (IndexOutOfRangeException ex)
         {
-            Console.WriteLine("{0} First exception caught.", ex.Message);
-            throw;
+            Console.WriteLine($"First catch: {ex.Message}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("{0} Last exception caught.", ex.Message);
-            throw new NullReferenceException("Undefined array");
+            Console.WriteLine($"Last catch: {ex.Message}");
         }
     }
 
+    public int ParseCounter(string input)
+    {
+        try
+        {
+            return int.Parse(input);
+        }
+        catch (FormatException)
+        {
+            Console.WriteLine("The counter is not a number.");
+            throw;
+        }
+        catch (OverflowException ex)
+        {
+            throw new ArgumentException("The counter does not fit in an int.", ex);
+        }
+    }
+
+    public void FinallySetup(int divider)
+    {
+        try
+        {
+            Console.WriteLine("try: starting the report");
+            Console.WriteLine($"try: the result is {3000 / divider}");
+        }
+        catch (DivideByZeroException ex)
+        {
+            Console.WriteLine($"catch: {ex.Message}");
+        }
+        finally
+        {
+            Console.WriteLine("finally: closing the report");
+        }
+    }
 
     public void NestedCatchSetup(int divider)
     {
         try
         {
-            var result = 100 / divider;
             try
             {
-                var array = new int[0];
-                result = array[result];
-
+                var array = new int[5];
+                var index = 100 / divider;
+                array[index] = 12;
             }
             catch (IndexOutOfRangeException ex)
             {
-                Console.WriteLine("{0} First exception caught.", ex.Message);
-                throw;
+                Console.WriteLine($"Inner catch: {ex.Message}");
             }
+
+            Console.WriteLine("The outer try block continues.");
         }
         catch (DivideByZeroException ex)
         {
-            Console.WriteLine("Outer catch", ex.Message);
-            throw;
+            Console.WriteLine($"Outer catch: {ex.Message}");
         }
     }
 
@@ -50,18 +80,16 @@ public class TryCatchSampleSetup
     {
         try
         {
-            var result = 3000 / divider;
+            Console.WriteLine(3000 / divider);
             Math.Sign(double.NaN);
         }
-        catch (DivideByZeroException e)
+        catch (DivideByZeroException ex)
         {
-            Console.WriteLine("Inner catch", e.Message);
-            throw;
+            Console.WriteLine($"First catch: {ex.Message}");
         }
         catch
         {
-            Console.WriteLine("Outer catch");
-            throw;
+            Console.WriteLine("Last catch: something else went wrong.");
         }
     }
 
@@ -69,38 +97,32 @@ public class TryCatchSampleSetup
     {
         try
         {
-            var result = 3000 / divider;
+            Console.WriteLine(3000 / divider);
             Math.Sign(double.NaN);
         }
         catch (DivideByZeroException ex)
         {
-            Console.WriteLine("Inner catch", ex.Message);
-            throw;
+            Console.WriteLine($"First catch: {ex.Message}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Outer catch", ex.Message);
-            throw;
+            Console.WriteLine($"Last catch: {ex.Message}");
         }
     }
 
-    public int ExceptionFilterSetup(int[] words, int index)
+    public string ExceptionFilterSetup(string[] words, int index)
     {
         try
         {
             return words[index];
         }
-        catch (IndexOutOfRangeException) when (index < 0)
+        catch (IndexOutOfRangeException ex) when (index < 0)
         {
-            throw new IndexOutOfRangeException(
-                "index of an array cannot be negative.");
+            throw new ArgumentException("The index cannot be negative.", ex);
         }
-        catch (IndexOutOfRangeException)
+        catch (IndexOutOfRangeException ex)
         {
-            throw new IndexOutOfRangeException(
-                "index cannot be greater than the array size.");
+            throw new ArgumentException("The index must be smaller than the number of words.", ex);
         }
-
     }
 }
-
