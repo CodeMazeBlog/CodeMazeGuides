@@ -15,25 +15,10 @@ builder.Services.AddHangfire((provider, config) =>
 builder.Services.AddHangfireServer();
 
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHangfireDashboard();
-app.MapHangfireDashboard("/hangfire");
-
+app.MapHangfireDashboard();
 app.MapControllers();
 
 app.Run();
-
-namespace HowToPreventAHangfireJobFromRunning
-{
-    public class Program;
-}

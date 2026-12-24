@@ -38,7 +38,7 @@ public class JobsController : ControllerBase
     {
         _logger.LogInformation("Creating job '{JobName}'", Job1);
 
-        var jobId = _backgroundJobClient.Enqueue<JobService>((jobService) => jobService.RunJob1Async());
+        var jobId = _backgroundJobClient.Enqueue<JobService>(jobService => jobService.RunJob1Async());
 
         _logger.LogInformation("Created job '{JobName}' with ID '{JobId}'", Job1, jobId);
 
