@@ -1,24 +1,18 @@
-using System.Net.Http;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
-namespace codemazeapi.Controllers
+namespace Test.Controllers;
+
+public class ValuesControllerTest(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
-    public class ValuesControllerTest : IClassFixture<CustomWebApplicationFactory<Program>>
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task WhenInvokingGet_ThenReturnsGreeting()
     {
-        private readonly HttpClient _client;
+        var content = await _client.GetStringAsync("/api/values");
 
-        public ValuesControllerTest(CustomWebApplicationFactory<Program> factory)
-        {
-            _client = factory.CreateClient();
-        }
-
-        [Fact]
-        public async Task WhenInvokingGet_ThenReturnsSuccess()
-        {
-            // Get Items
-            var httpResponse = await _client.GetAsync("/api/values");
-            httpResponse.EnsureSuccessStatusCode();
-        }
+        Assert.Equal("Hi from {DOMAIN} Web API Template", content);
     }
 }
