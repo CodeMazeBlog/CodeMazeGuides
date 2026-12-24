@@ -1,7 +1,6 @@
-﻿namespace MockingIOptions.Services
+﻿namespace MockingIOptions.Services;
+
+public interface ICustomerService
 {
-    public interface ICustomerService
-    {
-        string GetConnectionString();
-    }
+    string GetConnectionString();
 }

@@ -3,48 +3,77 @@ using MockingIOptions.Configuration;
 using MockingIOptions.Services;
 using Moq;
 
-namespace MockingIOptionsTests
+namespace MockingIOptionsTests;
+
+public class CustomerServiceTests
 {
-    public class CustomerServiceTests
+    private DatabaseConfiguration _configData;
+
+    [SetUp]
+    public void Setup()
     {
-        private const string _connectionString = "TestConnectionString";
-        private DatabaseConfiguration _configData;
+        _configData = new DatabaseConfiguration { ConnectionString = "TestConnectionString" };
+    }
 
-        [SetUp]
-        public void Setup()
-        {
-            _configData = new DatabaseConfiguration { ConnectionString = _connectionString };
-        }
+    [Test]
+    public void WhenMockingIOptionsWithMoq_ThenCorrectConnectionStringIsReturned()
+    {
+        var configMock = new Mock<IOptions<DatabaseConfiguration>>();
+        configMock.Setup(x => x.Value).Returns(_configData);
 
-        [Test]
-        public void WhenMockingIOptionsWithMoq_ThenCorrectConnectionStringIsReturned()
-        {
-            var configMock = new Mock<IOptions<DatabaseConfiguration>>();
-            configMock.Setup(x => x.Value).Returns(_configData);
-            var sut = new CustomerService(configMock.Object);
-            var result = sut.GetConnectionString();
+        var sut = new CustomerService(configMock.Object);
+        var result = sut.GetConnectionString();
 
-            Assert.That(result, Is.EqualTo(_connectionString));
-        }
+        Assert.That(result, Is.EqualTo("TestConnectionString"));
+    }
 
-        [Test]
-        public void WhenMockingIOptionsWithOptionsWrapper_ThenCorrectConnectionStringIsReturned()
-        {
-            var configWrapper = new OptionsWrapper<DatabaseConfiguration>(_configData);
-            var sut = new CustomerService(configWrapper);
-            var result = sut.GetConnectionString();
+    [Test]
+    public void WhenMockingIOptionsWithOptionsWrapper_ThenCorrectConnectionStringIsReturned()
+    {
+        var configWrapper = new OptionsWrapper<DatabaseConfiguration>(_configData);
 
-            Assert.That(result, Is.EqualTo(_connectionString));
-        }
+        var sut = new CustomerService(configWrapper);
+        var result = sut.GetConnectionString();
 
-        [Test]
-        public void WhenMockingIOptionsWithOptionsHelper_ThenCorrectConnectionStringIsReturned()
-        {
-            var configWrapperUsingHelper = Options.Create(_configData);
-            var sut = new CustomerService(configWrapperUsingHelper);
-            var result = sut.GetConnectionString();
+        Assert.That(result, Is.EqualTo("TestConnectionString"));
+    }
 
-            Assert.That(result, Is.EqualTo(_connectionString));
-        }
+    [Test]
+    public void WhenMockingIOptionsWithOptionsHelper_ThenCorrectConnectionStringIsReturned()
+    {
+        var configWrapperUsingHelper = Options.Create(_configData);
+
+        var sut = new CustomerService(configWrapperUsingHelper);
+        var result = sut.GetConnectionString();
+
+        Assert.That(result, Is.EqualTo("TestConnectionString"));
+    }
+
+    [Test]
+    public void WhenMockingIOptionsSnapshot_ThenCorrectConnectionStringIsReturned()
+    {
+        var snapshotMock = new Mock<IOptionsSnapshot<DatabaseConfiguration>>();
+        snapshotMock.Setup(x => x.Value).Returns(_configData);
+
+        var sut = new CustomerService(snapshotMock.Object);
+        var result = sut.GetConnectionString();
+
+        Assert.That(result, Is.EqualTo("TestConnectionString"));
+    }
+
+    [Test]
+    public void WhenMonitoredOptionsChange_ThenNewConnectionStringIsReturned()
+    {
+        var monitorMock = new Mock<IOptionsMonitor<DatabaseConfiguration>>();
+        monitorMock.Setup(x => x.CurrentValue).Returns(() => _configData);
+
+        var sut = new OrderService(monitorMock.Object);
+        var before = sut.GetConnectionString();
+
+        _configData = new DatabaseConfiguration { ConnectionString = "ChangedConnectionString" };
+        var after = sut.GetConnectionString();
+
+        Assert.That(before, Is.EqualTo("TestConnectionString"));
+        Assert.That(after, Is.EqualTo("ChangedConnectionString"));
     }
 }
