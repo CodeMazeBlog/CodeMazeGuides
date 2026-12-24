@@ -1,9 +1,11 @@
+using System.Text.Json;
 using Confluent.Kafka;
 using Kafka.Controllers;
-using Shared;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using Shared;
 
 namespace KafkaUnitTests;
 
@@ -11,36 +13,36 @@ namespace KafkaUnitTests;
 public class OrderControllerUnitTests
 {
     [TestMethod]
-    public async Task GivenValidOrderDetails_WhenPlacingOrder_ThenReturnOk()
+    public async Task GivenValidOrderDetails_WhenPlacingOrder_ThenPublishAndReturnOk()
     {
+        Message<string, string>? sent = null;
         var mockProducer = new Mock<IProducer<string, string>>();
+        mockProducer.Setup(p => p.ProduceAsync("order-events", It.IsAny<Message<string, string>>(), It.IsAny<CancellationToken>()))
+            .Callback<string, Message<string, string>, CancellationToken>((_, message, _) => sent = message)
+            .ReturnsAsync(new DeliveryResult<string, string>());
         var orderController = new OrderController(mockProducer.Object);
-        var orderDetails = new OrderDetails();
 
-        var result = await orderController.PlaceOrder(orderDetails) as OkObjectResult;
+        var result = await orderController.PlaceOrder(new OrderDetails { OrderId = 1, ProductName = "mobile" }) as OkObjectResult;
 
         Assert.IsNotNull(result);
-        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual("Order placed successfully", result.Value);
+        Assert.IsNotNull(sent);
+        Assert.AreEqual(1, JsonSerializer.Deserialize<OrderDetails>(sent.Value)!.OrderId);
     }
 
     [TestMethod]
-    public async Task GivenInvalidOrderDetails_WhenPlacingOrder_ThenReturnBadRequest()
+    public async Task GivenUnavailableBroker_WhenPlacingOrder_ThenReturnServiceUnavailable()
     {
-        // Arrange
         var mockProducer = new Mock<IProducer<string, string>>();
         mockProducer.Setup(p => p.ProduceAsync(It.IsAny<string>(), It.IsAny<Message<string, string>>(), It.IsAny<CancellationToken>()))
-            .Throws(new ProduceException<string, string>(new Error(ErrorCode.UnknownProducerId, "Invalid message"), new DeliveryResult<string, string>()));
-
+            .ThrowsAsync(new ProduceException<string, string>(
+                new Error(ErrorCode.Local_MsgTimedOut, "Message timed out"), new DeliveryResult<string, string>()));
         var orderController = new OrderController(mockProducer.Object);
-        var invalidOrderDetails = new OrderDetails();
 
-        // Act
-        var result = await orderController.PlaceOrder(invalidOrderDetails) as BadRequestObjectResult;
+        var result = await orderController.PlaceOrder(new OrderDetails()) as ObjectResult;
 
-        // Assert
         Assert.IsNotNull(result);
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-        Assert.IsTrue(result?.Value?.ToString()?.Contains("Error publishing message"));
+        Assert.AreEqual(StatusCodes.Status503ServiceUnavailable, result.StatusCode);
+        Assert.AreEqual("Error publishing message: Message timed out", result.Value);
     }
 }
