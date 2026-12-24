@@ -22,9 +22,5 @@ threads-csharp/MultithreadingInCsharp
 dotnet-platform-specific/HowToForceRunDotNetApplicationAsAdministrator
 csharp-intermediate-topics/FlagsAttributeForEnum
 
-# Dead/broken example (targets netcoreapp1.1; no current SDK builds it). Predates
-# this workflow and is unrelated to any CI change -- not worth chasing.
-visual-studio/ChangeLanguageVersionForAllProjects
-
 # Pins its own SDK via a local global.json; excluded rather than special-cased.
 dotnet-projects/SwitchingDotnetSdk
