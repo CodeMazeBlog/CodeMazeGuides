@@ -8,7 +8,7 @@ public static class Calculator
 
     public static int Add(int a, int b)
     {
-        log.Debug($"Adding {a} and {b}");
+        log.DebugFormat("Adding {0} and {1}", a, b);
 
         int result = a + b;
 
@@ -19,7 +19,7 @@ public static class Calculator
 
     public static int Subtract(int a, int b)
     {
-        log.Debug($"Subtracting {b} from {a}");
+        log.DebugFormat("Subtracting {0} from {1}", b, a);
 
         if (b > a)
         {
@@ -35,7 +35,7 @@ public static class Calculator
 
     public static int Multiply(int a, int b)
     {
-        log.Debug($"Multiplying {a} and {b}");
+        log.DebugFormat("Multiplying {0} and {1}", a, b);
 
         int result = a * b;
 
@@ -55,7 +55,7 @@ public static class Calculator
 
     public static int Divide(int a, int b)
     {
-        log.Debug($"Dividing {a} by {b}");
+        log.DebugFormat("Dividing {0} by {1}", a, b);
 
         if (b == 0)
         {
@@ -70,7 +70,3 @@ public static class Calculator
         return result;
     }
 }
-
-
-
-
