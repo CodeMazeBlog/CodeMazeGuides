@@ -17,6 +17,14 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+using var logger = new LoggerConfiguration()
+    .WriteTo.Console(outputTemplate: "[{SourceContext}] {Message}{NewLine}")
+    .CreateLogger();
+
+logger.Information("No source");
+logger.ForContext<WeatherForecastEndpoint>().Information("Source from the class");
+logger.ForContext("SourceContext", "Billing").Information("Source from a string");
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
