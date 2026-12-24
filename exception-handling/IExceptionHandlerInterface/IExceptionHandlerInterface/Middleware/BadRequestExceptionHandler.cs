@@ -1,6 +1,5 @@
 ﻿using IExceptionHandlerInterface.Models;
 using Microsoft.AspNetCore.Diagnostics;
-using System.Net;
 
 namespace IExceptionHandlerInterface.Middleware;
 
@@ -11,17 +10,17 @@ public class BadRequestExceptionHandler(ILogger<BadRequestExceptionHandler> logg
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogError($"Bad request exception: {exception.Message}");
-
         if (exception is not BadHttpRequestException badRequestException)
         {
             return false;
         }
 
+        logger.LogWarning(badRequestException, "The request is invalid");
+
         var errorResponse = new ErrorResponse
         {
-            StatusCode = (int)HttpStatusCode.BadRequest,
-            Title = "Bad Request",
+            Title = "Invalid Request",
+            StatusCode = badRequestException.StatusCode,
             Message = badRequestException.Message
         };
 
