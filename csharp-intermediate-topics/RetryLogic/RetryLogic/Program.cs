@@ -1,62 +1,105 @@
 ﻿using Polly;
+using Polly.Retry;
 using RetryLogic;
 
-public class Program
+Console.WriteLine("Retry Logic using Action");
+try
 {
-    public static void Main(string[] args)
+    Executor.Execute(Simulation.FirstSimulationMethod, 3);
+}
+catch (RetryException exception)
+{
+    Console.WriteLine(exception.Message);
+    Console.WriteLine(exception.InnerException?.Message);
+}
+
+Console.WriteLine();
+
+Console.WriteLine("Retry Logic using Func");
+try
+{
+    var result = Executor.Execute(Simulation.SecondSimulationMethod, 3);
+    Console.WriteLine($"Result: {result}");
+}
+catch (RetryException exception)
+{
+    Console.WriteLine(exception.Message);
+}
+
+Console.WriteLine();
+
+Console.WriteLine("Retry Logic using an exception filter");
+try
+{
+    Executor.Execute(
+        Simulation.FirstSimulationMethod, 3, exception => exception is TimeoutException);
+}
+catch (FormatException exception)
+{
+    Console.WriteLine(exception.Message);
+}
+catch (RetryException exception)
+{
+    Console.WriteLine(exception.Message);
+}
+
+Console.WriteLine();
+
+Console.WriteLine("Retry Logic using exponential backoff");
+using var source = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+var calls = 0;
+
+var message = await Executor.ExecuteAsync(
+    async token =>
     {
-        Console.WriteLine("Retry Logic using Action");
-        Executor.Execute(FirstSimulationMethod, 3);
+        calls++;
+        Console.WriteLine($"Try {calls}");
+        await Task.Delay(50, token);
 
-        Console.WriteLine();
+        if (calls < 3)
+            throw new TimeoutException("The service didn't answer");
 
-        Console.WriteLine("Retry Logic using Func");
-        var result = Executor.Execute(SecondSimulationMethod, 3);
+        return "Connected";
+    },
+    numberOfRetries: 3,
+    firstDelay: TimeSpan.FromMilliseconds(200),
+    isTransient: exception => exception is TimeoutException,
+    source.Token);
 
-        Console.WriteLine();
+Console.WriteLine(message);
 
-        Console.WriteLine("Retry Logic using Polly and Action");
-        Policy
-            .Handle<ArgumentException>()
-            .Retry(3)
-            .Execute(FirstSimulationMethod);
+Console.WriteLine();
 
-        Console.WriteLine("Retry Logic using Polly and Func");
-        var resultPolly = Policy
-            .Handle<ArgumentException>()
-            .Retry(3)
-            .Execute(SecondSimulationMethod);
-
-        Console.WriteLine("Press <ENTER> to close the application");
-
-        Console.ReadLine();
-    }
-
-    public static void FirstSimulationMethod()
+Console.WriteLine("Retry Logic using Polly and Action");
+var pipeline = new ResiliencePipelineBuilder()
+    .AddRetry(new RetryStrategyOptions
     {
-        const int forbiddenNumber = 3;
+        ShouldHandle = new PredicateBuilder().Handle<TimeoutException>(),
+        MaxRetryAttempts = 3,
+        Delay = TimeSpan.FromMilliseconds(200),
+        BackoffType = DelayBackoffType.Exponential,
+        UseJitter = true
+    })
+    .Build();
 
-        Console.Write("Write a number: ");
-        var number = int.Parse(Console.ReadLine() ?? "0");
+try
+{
+    pipeline.Execute(Simulation.FirstSimulationMethod);
+}
+catch (Exception exception) when (exception is TimeoutException or FormatException)
+{
+    Console.WriteLine(exception.Message);
+}
 
-        if (number == forbiddenNumber)
-            throw new ArgumentException($"The generated number must be different from {forbiddenNumber}");
+Console.WriteLine();
 
-        Console.Write("Not Equal");
-    }
-
-    public static int SecondSimulationMethod()
-    {
-        const int forbiddenNumber = 3;
-
-        Console.Write("Write a number: ");
-        var number = int.Parse(Console.ReadLine() ?? "0");
-
-        if (number == forbiddenNumber)
-            throw new ArgumentException($"The generated number must be different from {forbiddenNumber}");
-
-        Console.Write("Not Equal");
-
-        return number;
-    }
+Console.WriteLine("Retry Logic using Polly and Func");
+try
+{
+    var resultPolly = pipeline.Execute(Simulation.SecondSimulationMethod);
+    Console.WriteLine($"Result: {resultPolly}");
+}
+catch (Exception exception) when (exception is TimeoutException or FormatException)
+{
+    Console.WriteLine(exception.Message);
 }
