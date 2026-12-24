@@ -17,23 +17,35 @@ var houseInput = new House
 
 var settings = new JsonSerializerSettings
 {
-    ContractResolver = new CamelCasePropertyNamesContractResolver()
+    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+    Formatting = Formatting.Indented
 };
 
 var result = JsonConvert.SerializeObject(houseInput, settings);
 
-Console.WriteLine("Width and Length property in pascal case using JsonConvert DefaultSettings: {0}", result);
+Console.WriteLine(result);
 
-//JsonConvert.DefaultSettings = () => new JsonSerializerSettings
-//{
-//    ContractResolver = new CamelCasePropertyNamesContractResolver()
-//};
+var convertedHouse = FormatJson.ConvertToCamel(JObject.FromObject(houseInput));
+result = JsonConvert.SerializeObject(convertedHouse, Formatting.Indented);
 
-//var result = JsonConvert.SerializeObject(houseInput);
+Console.WriteLine(result);
 
-//Console.WriteLine("Json converted to camel case using JsonConvert DefaultSettings: {0}", result);
+var camelCaseDetails = JObject.FromObject(
+    new Measurement { Width = 50, Length = 100 },
+    JsonSerializer.Create(settings));
 
-var convertedUnit = FormatJson.ConvertToCamel(JObject.FromObject(houseInput));
-result = JsonConvert.SerializeObject(convertedUnit);
+Console.WriteLine(camelCaseDetails.ToString(Formatting.None));
 
-Console.WriteLine("Json converted to camel case using CamelCasePropertyNamesContractResolver: {0}", result);
+var createdBefore = JObject.FromObject(new Measurement { Width = 50, Length = 100 });
+
+JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+{
+    ContractResolver = new CamelCasePropertyNamesContractResolver()
+};
+
+var createdAfter = JObject.FromObject(new Measurement { Width = 50, Length = 100 });
+var parsedAfter = JObject.Parse("""{"Width":50,"Length":100}""");
+
+Console.WriteLine($"Created before: {JsonConvert.SerializeObject(createdBefore)}");
+Console.WriteLine($"Created after:  {JsonConvert.SerializeObject(createdAfter)}");
+Console.WriteLine($"Parsed after:   {JsonConvert.SerializeObject(parsedAfter)}");
