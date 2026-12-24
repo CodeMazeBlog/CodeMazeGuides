@@ -1,26 +1,30 @@
-namespace Tests
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Tests;
+
+public class LoggingFromStartupTest
 {
-    public class LoggingFromStartupTest : IClassFixture<WebApplicationFactory<LoggingFromStartup.Program>>
+    [Fact]
+    public async Task WhenGettingWeatherForecast_ThenReturnSuccess()
     {
+        await using var factory = new WebApplicationFactory<LoggingFromStartup.Program>();
+        using var client = factory.CreateClient();
 
-        private readonly WebApplicationFactory<LoggingFromStartup.Program> _factory;
+        var response = await client.GetAsync("WeatherForecast");
 
-        public LoggingFromStartupTest(WebApplicationFactory<LoggingFromStartup.Program> factory)
-        {
-            _factory = factory;
-        }
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 
-        [Fact]
-        public async Task WhenGettingWeatherForecast_ThenReturnSuccess()
-        {
-            // arrange
-            var client = _factory.CreateClient();
+    [Fact]
+    public async Task WhenApplicationStarts_ThenConfigureWritesUnderTheStartupCategory()
+    {
+        using var provider = new RecordingLoggerProvider();
+        await using var factory = new WebApplicationFactory<LoggingFromStartup.Program>().WithWebHostBuilder(
+            webBuilder => webBuilder.ConfigureLogging(logging => logging.AddProvider(provider)));
 
-            // act
-            var response = await client.GetAsync("WeatherForecast");
+        using var client = factory.CreateClient();
 
-            //assert
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        }
+        Assert.Contains(("LoggingFromStartup.Startup", "This is an informational log from Startup.cs"), provider.Entries);
     }
 }
