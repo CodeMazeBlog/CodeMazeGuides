@@ -14,3 +14,6 @@ Console.WriteLine(QueryStringSerializer.CreateURLWithProductAsQueryParams(baseAp
 Console.WriteLine(
     "\n***************** Serialize the object that contains array and nested objects property to query string ***************\n");
 Console.WriteLine(QueryStringSerializer.CreateURLWithPersonAsQueryParams(baseApiUrl, new Person()));
+
+Console.WriteLine("\n***************** Serialize the same object using System.Text.Json ***************\n");
+Console.WriteLine($"{baseApiUrl}?{QueryStringSerializer.ToQueryStringUsingSystemTextJson(new Person())}");
