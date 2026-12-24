@@ -15,36 +15,23 @@ public class GetQuarterFromDateUnitTests
     }
 
     [TestMethod]
-    public void GivenADate_WhenQuarterUsingSelectionInvoked_ThenVerifyCorrectResults()
+    public void GivenEveryDayOfALeapYear_WhenEachTechniqueInvoked_ThenAllReturnTheSameQuarter()
     {
-        var leapYearDate = new DateTime(2024, 2, 29);
-        var expectedQuarter = 1;
+        int[] expectedByMonth = [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4];
 
-        var actualQuarter = CalculateQuarterMethods.CalculateQuarterUsingSelection(leapYearDate);
+        for (var date = new DateTime(2024, 1, 1); date.Year == 2024; date = date.AddDays(1))
+        {
+            var expected = expectedByMonth[date.Month - 1];
 
-        Assert.AreEqual(expectedQuarter, actualQuarter);
-    }
-
-    [TestMethod]
-    public void GivenADate_WhenQuarterUsingArrayLookUpInvoked_ThenVerifyCorrectResults()
-    {
-        var leapYearDate = new DateTime(2024, 2, 29);
-        var expectedQuarter = 1;
-
-        var actualQuarter = CalculateQuarterMethods.CalculateQuarterUsingArrayLookUp(leapYearDate);
-
-        Assert.AreEqual(expectedQuarter, actualQuarter);
-    }
-
-    [TestMethod]
-    public void GivenADate_WhenQuarterUsingLINQInvoked_ThenVerifyCorrectResults()
-    {
-        var leapYearDate = new DateTime(2024, 2, 29);
-        var expectedQuarter = 1;
-
-        var actualQuarter = CalculateQuarterMethods.CalculateQuarterUsingLinq(leapYearDate);
-
-        Assert.AreEqual(expectedQuarter, actualQuarter);
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarter(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarter(DateOnly.FromDateTime(date)));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingCeiling(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingSelection(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingSwitch(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingArrayLookUp(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingLinq(date));
+            Assert.AreEqual(expected, CalculateQuarterMethods.CalculateQuarterUsingDatePart(date));
+        }
     }
 
     [TestMethod]
@@ -61,25 +48,41 @@ public class GetQuarterFromDateUnitTests
     }
 
     [TestMethod]
-    public void GivenADate_WhenFiscalQuarterEvaluated_ThenVerifyCorrectQuarterReturned()
+    public void GivenAFiscalYearFromApril_WhenFiscalQuarterEvaluated_ThenEveryMonthIsCorrect()
     {
-        var inputDate = new DateTime(2023, 4, 1);
-        var expectedQuarter = 1;
-       
-        var actualQuarter = CalculateQuarterMethods.CalculateFiscalQuarter(inputDate);
+        int[] expectedByMonth = [4, 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3];
 
-        Assert.AreEqual(expectedQuarter, actualQuarter);
+        for (var month = 1; month <= 12; month++)
+        {
+            var actualQuarter = CalculateQuarterMethods.CalculateFiscalQuarter(new DateTime(2023, month, 1));
+
+            Assert.AreEqual(expectedByMonth[month - 1], actualQuarter);
+        }
     }
 
     [TestMethod]
-    public void GivenADate_WhenFiscalQuarterOffsetEvaluated_ThenVerifyCorrectQuarterReturned()
+    [DataRow(1)]
+    [DataRow(6)]
+    [DataRow(28)]
+    public void GivenEveryFiscalStartMonth_WhenFiscalQuarterOffsetEvaluated_ThenEveryDayIsCorrect(int startDay)
     {
-        var inputDate = new DateTime(2023, 4, 15);
-        var fiscalStart = new DateTime(2023, 4, 1);
-        var expectedQuarter = 1;
+        for (var startMonth = 1; startMonth <= 12; startMonth++)
+        {
+            var fiscalYearStart = new DateTime(2023, startMonth, startDay);
+            var nextFiscalYearStart = fiscalYearStart.AddYears(1);
 
-        var actualQuarter = CalculateQuarterMethods.CalculateFiscalQuarterOffset(inputDate, fiscalStart);
+            for (var date = fiscalYearStart; date < nextFiscalYearStart; date = date.AddDays(1))
+            {
+                var expectedQuarter = 1;
+                while (date >= fiscalYearStart.AddMonths(expectedQuarter * 3))
+                {
+                    expectedQuarter++;
+                }
 
-        Assert.AreEqual(expectedQuarter, actualQuarter);
+                var actualQuarter = CalculateQuarterMethods.CalculateFiscalQuarterOffset(date, fiscalYearStart);
+
+                Assert.AreEqual(expectedQuarter, actualQuarter, $"{date:yyyy-MM-dd}, start {fiscalYearStart:MM-dd}");
+            }
+        }
     }
 }
