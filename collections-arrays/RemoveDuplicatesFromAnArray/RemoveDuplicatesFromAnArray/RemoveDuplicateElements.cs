@@ -7,9 +7,19 @@ public class RemoveDuplicateElements
         return arrayWithDuplicateValues.Distinct().ToArray();
     }
 
+    public string[] WithDistinctIgnoringCase(string[] arrayWithDuplicateValues)
+    {
+        return arrayWithDuplicateValues.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     public string[] WithGroupByAndSelectLINQMethod(string[] arrayWithDuplicateValues)
     {
         return arrayWithDuplicateValues.GroupBy(d => d).Select(d => d.First()).ToArray();
+    }
+
+    public string[] FindRepeatedValues(string[] arrayWithDuplicateValues)
+    {
+        return arrayWithDuplicateValues.GroupBy(d => d).Where(d => d.Count() > 1).Select(d => d.Key).ToArray();
     }
 
     public T[] ByHashing<T>(T[] arrayWithDuplicateValues)
@@ -23,7 +33,7 @@ public class RemoveDuplicateElements
         return hashSet.ToArray();
     }
 
-    // This method will re-arrange the elements in the array
+    // This method overwrites elements of the array we pass in
     public string[] IterationAndShiftingElements(string[] arrayWithDuplicateValues)
     {
         var size = arrayWithDuplicateValues.Length;
@@ -47,6 +57,7 @@ public class RemoveDuplicateElements
         return arrayWithDuplicateValues[0..size];
     }
 
+    // This method overwrites elements of the array we pass in and doesn't keep their order
     public string[] IterationAndSwappingElements(string[] arrayWithDuplicateValues)
     {
         var size = arrayWithDuplicateValues.Length;
@@ -91,26 +102,20 @@ public class RemoveDuplicateElements
         return dic.Keys.ToArray();
     }
 
-    public string[] RecursiveMethod(string[] arrayWithDuplicateValues, List<string>? mem = default, int index = 0)
+    public string[] RecursiveMethod(string[] arrayWithDuplicateValues, List<string>? mem = null, int index = 0)
     {
-        if (mem == null)
-        {
-            mem = new List<string>();
-        }
+        mem ??= [];
 
         if (index >= arrayWithDuplicateValues.Length)
         {
-            return arrayWithDuplicateValues;
+            return mem.ToArray();
         }
 
-        if (mem.IndexOf(arrayWithDuplicateValues[index]) < 0)
+        if (!mem.Contains(arrayWithDuplicateValues[index]))
         {
             mem.Add(arrayWithDuplicateValues[index]);
         }
 
-        RecursiveMethod(arrayWithDuplicateValues, mem, index + 1);
-
-        return mem.ToArray();
+        return RecursiveMethod(arrayWithDuplicateValues, mem, index + 1);
     }
 }
-
