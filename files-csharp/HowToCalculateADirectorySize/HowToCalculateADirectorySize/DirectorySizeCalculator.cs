@@ -2,6 +2,17 @@
 
 public class DirectorySizeCalculator
 {
+    public static long GetSizeWithEnumeration(DirectoryInfo directory)
+    {
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            AttributesToSkip = 0
+        };
+
+        return directory.EnumerateFiles("*", options).Sum(file => file.Length);
+    }
+
     public static long GetSizeWithRecursion(DirectoryInfo directory)
     {
         if (directory == null || !directory.Exists)
@@ -32,34 +43,34 @@ public class DirectorySizeCalculator
 
     public static long GetSizeByIteration(string directoryPath)
     {
-        long size = 0;
-        var stack = new Stack<string>();
+        if (!Directory.Exists(directoryPath))
+        {
+            throw new DirectoryNotFoundException("Directory does not exist.");
+        }
 
-        stack.Push(directoryPath);
+        long size = 0;
+        var stack = new Stack<DirectoryInfo>();
+
+        stack.Push(new DirectoryInfo(directoryPath));
 
         while (stack.Count > 0)
         {
-            string directory = stack.Pop();
+            var directory = stack.Pop();
 
             try
             {
-                var files = Directory.GetFiles(directory);
-
-                foreach (var file in files)
+                foreach (var file in directory.EnumerateFiles())
                 {
-                    size += new FileInfo(file).Length;
+                    size += file.Length;
                 }
 
-                var subDirectories = Directory.GetDirectories(directory);
-
-                foreach (var subDirectory in subDirectories)
+                foreach (var subDirectory in directory.EnumerateDirectories())
                 {
-                    stack.Push(subDirectory);
+                    if (subDirectory.LinkTarget is null)
+                    {
+                        stack.Push(subDirectory);
+                    }
                 }
-            }
-            catch (DirectoryNotFoundException)
-            {
-                Console.WriteLine("Directory not found");
             }
             catch (UnauthorizedAccessException)
             {
@@ -75,18 +86,25 @@ public class DirectorySizeCalculator
         return size;
     }
 
-    public static long GetSizeByParallelProcessing(DirectoryInfo directory, SearchOption searchOption = SearchOption.AllDirectories)
+    public static long GetSizeByParallelProcessing(DirectoryInfo directory,
+        SearchOption searchOption = SearchOption.AllDirectories)
     {
         if (directory == null || !directory.Exists)
         {
             throw new DirectoryNotFoundException("Directory does not exist.");
         }
 
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = searchOption == SearchOption.AllDirectories,
+            AttributesToSkip = 0
+        };
+
         long size = 0;
 
         try
         {
-            Parallel.ForEach(directory.EnumerateFiles("*", searchOption), fileInfo =>
+            Parallel.ForEach(directory.EnumerateFiles("*", options), fileInfo =>
             {
                 try
                 {
@@ -102,10 +120,6 @@ public class DirectorySizeCalculator
                     Console.WriteLine($"{ex.Message}");
                 }
             });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            Console.WriteLine($"Unauthorized access to {directory.FullName}");
         }
         catch (Exception ex)
         {
