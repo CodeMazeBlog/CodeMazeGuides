@@ -1,18 +1,26 @@
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
+using AutoFacImplementationWeb.Implementation;
+using AutoFacImplementationWeb.Interface;
+using Microsoft.AspNetCore.Mvc;
 
-using Microsoft.AspNetCore;
-using Microsoft.AspNetCore.Hosting;
+var builder = WebApplication.CreateBuilder(args);
 
-namespace AutoFacImplementationWeb
+builder.Services.AddControllers().AddControllersAsServices();
+
+builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder =>
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            CreateWebHostBuilder(args).Build().Run();
-        }
+    containerBuilder.RegisterType<PersonBusiness>().As<IPersonBusiness>();
+    containerBuilder.RegisterType<StringBusiness>().As<IStringBusiness>();
 
-        public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
-            WebHost.CreateDefaultBuilder(args)
-                .UseStartup<Startup>();
-    }
-}
+    var controllersTypesInAssembly = typeof(Program).Assembly.GetExportedTypes()
+        .Where(type => typeof(ControllerBase).IsAssignableFrom(type)).ToArray();
+    containerBuilder.RegisterTypes(controllersTypesInAssembly).PropertiesAutowired();
+});
+
+var app = builder.Build();
+
+app.MapControllers();
+
+app.Run();

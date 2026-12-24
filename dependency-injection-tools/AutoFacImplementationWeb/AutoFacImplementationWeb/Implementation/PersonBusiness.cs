@@ -1,17 +1,11 @@
 ﻿using AutoFacImplementationWeb.Interface;
 
-using System.Collections.Generic;
+namespace AutoFacImplementationWeb.Implementation;
 
-namespace AutoFacImplementationWeb.Implementation
+public class PersonBusiness : IPersonBusiness
 {
-    public class PersonBusiness : IPersonBusiness
+    public List<string> GetPersonList()
     {
-        public List<string> GetPersonList()
-        {
-            List<string> personList = new List<string>();
-            personList.Add("Code Maze");
-            personList.Add("John Doe");
-            return personList;
-        }
+        return ["Code Maze", "John Doe"];
     }
 }
