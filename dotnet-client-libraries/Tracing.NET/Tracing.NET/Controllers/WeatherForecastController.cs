@@ -30,11 +30,11 @@ public class WeatherForecastController : ControllerBase
     }
 
     [HttpGet("OutgoingHttp")]
-    public async Task OutgoingHttpRequest()
+    public async Task OutgoingHttpRequest(IHttpClientFactory httpClientFactory)
     {
-        var client = new HttpClient();
+        var client = httpClientFactory.CreateClient();
 
-        var response = await client.GetAsync("https://code-maze.com");
+        using var response = await client.GetAsync("https://code-maze.com");
         response.EnsureSuccessStatusCode();
     }
 }
