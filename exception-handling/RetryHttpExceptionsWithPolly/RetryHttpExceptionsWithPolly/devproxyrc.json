@@ -1,15 +1,15 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/dev-proxy/main/schemas/v0.17.1/rc.schema.json",
+  "$schema": "https://raw.githubusercontent.com/dotnet/dev-proxy/main/schemas/v4.1.0/rc.schema.json",
   "plugins": [
     {
       "name": "RetryAfterPlugin",
       "enabled": true,
-      "pluginPath": "~appFolder/plugins/dev-proxy-plugins.dll"
+      "pluginPath": "~appFolder/plugins/DevProxy.Plugins.dll"
     },
     {
       "name": "GenericRandomErrorPlugin",
       "enabled": true,
-      "pluginPath": "~appFolder/plugins/dev-proxy-plugins.dll",
+      "pluginPath": "~appFolder/plugins/DevProxy.Plugins.dll",
       "configSection": "genericRandomErrorPlugin"
     }
   ],
@@ -17,10 +17,13 @@
     "https://jsonplaceholder.typicode.com/*"
   ],
   "genericRandomErrorPlugin": {
-    "errorsFile": "devproxy-errors.json"
+    "$schema": "https://raw.githubusercontent.com/dotnet/dev-proxy/main/schemas/v4.1.0/genericrandomerrorplugin.schema.json",
+    "errorsFile": "devproxy-errors.json",
+    "rate": 100
   },
-  "rate": 100,
-  "labelMode": "text",
   "logLevel": "information",
-  "newVersionNotification": "stable"
+  "newVersionNotification": "stable",
+  "showSkipMessages": true,
+  "showTimestamps": true,
+  "validateSchemas": true
 }
