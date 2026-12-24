@@ -1,13 +1,10 @@
 using BrighterExample.Common;
 using Paramore.Brighter;
-using Paramore.Brighter.MessagingGateway.RMQ;
+using Paramore.Brighter.MessagingGateway.RMQ.Async;
 using Paramore.Brighter.ServiceActivator.Extensions.DependencyInjection;
 using Paramore.Brighter.ServiceActivator.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
 var subscriptions = new Subscription[]
 {
@@ -16,8 +13,8 @@ var subscriptions = new Subscription[]
         new ChannelName("ping.event"),
         new RoutingKey("ping.event"),
         isDurable: true,
-        highAvailability: true
-    ),
+        messagePumpType: MessagePumpType.Reactor
+    )
 };
 
 var rmqConnection = new RmqMessagingGatewayConnection
@@ -28,24 +25,16 @@ var rmqConnection = new RmqMessagingGatewayConnection
 
 var rmqMessageConsumerFactory = new RmqMessageConsumerFactory(rmqConnection);
 
-builder
-    .Services.AddServiceActivator(options =>
+builder.Services
+    .AddConsumers(options =>
     {
         options.Subscriptions = subscriptions;
-        options.ChannelFactory = new ChannelFactory(rmqMessageConsumerFactory);
+        options.DefaultChannelFactory = new ChannelFactory(rmqMessageConsumerFactory);
     })
-    .AutoFromAssemblies();
+    .AutoFromAssemblies([typeof(PingEvent).Assembly]);
 
 builder.Services.AddHostedService<ServiceActivatorHostedService>();
 
 var app = builder.Build();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
 
 app.Run();

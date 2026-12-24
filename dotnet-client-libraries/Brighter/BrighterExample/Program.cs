@@ -1,36 +1,27 @@
+using BrighterExample.Common;
+using Paramore.Brighter;
+using Paramore.Brighter.Extensions.DependencyInjection;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddBrighter().AutoFromAssemblies(Assembly.GetAssembly(typeof(PingCommand)));
+builder.Services
+    .AddBrighter()
+    .AutoFromAssemblies([typeof(PingCommand).Assembly]);
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
 app.MapGet("/ping", (IAmACommandProcessor commandProcessor) =>
-    {
-        commandProcessor.Send(new PingCommand());
+{
+    commandProcessor.Send(new PingCommand());
 
-        return Results.Ok();
-    }
-)
-.WithOpenApi();
+    return Results.Ok();
+});
 
 app.MapGet("/ping-async", async (IAmACommandProcessor commandProcessor) =>
-    {
-        await commandProcessor.SendAsync(new PingAsyncCommand());
+{
+    await commandProcessor.SendAsync(new PingAsyncCommand());
 
-        return Results.Ok();
-    }
-)
-.WithOpenApi();
+    return Results.Ok();
+});
 
 app.Run();
-
-public partial class Program { }
