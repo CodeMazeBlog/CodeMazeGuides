@@ -1,7 +1,6 @@
-﻿namespace MockingIOptions.Configuration
+﻿namespace MockingIOptions.Configuration;
+
+public class DatabaseConfiguration
 {
-    public class DatabaseConfiguration
-    {
-        public string ConnectionString { get; set; }
-    }
+    public string ConnectionString { get; set; } = string.Empty;
 }
