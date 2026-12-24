@@ -2,8 +2,6 @@
 
 public class Producer
 {
-    private readonly ChannelWriter<string> _channelWriter;
-
     private static readonly List<string> _todoItems = new()
     {
         "Make a coffee",
@@ -11,20 +9,29 @@ public class Producer
         "Go for a run",
         "Eat lunch"
     };
+    private readonly ChannelWriter<string> _channelWriter;
 
     public Producer(ChannelWriter<string> channelWriter)
     {
         _channelWriter = channelWriter;
     }
 
-    public async Task ProduceWorkAsync()
+    public async Task ProduceWorkAsync(CancellationToken cancellationToken = default)
     {
-        foreach (var todo in _todoItems)
+        try
         {
-            await _channelWriter.WriteAsync(todo);
-            Console.WriteLine($"Added todo: '{todo}' to channel");
-            await Task.Delay(500);
+            foreach (var todo in _todoItems)
+            {
+                await _channelWriter.WriteAsync(todo, cancellationToken);
+                Console.WriteLine($"Added todo: '{todo}' to channel");
+                await Task.Delay(500, cancellationToken);
+            }
+
+            _channelWriter.Complete();
         }
-        _channelWriter.TryComplete();
+        catch (Exception ex)
+        {
+            _channelWriter.TryComplete(ex);
+        }
     }
 }
