@@ -1,41 +1,29 @@
-﻿using System.Collections;
+﻿using HashtableInCSharp;
 
-namespace HashtableInCSharp
-{
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            var userHashTable = HashtableDemo.CreateHashTableFromDictionary(SharedData.UserDictionary);
+var userHashTable = HashtableDemo.CreateHashTableFromDictionary(SharedData.UserDictionary);
 
-            // Hashtable content before adding data to it
-            PrintHashTableContent(userHashTable);               
+// Hashtable content before adding data to it
+HashtableDemo.PrintHashTableContent(userHashTable);
+Console.WriteLine();
 
-            // Adding data to the Hashtable
-            HashtableDemo.AddSampleDataToHashTable(userHashTable, SharedData.UserList);
-            
-            // Hashtable content after adding data to it
-            PrintHashTableContent(userHashTable);
+// Hashtable content after adding data to it
+HashtableDemo.AddSampleDataToHashTable(userHashTable, SharedData.UserList);
+HashtableDemo.PrintHashTableContent(userHashTable);
+Console.WriteLine();
 
-            // Updating data in the Hashtable
-            HashtableDemo.UpdateElementInHashTable(userHashTable, 2);
+// Hashtable content after updating the user with id 2
+HashtableDemo.UpdateElementInHashTable(userHashTable, 2);
+HashtableDemo.PrintHashTableContent(userHashTable);
+Console.WriteLine();
 
-            // Hashtable content after updating data in the Hashtable
-            PrintHashTableContent(userHashTable);
+// Hashtable content after removing the user with id 5
+HashtableDemo.RemoveElementFromHashTable(userHashTable, 5);
+HashtableDemo.PrintHashTableContent(userHashTable);
+Console.WriteLine();
 
-            // Removing data from the Hashtable
-            HashtableDemo.RemoveElementFromHashTable(userHashTable, 5);
+// A HashSet<T> holds only the ids, the Hashtable maps an id to a user
+HashSet<int> blockedUserIds = [2, 7];
 
-            // Hashtable content after removing a user data from the Hashtable
-            PrintHashTableContent(userHashTable);
-        }
-
-        public static void PrintHashTableContent(Hashtable userHashTable)
-        {
-            foreach (DictionaryEntry entry in userHashTable)
-            {
-                Console.WriteLine($"UserId:{entry.Key} UserName:{entry.Value}");
-            }
-        }
-    }
-}
+Console.WriteLine($"Is user 2 blocked? {blockedUserIds.Contains(2)}");
+Console.WriteLine($"Who is user 2? {userHashTable[2]}");
+Console.WriteLine($"Did we block user 2 again? {blockedUserIds.Add(2)}");
