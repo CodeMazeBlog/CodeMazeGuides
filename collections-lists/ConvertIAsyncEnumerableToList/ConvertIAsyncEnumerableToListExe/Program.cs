@@ -1,3 +1,4 @@
 ﻿using ConvertIAsyncEnumerableToListLibrary;
 
 await UserListConverterAndChecker.ConvertAndCheckUserListTypeAsync();
+await UserListConverterAndChecker.ConvertWithTimeoutAsync();
