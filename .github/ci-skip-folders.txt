@@ -11,9 +11,8 @@ dotnet-efcore/OptimisticVsPessimisticLocking
 dotnet-efcore/EfCoreInterceptors
 dotnet-efcore/FilteringResultsInsideTheIncludeMethodInEFCore
 
-# docker-compose-dependent: needs external infra (Kafka / OTel collector) the
+# docker-compose-dependent: needs external infra (OTel collector) the
 # runner doesn't provide.
-aspnetcore-webapi/Kafka
 dotnet-client-libraries/OpenTelemetryCollector
 
 # Windows-only (WPF / *-windows TFM / classic .NET Framework). This workflow runs
