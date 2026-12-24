@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31912.275
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MathInCSharp", "MathInCSharp\MathInCSharp.csproj", "{23E5C4F8-3829-44B7-95F3-8A403F32CAA2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{0F60E819-4927-4C9D-8080-F24116E80EB3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{23E5C4F8-3829-44B7-95F3-8A403F32CAA2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23E5C4F8-3829-44B7-95F3-8A403F32CAA2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23E5C4F8-3829-44B7-95F3-8A403F32CAA2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0F60E819-4927-4C9D-8080-F24116E80EB3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0F60E819-4927-4C9D-8080-F24116E80EB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0F60E819-4927-4C9D-8080-F24116E80EB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0F60E819-4927-4C9D-8080-F24116E80EB3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
