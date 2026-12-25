@@ -10,13 +10,13 @@ public class DatabaseFixture : IDisposable
     public DatabaseFixture()
     {
         var contextOption = new DbContextOptionsBuilder<BlogDbContext>()
-           .UseInMemoryDatabase("BlobDb")
+           .UseInMemoryDatabase("BlogDb")
            .Options;
 
         blogDbContext = new BlogDbContext(contextOption);
-        blogDbContext.Articles!.Add(new() { Id = 1, Title = title1 });
-        blogDbContext.Articles!.Add(new() { Id = 2, Title = title2 });
-        blogDbContext.Articles!.Add(new() { Id = 3, Title = someTitle });
+        blogDbContext.Articles.Add(new() { Id = 1, Title = title1 });
+        blogDbContext.Articles.Add(new() { Id = 2, Title = title2 });
+        blogDbContext.Articles.Add(new() { Id = 3, Title = someTitle });
 
         blogDbContext.SaveChanges();
     }
