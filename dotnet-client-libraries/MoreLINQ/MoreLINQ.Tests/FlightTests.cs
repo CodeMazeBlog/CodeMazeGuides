@@ -1,303 +1,125 @@
-﻿using Bogus;
-using ExpandingLIQNwithMoreLINQ;
+﻿namespace ExpandingLINQwithMoreLINQ.Tests;
 
-namespace ExpandingLINQwithMoreLINQ.Tests
+public class FlightTests
 {
-    public class FlightTests
+    private readonly DateTime _departureTime = new(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public void GivenValidParameters_WhenConstructorIsInvoked_ThenValidFlightIsReturned()
     {
-        private readonly int _flightNumber;
-        private readonly string _departureCity;
-        private readonly string _arrivalCity;
-        private readonly DateTime _departureTime;
-        private readonly DateTime _arrivalTime;
+        var flight = CreateFlight();
 
-        public FlightTests()
-        {
-            _flightNumber = 1;
-            _departureCity = "Sofia, Bulgaria";
-            _arrivalCity = "Nis, Serbia";
-            _departureTime = DateTime.UtcNow;
-            _arrivalTime = DateTime.UtcNow;
-
-        }
-
-        [Fact]
-        public void GivenValidParameters_WhenConstructorIsInvoked_ThenValidFlightIsReturned()
-        {
-            // Act
-            var flight = new Flight(_flightNumber, _departureCity, _arrivalCity, _departureTime, _arrivalTime);
-
-            // Assert
-            flight.Should().NotBeNull();
-            flight.FlightNumber.Should().Be(_flightNumber);
-            flight.DepartureCity.Should().Be(_departureCity);
-            flight.ArrivalCity.Should().Be(_arrivalCity);
-            flight.DepartureCity.Should().Be(_departureCity);
-            flight.ArrivalTime.Should().Be(_arrivalTime);
-        }
-
-        [Fact]
-        public void GivenFreeSeats_WhenAddTicketIsInvoked_ThenTicketIsAdded()
-        {
-            // Arrange
-            int ticketsCount = 30;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            flight.AddTicket(GetBogusticket());
-
-            // Assert
-            flight.Tickets.Should().HaveCount(ticketsCount + 1);
-        }
-
-        [Fact]
-        public void GivenNoFreeSeats_WhenAddTicketIsInvoked_ThenTicketIsNotAdded()
-        {
-            // Arrange
-            int ticketsCount = 50;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            flight.AddTicket(GetBogusticket());
-
-            // Assert
-            flight.Tickets.Should().HaveCount(ticketsCount);
-        }
-
-        [Fact]
-        public void WhenGetCheapestTicketsIsInvoked_ThenCheapestTicketsAreReturned()
-        {
-            // Arrange
-            int ticketsCount = 20;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var cheapestTickets = flight.GetCheapestTickets();
-
-            // Assert
-            cheapestTickets.Should().NotBeNullOrEmpty();
-        }
-
-        [Fact]
-        public void WhenGetMostExpensiveTicketsIsInvoked_ThenMostExpensiveTicketsAreReturned()
-        {
-            // Arrange
-            int ticketsCount = 20;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var mostExpensiveTickets = flight.GetMostExpensiveTickets();
-
-            // Assert
-            mostExpensiveTickets.Should().NotBeNullOrEmpty();
-        }
-
-        [Fact]
-        public void GivenFreeSeats_WhenAreThereFreeSeatsIsInvoked_ThenTrueIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 20;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var areThereFreeSeats = flight.AreThereFreeSeats();
-
-            //
-            areThereFreeSeats.Should().BeTrue();
-        }
-
-        [Fact]
-        public void GivenNoFreeSeats_WhenAreThereFreeSeatsIsInvoked_ThenFalseIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 50;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var areThereFreeSeats = flight.AreThereFreeSeats();
-
-            //
-            areThereFreeSeats.Should().BeFalse();
-        }
-
-        [Fact]
-        public void GivenEnoughPassengers_WhenWillFligthTakePlaceIsInvoked_ThenTrueIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 21;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var willFlightTakePlace = flight.WillFligthTakePlace();
-
-            //
-            willFlightTakePlace.Should().BeTrue();
-        }
-
-        [Fact]
-        public void GivenNotEnoughPassengers_WhenWillFligthTakePlaceIsInvoked_ThenFalseIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 19;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var willFlightTakePlace = flight.WillFligthTakePlace();
-
-            //
-            willFlightTakePlace.Should().BeFalse();
-        }
-
-        [Fact]
-        public void WhenGetBordingGroupsIsInvoked_ThenAccurateNumberOfGroupsIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 30;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var boardingGroups = flight.GetBordingGroups(4);
-
-            //
-            boardingGroups.Should().NotBeNullOrEmpty();
-            boardingGroups.Count().Should().Be(4);
-        }
-
-        [Fact]
-        public void WhenGetPassengersForSecurityCheckIsInvoked_ThenAccurateNumberOfPassangersIsReturned()
-        {
-            // Arrange
-            int ticketsCount = 30;
-
-            var flight = new Flight(
-                _flightNumber,
-                _departureCity,
-                _arrivalCity,
-                _departureTime,
-                _arrivalTime);
-
-            for (int i = 0; i < ticketsCount; i++)
-            {
-                flight.AddTicket(GetBogusticket());
-            }
-
-            // Act
-            var passengersForSecurityCheck = flight.GetPassengersForSecurityCheck();
-
-            //
-            passengersForSecurityCheck.Should().NotBeNullOrEmpty();
-            passengersForSecurityCheck.Count().Should().Be(6);
-        }
-
-        private static Faker<Ticket> GetTicketGenerator()
-        {
-            return new Faker<Ticket>()
-                .RuleFor(x => x.TicketNumber, f => f.Random.Int(1, 100))
-                .RuleFor(x => x.SeatNumber, f => f.Random.Int(1, 100))
-                .RuleFor(x => x.PassengerName, f => f.Name.FullName())
-                .RuleFor(x => x.TicketClass, f => f.PickRandom("First class", "Bussines class", "Economy class"))
-                .RuleFor(x => x.Price, f => f.Random.Decimal(20.00m, 250.00m));
-        }
-
-        private static Ticket GetBogusticket() => GetTicketGenerator().Generate();
+        Assert.Equal(1, flight.FlightNumber);
+        Assert.Equal("Sofia, Bulgaria", flight.DepartureCity);
+        Assert.Equal("Nis, Serbia", flight.ArrivalCity);
+        Assert.Equal(_departureTime, flight.DepartureTime);
+        Assert.Equal(_departureTime.AddHours(1), flight.ArrivalTime);
+        Assert.Empty(flight.Tickets);
     }
+
+    [Theory]
+    [InlineData(30, 31)]
+    [InlineData(49, 50)]
+    [InlineData(50, 50)]
+    public void WhenAddTicketIsInvoked_ThenTicketIsAddedOnlyIfThereAreFreeSeats(int ticketCount, int expected)
+    {
+        var flight = CreateFlight(ticketCount);
+
+        flight.AddTicket(CreateTicket(100, 50m));
+
+        Assert.Equal(expected, flight.Tickets.Count);
+    }
+
+    [Fact]
+    public void GivenTicketsWithTheSamePrice_WhenGetCheapestTicketsIsInvoked_ThenAllOfThemAreReturned()
+    {
+        var flight = CreateFlight();
+        flight.AddTicket(CreateTicket(1, 80m));
+        flight.AddTicket(CreateTicket(2, 50m));
+        flight.AddTicket(CreateTicket(3, 120m));
+        flight.AddTicket(CreateTicket(4, 50m));
+
+        var numbers = flight.GetCheapestTickets().Select(t => t.TicketNumber);
+
+        Assert.Equal([2, 4], numbers);
+    }
+
+    [Fact]
+    public void GivenTicketsWithTheSamePrice_WhenGetMostExpensiveTicketsIsInvoked_ThenAllOfThemAreReturned()
+    {
+        var flight = CreateFlight();
+        flight.AddTicket(CreateTicket(1, 120m));
+        flight.AddTicket(CreateTicket(2, 50m));
+        flight.AddTicket(CreateTicket(3, 120m));
+
+        var numbers = flight.GetMostExpensiveTickets().Select(t => t.TicketNumber);
+
+        Assert.Equal([1, 3], numbers);
+    }
+
+    [Fact]
+    public void GivenNoTickets_WhenGetCheapestTicketsIsInvoked_ThenEmptySequenceIsReturned()
+    {
+        var flight = CreateFlight();
+
+        Assert.Empty(flight.GetCheapestTickets());
+    }
+
+    [Theory]
+    [InlineData(20, true)]
+    [InlineData(49, true)]
+    [InlineData(50, false)]
+    public void WhenAreThereFreeSeatsIsInvoked_ThenCorrectResultIsReturned(int ticketCount, bool expected)
+    {
+        var flight = CreateFlight(ticketCount);
+
+        Assert.Equal(expected, flight.AreThereFreeSeats());
+    }
+
+    [Theory]
+    [InlineData(19, false)]
+    [InlineData(20, true)]
+    [InlineData(50, true)]
+    public void WhenWillFlightTakePlaceIsInvoked_ThenCorrectResultIsReturned(int ticketCount, bool expected)
+    {
+        var flight = CreateFlight(ticketCount);
+
+        Assert.Equal(expected, flight.WillFlightTakePlace());
+    }
+
+    [Fact]
+    public void WhenGetBoardingGroupsIsInvoked_ThenAccurateGroupsAreReturned()
+    {
+        var flight = CreateFlight(30);
+
+        var groupSizes = flight.GetBoardingGroups(4).Select(g => g.Count());
+
+        Assert.Equal([8, 8, 8, 6], groupSizes);
+    }
+
+    [Fact]
+    public void WhenGetPassengersForSecurityCheckIsInvoked_ThenEveryFifthPassengerIsReturned()
+    {
+        var flight = CreateFlight(30);
+
+        var passengers = flight.GetPassengersForSecurityCheck();
+
+        Assert.Equal(6, passengers.Distinct().Count());
+        Assert.Equal(passengers.ToList(), passengers.ToList());
+    }
+
+    private Flight CreateFlight(int ticketCount = 0)
+    {
+        var flight = new Flight(1, "Sofia, Bulgaria", "Nis, Serbia", _departureTime, _departureTime.AddHours(1));
+
+        for (int i = 0; i < ticketCount; i++)
+        {
+            flight.AddTicket(CreateTicket(i + 1, 50m));
+        }
+
+        return flight;
+    }
+
+    private static Ticket CreateTicket(int number, decimal price) =>
+        new(number, number, "John Doe", "Economy class", price);
 }

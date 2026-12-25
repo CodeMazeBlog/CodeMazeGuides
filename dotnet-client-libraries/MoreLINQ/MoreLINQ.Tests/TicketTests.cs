@@ -1,38 +1,16 @@
-using ExpandingLIQNwithMoreLINQ;
+namespace ExpandingLINQwithMoreLINQ.Tests;
 
-namespace MoreLINQ.Tests
+public class TicketTests
 {
-    public class TicketTests
+    [Fact]
+    public void GivenValidParameters_WhenConstructorIsInvoked_ThenValidTicketIsReturned()
     {
-        [Fact]
-        public void GivenNoParameters_WhenConstructorIsInvoked_ThenValidTicketIsReturned()
-        {
-            // Act
-            var ticket = new Ticket();
+        var ticket = new Ticket(1, 12, "John Doe", "First class", 99.99m);
 
-            // Assert
-            ticket.Should().NotBeNull();
-        }
-
-        [Fact]
-        public void GivenValidParameters_WhenConstructorIsInvoked_ThenValidTicketIsReturned()
-        {
-            // Arrange
-            var ticketNumber = 1;
-            var seatNumber = 1;
-            var passengerName = "John Doe";
-            string ticketClass = "First class";
-            decimal price = 99.99m;
-
-            // Act
-            var ticket = new Ticket(ticketNumber, seatNumber, passengerName, ticketClass, price);
-
-            // Assert
-            ticket.Should().NotBeNull();
-            ticket.TicketNumber.Should().Be(ticketNumber);
-            ticket.SeatNumber.Should().Be(seatNumber);
-            ticket.PassengerName.Should().Be(passengerName);
-            ticket.Price.Should().Be(price);
-        }
+        Assert.Equal(1, ticket.TicketNumber);
+        Assert.Equal(12, ticket.SeatNumber);
+        Assert.Equal("John Doe", ticket.PassengerName);
+        Assert.Equal("First class", ticket.TicketClass);
+        Assert.Equal(99.99m, ticket.Price);
     }
 }
