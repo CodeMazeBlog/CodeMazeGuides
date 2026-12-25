@@ -7,7 +7,7 @@ namespace DateTimeOperatorsTest
     public class DateTimeUnitTest
     {
         [TestMethod]
-        public void GivenSameDateTimeAndTimeSpan_WhenTheyAreSame_ThenPlusAndAddReturnEqual()
+        public void GivenDateAndTimeSpan_WhenAdding_ThenPlusAndAddReturnEqual()
         {
             var dt = new DateTime(2022, 1, 1);
             var ts = new TimeSpan(20, 4, 2, 1);
@@ -19,18 +19,18 @@ namespace DateTimeOperatorsTest
         }
 
         [TestMethod]
-        public void GivenTwoDifferentDates_WhenTheyAreNotSame_ThenSubtractAndReturnTiimeSpan() 
+        public void GivenTwoDifferentDates_WhenSubtracting_ThenReturnTimeSpan()
         {
             var dt = new DateTime(2022, 1, 1);
             var dt1 = new DateTime(2023, 1, 1);
-            var expected = new TimeSpan(365, 00, 0, 00);
+            var expected = new TimeSpan(365, 0, 0, 0);
 
             Assert.AreEqual(expected, dt1 - dt);
             Assert.AreEqual(expected, dt1.Subtract(dt));
         }
 
         [TestMethod]
-        public void GivenDateAndTimeSpan_WhenTheyAreNotSame_ThenSubractAndReturnDateTime() 
+        public void GivenDateAndTimeSpan_WhenSubtracting_ThenReturnDateTime()
         {
             var dt = new DateTime(2022, 1, 1);
             var ts = new TimeSpan(20, 4, 2, 1);
@@ -42,12 +42,22 @@ namespace DateTimeOperatorsTest
         }
 
         [TestMethod]
-        public void GivenTwoEqualDates_WhenTheyAreSame_ThenReturnEqual() 
+        public void GivenTwoEqualDates_WhenTheyAreSame_ThenReturnEqual()
         {
             var dt = new DateTime(2022, 1, 1);
+            var sameDt = new DateTime(2022, 1, 1);
 
-            Assert.IsTrue(dt == dt);
-            Assert.IsTrue(dt.Equals(dt));
+            Assert.IsTrue(dt == sameDt);
+            Assert.IsTrue(dt.Equals(sameDt));
+        }
+
+        [TestMethod]
+        public void GivenSameClockTimeAndDifferentKind_WhenCheckingEquality_ThenReturnEqual()
+        {
+            var utc = new DateTime(2022, 1, 1, 9, 0, 0, DateTimeKind.Utc);
+            var local = new DateTime(2022, 1, 1, 9, 0, 0, DateTimeKind.Local);
+
+            Assert.IsTrue(utc == local);
         }
 
         [TestMethod]
@@ -65,21 +75,23 @@ namespace DateTimeOperatorsTest
         {
             var dt = new DateTime(2022, 1, 1);
             var dt1 = new DateTime(2023, 1, 1);
-           
+
             Assert.IsTrue(dt1 > dt);
-            Assert.AreEqual(1, DateTime.Compare(dt1, dt));
-            Assert.AreEqual(1, dt1.CompareTo(dt));
+            Assert.IsTrue(DateTime.Compare(dt1, dt) > 0);
+            Assert.IsTrue(dt1.CompareTo(dt) > 0);
         }
 
         [TestMethod]
-        public void GivenTwoNotEqualDates_WhenTheyAreNotSame_ThenReturnGreaterThanOrEqual()
+        public void GivenLaterOrSameDate_WhenComparing_ThenReturnGreaterThanOrEqual()
         {
             var dt = new DateTime(2022, 1, 1);
             var dt1 = new DateTime(2023, 1, 1);
+            var sameDt = new DateTime(2022, 1, 1);
 
             Assert.IsTrue(dt1 >= dt);
-            Assert.AreEqual(0, DateTime.Compare(dt, dt));
-            Assert.AreEqual(0, dt.CompareTo(dt));
+            Assert.IsTrue(dt >= sameDt);
+            Assert.IsTrue(DateTime.Compare(dt1, dt) >= 0);
+            Assert.IsTrue(dt.CompareTo(sameDt) >= 0);
         }
 
         [TestMethod]
@@ -89,19 +101,41 @@ namespace DateTimeOperatorsTest
             var dt1 = new DateTime(2023, 1, 1);
 
             Assert.IsTrue(dt < dt1);
-            Assert.AreEqual(-1, DateTime.Compare(dt, dt1));
-            Assert.AreEqual(-1, dt.CompareTo(dt1));
+            Assert.IsTrue(DateTime.Compare(dt, dt1) < 0);
+            Assert.IsTrue(dt.CompareTo(dt1) < 0);
         }
 
         [TestMethod]
-        public void GivenTwoNotEqualDates_WhenTheyAreNotSameOrSame_ThenReturnLessThanOrEqual()
+        public void GivenEarlierOrSameDate_WhenComparing_ThenReturnLessThanOrEqual()
         {
             var dt = new DateTime(2022, 1, 1);
             var dt1 = new DateTime(2023, 1, 1);
+            var sameDt = new DateTime(2022, 1, 1);
 
             Assert.IsTrue(dt <= dt1);
-            Assert.AreEqual(0, DateTime.Compare(dt, dt));
-            Assert.AreEqual(0, dt.CompareTo(dt));
+            Assert.IsTrue(dt <= sameDt);
+            Assert.IsTrue(DateTime.Compare(dt, dt1) <= 0);
+            Assert.IsTrue(dt.CompareTo(sameDt) <= 0);
+        }
+
+        [TestMethod]
+        public void GivenNullableDate_WhenOneSideIsNull_ThenOrderingReturnsFalse()
+        {
+            DateTime? missing = null;
+            var dt = new DateTime(2022, 1, 1);
+            var ts = new TimeSpan(20, 4, 2, 1);
+
+            Assert.IsFalse(missing < dt);
+            Assert.IsFalse(missing > dt);
+            Assert.IsNull(missing + ts);
+        }
+
+        [TestMethod]
+        public void GivenMaxValue_WhenAddingTimeSpan_ThenThrowArgumentOutOfRangeException()
+        {
+            var ts = new TimeSpan(20, 4, 2, 1);
+
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DateTime.MaxValue + ts);
         }
     }
 }
