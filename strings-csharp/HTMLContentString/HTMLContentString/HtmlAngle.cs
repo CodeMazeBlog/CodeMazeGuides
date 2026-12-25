@@ -11,9 +11,9 @@ public class HtmlAngle
         var context = BrowsingContext.New(config);
         var document = await context.OpenAsync(url);
 
-        return document.Body.InnerHtml;
+        return document.ToHtml();
     }
-    
+
     public List<string> GetList(string htmlContent)
     {
         var parser = new HtmlParser();
@@ -28,5 +28,13 @@ public class HtmlAngle
         }
 
         return result;
+    }
+
+    public string GetTitleFromFile(string path)
+    {
+        using var stream = File.OpenRead(path);
+        var document = new HtmlParser().ParseDocument(stream);
+
+        return document.Title ?? "";
     }
 }
