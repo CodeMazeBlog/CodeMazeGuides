@@ -1,0 +1,24 @@
+﻿@model string?
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model))
+{
+    <div>Welcome back, @Model</div>
+    <form asp-action="RemoveCookie">
+        <input type="submit" value="Forget Me" class="btn btn-primary" />
+    </form>
+}
+else
+{
+    <form asp-action="Index">
+        <span>Hey, seems like it's your first time here!</span><br />
+        <label for="userName">Please provide your name:</label>
+        @Html.TextBox("userName")
+        <div class="mb-3">
+            <input type="submit" value="Update" class="btn btn-primary" />
+        </div>
+    </form>
+}
