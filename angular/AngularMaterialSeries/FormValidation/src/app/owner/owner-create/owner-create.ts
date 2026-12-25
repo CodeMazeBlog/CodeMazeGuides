@@ -78,7 +78,7 @@ export class OwnerCreate implements OnInit {
       next: () => {
         const dialogRef = this.dialog.open(SuccessDialog, this.dialogConfig);
 
-        //we are subscribing on the [mat-dialog-close] attribute as soon as we click on the dialog button
+        //this function runs as soon as the dialog closes
         dialogRef.afterClosed()
         .subscribe(() => {
           this.location.back();
