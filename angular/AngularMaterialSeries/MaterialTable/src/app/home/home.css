@@ -1,0 +1,31 @@
+section {
+  display: flex;
+  flex-direction: column;
+}
+
+section div {
+  align-self: center;
+}
+
+section div p {
+  color: var(--mat-sys-primary);
+  font-size: 30px;
+  line-height: 1.2;
+  text-shadow: 2px 3px 5px grey;
+  margin: 30px 0;
+}
+
+section div + p {
+  color: var(--mat-sys-primary);
+  font-weight: bold;
+  font-size: 20px;
+  padding-bottom: 20px;
+}
+
+mat-tab-group {
+  text-align: center;
+}
+
+mat-tab-group p {
+  padding-top: 20px;
+}

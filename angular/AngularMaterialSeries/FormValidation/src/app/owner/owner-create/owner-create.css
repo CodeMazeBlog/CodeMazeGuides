@@ -1,0 +1,31 @@
+section, mat-card-header, mat-card-actions {
+  display: flex;
+  justify-content: center;
+}
+
+mat-card {
+  width: 500px;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 20px;
+}
+
+mat-form-field {
+  width: 400px;
+  max-width: 100%;
+}
+
+mat-card-actions {
+  gap: 10px;
+}
+
+@media (max-width: 599.98px) {
+  mat-card {
+    width: 100%;
+  }
+}
