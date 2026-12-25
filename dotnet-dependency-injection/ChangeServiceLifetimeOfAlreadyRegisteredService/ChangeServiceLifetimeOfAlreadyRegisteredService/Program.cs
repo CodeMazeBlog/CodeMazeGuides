@@ -3,9 +3,6 @@ using ChangeServiceLifetimeOfAlreadyRegisteredService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
 builder.Services.AddScoped<IService, DefaultService>();
 
 if (builder.Environment.IsDevelopment())
@@ -13,15 +10,16 @@ if (builder.Environment.IsDevelopment())
     builder.Services.ReplaceWithSingleton<IService, LocalDevelopmentService>();
 }
 
-var app = builder.Build();
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
 
-app.UseSwagger();
-app.UseSwaggerUI();
+var app = builder.Build();
 
 app.UseHttpsRedirection();
 
-app.MapGet("/use-service", (IService service) => Results.Ok())
-    .WithName("UseService")
-    .WithOpenApi();
+app.MapGet("/use-service", (IService service) => Results.Ok());
 
 app.Run();
