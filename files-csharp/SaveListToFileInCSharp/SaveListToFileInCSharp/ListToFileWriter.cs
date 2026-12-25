@@ -48,4 +48,15 @@ public class ListToFileWriter
     {
         await File.AppendAllLinesAsync(path, newAnimals);
     }
+
+    public void WriteObjectsToFile(string path, List<Animal> animals)
+    {
+        File.WriteAllLines(path, animals.Select(animal => $"{animal.Name}: {animal.Age}"));
+    }
+
+    public void WriteToFileInFolder(string folder, string fileName, List<string> animals)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, fileName), animals);
+    }
 }

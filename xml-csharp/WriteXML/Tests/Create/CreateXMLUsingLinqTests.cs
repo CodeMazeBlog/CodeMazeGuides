@@ -80,5 +80,46 @@
             StringAssert.Contains(result, "<person>");
             StringAssert.Contains(result, "<?xml version=\"1.0\" encoding=\"utf-16\"?>");
         }
+
+        [TestMethod]
+        public void GivenPerson_WhenSavingXmlToFile_ThenFileHasUtf8Declaration()
+        {
+            var person = new Person("John", "Doe", "john.doe@code-maze.com", new DateTime(1980, 4, 13));
+            var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+
+            try
+            {
+                CreateXmlUsingLinq.SaveSimpleXml(person, path);
+
+                var firstLine = File.ReadLines(path).First();
+                var document = XDocument.Load(path);
+
+                Assert.AreEqual("<?xml version=\"1.0\" encoding=\"utf-8\"?>", firstLine);
+                Assert.AreEqual("John", document.Root?.Element("name")?.Element("firstName")?.Value);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [TestMethod]
+        public void GivenUtf16Declaration_WhenStringIsWrittenWithWriteAllText_ThenLoadThrowsXmlException()
+        {
+            var person = new Person("John", "Doe", "john.doe@code-maze.com", new DateTime(1980, 4, 13));
+            var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+
+            try
+            {
+                var xml = CreateXmlUsingLinq.CreateSimpleXmlWithXmlDeclaration(person);
+                File.WriteAllText(path, xml);
+
+                Assert.ThrowsExactly<XmlException>(() => XDocument.Load(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
     }
 }

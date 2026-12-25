@@ -15,6 +15,17 @@ Dictionary<int, string> dict2
         {2, "Clare Chiamaka"},
     };
 
-DictionaryEqualityComparer.UseForeachLoop(dict1, dict2);
+Console.WriteLine($"dict1 == dict2: {dict1 == dict2}");
+Console.WriteLine($"dict1.Equals(dict2): {dict1.Equals(dict2)}");
+
+Console.WriteLine($"UseForeachLoop: {DictionaryEqualityComparer.UseForeachLoop(dict1, dict2)}");
+Console.WriteLine($"UseSequenceEqual: {DictionaryEqualityComparer.UseSequenceEqual(dict1, dict2)}");
+Console.WriteLine($"UseEnumerableAll: {DictionaryEqualityComparer.UseEnumerableAll(dict1, dict2)}");
+
+Dictionary<string, int> caseSensitive = new() { { "apple", 1 } };
+Dictionary<string, int> ignoreCase = new(StringComparer.OrdinalIgnoreCase) { { "APPLE", 1 } };
+
+Console.WriteLine($"caseSensitive vs ignoreCase: {DictionaryEqualityComparer.UseForeachLoop(caseSensitive, ignoreCase)}");
+Console.WriteLine($"ignoreCase vs caseSensitive: {DictionaryEqualityComparer.UseForeachLoop(ignoreCase, caseSensitive)}");
 
 BenchmarkRunner.Run<DictionaryEqualityComparerBenchmark>();

@@ -117,4 +117,58 @@ public class ListToFileWriterTests
         var fileContent = await File.ReadAllLinesAsync(_testFilePath);
         CollectionAssert.AreEqual(expectedAnimals, fileContent);
     }
+
+    [TestMethod]
+    public void WhenWriteObjectsToFile_ThenFileShouldContainOneFormattedLinePerObject()
+    {
+        // Arrange
+        var writer = new ListToFileWriter();
+        var animals = new List<Animal> { new("Dog", 4), new("Cat", 2) };
+
+        // Act
+        writer.WriteObjectsToFile(_testFilePath, animals);
+
+        // Assert
+        var fileContent = File.ReadAllLines(_testFilePath);
+        CollectionAssert.AreEqual(new[] { "Dog: 4", "Cat: 2" }, fileContent);
+    }
+
+    [TestMethod]
+    public void WhenFolderIsMissing_ThenWriteToFileWithFileClassThrows()
+    {
+        // Arrange
+        var writer = new ListToFileWriter();
+        var path = Path.Combine("MissingFolder", _testFilePath);
+
+        // Act & Assert
+        Assert.ThrowsExactly<DirectoryNotFoundException>(() => writer.WriteToFileWithFileClass(path, ["cat"]));
+    }
+
+    [TestMethod]
+    public void WhenWriteToFileInFolder_ThenFolderIsCreatedAndFileContainsAllLines()
+    {
+        // Arrange
+        var writer = new ListToFileWriter();
+        var folder = Path.Combine("Reports", Guid.NewGuid().ToString());
+        var animals = new List<string> { "cat", "dog" };
+
+        // Act
+        writer.WriteToFileInFolder(folder, _testFilePath, animals);
+
+        // Assert
+        var fileContent = File.ReadAllLines(Path.Combine(folder, _testFilePath));
+        CollectionAssert.AreEqual(animals, fileContent);
+    }
+
+    [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
+    public void WhenStreamWriterIsStillOpen_ThenSecondWriteThrows()
+    {
+        // Arrange
+        var writer = new ListToFileWriter();
+        using var sw = new StreamWriter(_testFilePath);
+
+        // Act & Assert
+        Assert.ThrowsExactly<IOException>(() => writer.WriteToFileWithFileClass(_testFilePath, ["cat"]));
+    }
 }

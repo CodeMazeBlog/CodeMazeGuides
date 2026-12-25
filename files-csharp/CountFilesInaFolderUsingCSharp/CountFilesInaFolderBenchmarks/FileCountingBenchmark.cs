@@ -1,11 +1,13 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
+using CountFilesInaFolderLibrary.AdvancedApproach.UsingFileSystemEnumerable;
 using CountFilesInaFolderLibrary.AdvancedApproach.UsingLINQWithDirectoryEnumerateFiles;
 using CountFilesInaFolderLibrary.AdvancedApproach.UsingWinAPI;
 using CountFilesInaFolderLibrary.BasicApproach;
 
 namespace CountFilesInaFolderBenchmarks;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class FileCountingBenchmark
@@ -29,21 +31,27 @@ public class FileCountingBenchmark
     }
 
     [Benchmark]
-    public int DirectoryGetFiles_InMemory()
+    public int DirectoryGetFiles()
     {
         return FileCounterUsingGetFiles.CountFilesUsingGetFiles(_tempDirectoryPath!);
     }
 
     [Benchmark]
-    public int DirectoryEnumerateFiles_InMemory()
+    public int DirectoryEnumerateFiles()
     {
         return FileCounterUsingLINQ.CountFilesUsingLINQEnumerateFiles(_tempDirectoryPath!);
     }
 
     [Benchmark]
-    public int WinAPICount_InMemory()
+    public int WinAPICount()
     {
         return FileCounterUsingWinAPI.CountFilesUsingWinAPI(_tempDirectoryPath!);
+    }
+
+    [Benchmark]
+    public int FileSystemEnumerableCount()
+    {
+        return FileCounterUsingFileSystemEnumerable.CountFilesUsingFileSystemEnumerable(_tempDirectoryPath!);
     }
 
     [GlobalCleanup]

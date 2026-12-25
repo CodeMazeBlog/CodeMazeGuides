@@ -4,6 +4,7 @@ using BenchmarkDotNet.Order;
 
 namespace ForVsForeachInCSharp;
 
+[InProcess]
 [MemoryDiagnoser]
 [RankColumn]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
@@ -11,9 +12,17 @@ namespace ForVsForeachInCSharp;
 public class ForVsForeachExamples
 {
     private const int elementCount = 10_000_000;
-    private static readonly int[] _intArray = GenerateData.GenerateArray(elementCount);
-    private static readonly List<int> _intList = GenerateData.GenerateList(elementCount);
-    private static readonly Dictionary<int, int> _intDictionary = GenerateData.GenerateDictionary(elementCount);
+    private int[] _intArray = null!;
+    private List<int> _intList = null!;
+    private Dictionary<int, int> _intDictionary = null!;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _intArray = GenerateData.GenerateArray(elementCount);
+        _intList = GenerateData.GenerateList(elementCount);
+        _intDictionary = GenerateData.GenerateDictionary(elementCount);
+    }
 
     [Benchmark]
     [BenchmarkCategory("Array")]
@@ -38,6 +47,21 @@ public class ForVsForeachExamples
         for (int i = 0; i < _intArray.Length; i++)
         {
             sum += _intArray[i];
+        }
+
+        return sum;
+    }
+
+    [Benchmark]
+    [BenchmarkCategory("Array")]
+    public long ArrayUsingForLoopWithLocal()
+    {
+        var sum = 0L;
+        var array = _intArray;
+
+        for (int i = 0; i < array.Length; i++)
+        {
+            sum += array[i];
         }
 
         return sum;

@@ -3,15 +3,20 @@ using BenchmarkDotNet.Order;
 
 namespace CompareTwoDictionaries;
 
+[InProcess]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class DictionaryEqualityComparerBenchmark
 {
-    private static readonly Dictionary<int, string> _dict1
-        = Enumerable.Range(1, 1000).ToDictionary(k => k, v => v.ToString());
+    private Dictionary<int, string> _dict1 = new();
+    private Dictionary<int, string> _dict2 = new();
 
-    private static readonly Dictionary<int, string> _dict2
-        = Enumerable.Range(1, 1000).ToDictionary(k => k, v => v.ToString());
+    [GlobalSetup]
+    public void Setup()
+    {
+        _dict1 = Enumerable.Range(1, 1000).ToDictionary(k => k, v => v.ToString());
+        _dict2 = Enumerable.Range(1, 1000).ToDictionary(k => k, v => v.ToString());
+    }
 
     [Benchmark]
     public bool UseSequenceEqual()

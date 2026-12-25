@@ -42,4 +42,14 @@ public class FileCounterUnitTests : IClassFixture<FileCounterFixture>
             Assert.Equal(_expectedFileCount, actualFileCount);
         }
     }
+
+    [Fact]
+    public void GivenDirectoryWithFiles_WhenUsingFileSystemEnumerable_ThenReturnCorrectFileCount()
+    {
+        // Act
+        var actualFileCount = FileCounterUsingFileSystemEnumerable.CountFilesUsingFileSystemEnumerable(_fixture.TempDirectory);
+
+        // Assert
+        Assert.Equal(_expectedFileCount, actualFileCount);
+    }
 }

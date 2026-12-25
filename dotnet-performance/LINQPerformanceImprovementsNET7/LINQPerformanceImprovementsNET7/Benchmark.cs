@@ -54,7 +54,7 @@ namespace LINQPerformanceImprovementsNET7
         public void Sum() => studentBirthYears.Sum();
 
         [Benchmark]
-        public void Count() => studentBirthYears.Sum();
+        public void Count() => studentBirthYears.Count();
 
         [Benchmark]
         public void First() => studentBirthYears.First();
