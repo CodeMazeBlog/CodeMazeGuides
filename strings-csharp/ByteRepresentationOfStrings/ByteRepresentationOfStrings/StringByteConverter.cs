@@ -1,5 +1,5 @@
-﻿using System.Runtime.InteropServices;
-using System;
+﻿using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 
 namespace ByteRepresentationOfStrings;
 
@@ -25,16 +25,35 @@ public static class StringByteConverter
     {
         ReadOnlySpan<byte> byteSpan = MemoryMarshal.AsBytes(charSpan);
 
-        var bytes = new byte[byteSpan.Length];
-        byteSpan.CopyTo(bytes);
-
-        return bytes;
+        return byteSpan.ToArray();
     }
 
     public static string GetStringWithSpan(byte[] bytes)
     {
         Span<char> charsSpan = MemoryMarshal.Cast<byte, char>(bytes);
-        
+
         return new string(charsSpan);
+    }
+
+    public static byte[] GetLittleEndianBytes(string str)
+    {
+        var bytes = new byte[str.Length * sizeof(char)];
+        for (var i = 0; i < str.Length; i++)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(i * sizeof(char)), str[i]);
+        }
+
+        return bytes;
+    }
+
+    public static string GetStringFromLittleEndianBytes(byte[] bytes)
+    {
+        var chars = new char[bytes.Length / sizeof(char)];
+        for (var i = 0; i < chars.Length; i++)
+        {
+            chars[i] = (char)BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(i * sizeof(char)));
+        }
+
+        return new string(chars);
     }
 }
