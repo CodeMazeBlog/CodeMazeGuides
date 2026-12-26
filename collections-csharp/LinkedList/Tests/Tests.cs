@@ -36,8 +36,8 @@ namespace Tests
             customLinkedList.AddFirst(1);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -50,8 +50,8 @@ namespace Tests
             customLinkedList.AddFirst(new Node<int>(1));
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -64,8 +64,8 @@ namespace Tests
             customLinkedList.AddLast(1);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -78,8 +78,8 @@ namespace Tests
             customLinkedList.AddLast(new Node<int>(1));
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -92,8 +92,8 @@ namespace Tests
             customLinkedList.AddAfter(1, 3);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -106,8 +106,8 @@ namespace Tests
             customLinkedList.AddAfter(new Node<int>(1), 3);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -120,8 +120,8 @@ namespace Tests
             customLinkedList.AddBefore(1, 3);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -134,8 +134,8 @@ namespace Tests
             customLinkedList.AddBefore(new Node<int>(1), 3);
 
             Assert.IsTrue(customLinkedList.Any());
-            Assert.AreEqual(customLinkedList.Count, 1);
-            Assert.AreEqual(customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, customLinkedList.Count);
+            Assert.AreEqual(1, customLinkedList.First?.Value);
             Assert.IsNull(customLinkedList.First?.Next);
             Assert.IsNull(customLinkedList.First?.Prev);
         }
@@ -210,7 +210,7 @@ namespace Tests
             _customLinkedList.AddFirst(1);
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, _customLinkedList.First?.Value);
             Assert.IsNotNull(_customLinkedList.First?.Next);
             Assert.IsNull(_customLinkedList.First?.Prev);
         }
@@ -221,7 +221,7 @@ namespace Tests
             _customLinkedList.AddFirst(new Node<int>(1));
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList.First?.Value, 1);
+            Assert.AreEqual(1, _customLinkedList.First?.Value);
             Assert.IsNotNull(_customLinkedList.First?.Next);
             Assert.IsNull(_customLinkedList.First?.Prev);
         }
@@ -232,7 +232,7 @@ namespace Tests
             _customLinkedList.AddLast(1);
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList.Last()?.Value, 1);
+            Assert.AreEqual(1, _customLinkedList.Last()?.Value);
         }
 
         [TestMethod]
@@ -241,7 +241,7 @@ namespace Tests
             _customLinkedList.AddLast(new Node<int>(1));
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList.Last()?.Value, 1);
+            Assert.AreEqual(1, _customLinkedList.Last()?.Value);
         }
 
         [TestMethod]
@@ -252,7 +252,7 @@ namespace Tests
             Assert.IsTrue(_customLinkedList.Any());
 
             var node = _customLinkedList.Find(3);
-            Assert.AreEqual(node?.Next?.Value, 1);
+            Assert.AreEqual(1, node?.Next?.Value);
         }
 
         [TestMethod]
@@ -263,7 +263,7 @@ namespace Tests
             Assert.IsTrue(_customLinkedList.Any());
 
             var node = _customLinkedList.Find(3);
-            Assert.AreEqual(node?.Next?.Value, 1);
+            Assert.AreEqual(1, node?.Next?.Value);
         }
 
         [TestMethod]
@@ -274,7 +274,7 @@ namespace Tests
             Assert.IsTrue(_customLinkedList.Any());
 
             var node = _customLinkedList.Find(3);
-            Assert.AreEqual(node?.Prev?.Value, 1);
+            Assert.AreEqual(1, node?.Prev?.Value);
         }
 
         [TestMethod]
@@ -285,7 +285,7 @@ namespace Tests
             Assert.IsTrue(_customLinkedList.Any());
 
             var node = _customLinkedList.Find(3);
-            Assert.AreEqual(node?.Prev?.Value, 1);
+            Assert.AreEqual(1, node?.Prev?.Value);
         }
 
         [TestMethod]
@@ -296,7 +296,7 @@ namespace Tests
             var node = _customLinkedList.GetLastNode();
 
             Assert.IsNotNull(node);
-            Assert.AreEqual(node.Value, 9);
+            Assert.AreEqual(9, node.Value);
             Assert.IsTrue(_customLinkedList.Any());
         }
 
@@ -329,7 +329,7 @@ namespace Tests
             _customLinkedList.RemoveFirst();
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList?.First?.Value, node?.Next?.Value);
+            Assert.AreEqual(node?.Next?.Value, _customLinkedList?.First?.Value);
         }
 
         [TestMethod]
@@ -340,7 +340,7 @@ namespace Tests
             _customLinkedList.RemoveLast();
 
             Assert.IsTrue(_customLinkedList.Any());
-            Assert.AreEqual(_customLinkedList?.Last()?.Value, value);
+            Assert.AreEqual(value, _customLinkedList?.Last()?.Value);
         }
 
         [TestMethod]
@@ -350,6 +350,68 @@ namespace Tests
 
             Assert.IsFalse(_customLinkedList.Any());
         } 
+
+        [TestMethod]
+        public void GivenACustomLinkedList_WhenTheFirstValueIsRemoved_ThenFirstMovesToTheNextNode()
+        {
+            _customLinkedList.Remove(1);
+
+            CollectionAssert.AreEqual(new[] { 2, 3, 4, 5, 6, 7, 8 }, Values(_customLinkedList));
+            Assert.AreEqual(7, _customLinkedList.Count);
+            Assert.AreEqual(2, _customLinkedList.First?.Value);
+            Assert.IsNull(_customLinkedList.First?.Prev);
+        }
+
+        [TestMethod]
+        public void GivenACustomLinkedListWithOneNode_WhenItsValueIsRemoved_ThenTheListIsEmpty()
+        {
+            var customLinkedList = new CustomLinkedList<int>();
+            customLinkedList.AddFirst(1);
+
+            customLinkedList.Remove(1);
+
+            Assert.IsNull(customLinkedList.First);
+            Assert.AreEqual(0, customLinkedList.Count);
+        }
+
+        [TestMethod]
+        public void GivenACustomLinkedList_WhenRemoveFirstIsCalled_ThenCountGoesDownByOne()
+        {
+            _customLinkedList.RemoveFirst();
+
+            CollectionAssert.AreEqual(new[] { 2, 3, 4, 5, 6, 7, 8 }, Values(_customLinkedList));
+            Assert.AreEqual(7, _customLinkedList.Count);
+        }
+
+        [TestMethod]
+        public void GivenACustomLinkedList_WhenRemoveLastIsCalled_ThenOnlyTheLastNodeGoes()
+        {
+            _customLinkedList.RemoveLast();
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 7 }, Values(_customLinkedList));
+            Assert.AreEqual(7, _customLinkedList.Count);
+        }
+
+        [TestMethod]
+        public void GivenACustomLinkedList_WhenAddBeforeTargetsTheFirstNode_ThenTheNewNodeIsFirst()
+        {
+            _customLinkedList.AddBefore(9, 1);
+
+            CollectionAssert.AreEqual(new[] { 9, 1, 2, 3, 4, 5, 6, 7, 8 }, Values(_customLinkedList));
+            Assert.AreEqual(9, _customLinkedList.Count);
+        }
+
+        [TestMethod]
+        public void GivenRecentPages_WhenHomeIsReopened_ThenBothCollectionsPutItFirst()
+        {
+            var expected = new[] { "home", "blog", "pricing" };
+            var recentPages = new LinkedList.RecentPages();
+
+            CollectionAssert.AreEqual(expected, recentPages.ReopenHomeWithList());
+            CollectionAssert.AreEqual(expected, recentPages.ReopenHomeWithLinkedList().ToArray());
+        }
+
+        private static int[] Values(CustomLinkedList<int> list) => list.Select(node => node.Value).ToArray();
         #endregion
 
 
