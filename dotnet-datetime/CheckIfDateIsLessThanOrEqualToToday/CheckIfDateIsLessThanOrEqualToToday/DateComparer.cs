@@ -15,7 +15,7 @@ public class DateComparer
         if (!DateOnly.TryParseExact(dateString, "MM/dd/yyyy",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out _dateToCheck))
         {
-            // Handle a case where the input date string is invalid
+            throw new ArgumentException("Use the MM/dd/yyyy format.", nameof(dateString));
         }
 
         _todayDateTime = _todayDate.ToDateTime(TimeOnly.MinValue);
@@ -33,5 +33,16 @@ public class DateComparer
         TimeSpan timeDifference = _dateTimeToCheck - _todayDateTime;
 
         return timeDifference.TotalDays <= 0;
+    }
+
+    public bool CheckWithFreshToday() =>
+        _dateToCheck <= DateOnly.FromDateTime(DateTime.Today);
+
+    public static bool IsOnOrBeforeToday(
+        DateOnly dateToCheck, DateTimeOffset now, TimeZoneInfo timeZone)
+    {
+        DateTimeOffset localNow = TimeZoneInfo.ConvertTime(now, timeZone);
+
+        return dateToCheck <= DateOnly.FromDateTime(localNow.DateTime);
     }
 }
