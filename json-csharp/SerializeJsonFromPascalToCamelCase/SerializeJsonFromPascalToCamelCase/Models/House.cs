@@ -8,5 +8,5 @@ public class House
 
     public decimal SizeInSqft { get; set; }
 
-    public JObject OtherDetails { get; set; }
+    public required JObject OtherDetails { get; set; }
 }
