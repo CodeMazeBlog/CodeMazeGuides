@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" [routerLink]="['/home']" routerLinkActive="active"
+      [routerLinkActiveOptions]="{exact: true}">Company-Employees Home</a>
+    <button class="navbar-toggler" type="button" (click)="isExpanded = !isExpanded"
+      [attr.aria-expanded]="isExpanded" aria-controls="collapseNav" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="collapseNav" [collapse]="!isExpanded" [isAnimated]="true">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/company/companies']" routerLinkActive="active"
+            [routerLinkActiveOptions]="{exact: true}">Companies</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Privacy</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav">
+        @if (isUserAuthenticated()) {
+          <li class="nav-item">
+            <button type="button" class="btn btn-link nav-link" (click)="logout()">Logout</button>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="['/authentication/login']" routerLinkActive="active"
+              [routerLinkActiveOptions]="{exact: true}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="['/authentication/register']" routerLinkActive="active"
+              [routerLinkActiveOptions]="{exact: true}">Register</a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>
