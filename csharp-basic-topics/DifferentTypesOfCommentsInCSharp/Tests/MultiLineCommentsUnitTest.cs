@@ -8,7 +8,7 @@ namespace Tests
         [TestMethod]
         public void GivenValueLessThan0_WhenCalculatinFactorial_ThenTheResultIsException()
         {
-            Assert.ThrowsException<ArgumentException>(() =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 MultiLineComments.Factorial(-1);
             });
