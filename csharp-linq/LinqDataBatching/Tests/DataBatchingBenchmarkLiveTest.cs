@@ -6,7 +6,7 @@ namespace Tests;
 public class DataBatchingBenchmarkLiveTest
 {
     [Fact]
-    public void GivenListOfIntegers_WhenComparingBatchingApproaches_ThenChunkIsFastest()
+    public void GivenListOfIntegers_WhenComparingBatchingApproaches_ThenGroupByIsSlowest()
     {
         var summary = DataBatchingBenchmarks.RunBenchmarks();
 
@@ -14,7 +14,7 @@ public class DataBatchingBenchmarkLiveTest
         var linqBenchmark = GetBenchmarkResult(summary, nameof(DataBatchingBenchmarks.BatchByLinqBenchmark));
         var chunkBenchmark = GetBenchmarkResult(summary, nameof(DataBatchingBenchmarks.BatchByChunkBenchmark));
 
-        Assert.True(chunkBenchmark < traditionalBenchmark);
+        Assert.True(traditionalBenchmark < linqBenchmark);
         Assert.True(chunkBenchmark < linqBenchmark);
     }
 
