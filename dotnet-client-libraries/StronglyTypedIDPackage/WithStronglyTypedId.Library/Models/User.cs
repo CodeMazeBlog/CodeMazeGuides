@@ -2,7 +2,7 @@
 
 namespace WithStronglyTypedId.Library.Models;
 
-[StronglyTypedId(Template.String)]
+[StronglyTypedId]
 public partial struct UserId { }
 
 public class User
