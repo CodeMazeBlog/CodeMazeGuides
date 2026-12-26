@@ -49,7 +49,7 @@ public class ExceptionHandlingTests
     public void GivenThatIAmGettingAUser_WhenTheUserIdIsEqualTo1000_ShouldReturnErrorResponse()
     {
         // Arrange
-        const string expectedErrorMessage = "User ID should be less than 1000.";
+        const string expectedErrorMessage = "User Id should be less than 1000.";
 
         // Act
         var response = SampleRunner.GetUserById(1000);

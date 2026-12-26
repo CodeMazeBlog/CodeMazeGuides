@@ -20,10 +20,12 @@ public class UserService
         return user;
     }
 
+    public User? FindById(int id) => _users.FirstOrDefault(x => x.Id == id);
+
     private static void ValidateID(int id)
     {
         if (id <= 0 || id >= 1000)
-            throw new InvalidUserIdException();
+            throw new InvalidUserIdException($"User Id {id} is not between 1 and 999.");
     }
 
     public void Clear() => _users.Clear();
