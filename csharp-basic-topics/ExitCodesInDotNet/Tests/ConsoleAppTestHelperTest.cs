@@ -17,4 +17,19 @@ public class ConsoleAppTestHelperTest
         // Assert
         Assert.Equal(expectedExitCode, exitCode);
     }
+
+    [Theory]
+    [InlineData("256", 256, 0)]
+    [InlineData("-1", -1, 255)]
+    public void WhenExitCodeIsOutsideOneByte_ThenUnixKeepsOnlyTheLowestByte(string consoleAppArgument, int windowsExitCode, int unixExitCode)
+    {
+        // Arrange
+        var expectedExitCode = OperatingSystem.IsWindows() ? windowsExitCode : unixExitCode;
+
+        // Act
+        var exitCode = ConsoleAppTestHelper.RunConsoleAppAndGetExitCode("ByArgs", consoleAppArgument);
+
+        // Assert
+        Assert.Equal(expectedExitCode, exitCode);
+    }
 }
