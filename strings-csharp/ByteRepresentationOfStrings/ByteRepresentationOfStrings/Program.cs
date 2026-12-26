@@ -1,32 +1,36 @@
-﻿using ByteRepresentationOfStrings;
-using System.Text;
+﻿using System.Text;
+using ByteRepresentationOfStrings;
 
-//Enable Unicode characters for the console
-Console.OutputEncoding = Encoding.Unicode;
+// Lets the console show characters outside its default code page
+Console.OutputEncoding = Encoding.UTF8;
 
 const string sampleString = "𝓒𝓸𝓭𝓮𝓜𝓪𝔃𝓮";
 byte[] byteArray = StringByteConverter.GetBytes(sampleString);
 string reconstructedString = StringByteConverter.GetString(byteArray);
 
-Console.WriteLine($"Original String: {sampleString}");
-Console.WriteLine($"Converted String: {reconstructedString}");
+Console.WriteLine(reconstructedString == sampleString);
 
-// Convert string to bytes using Span
-byte[] bytes = StringByteConverter.GetBytesWithSpan(sampleString);
+byte[] spanBytes = StringByteConverter.GetBytesWithSpan(sampleString);
+string spanString = StringByteConverter.GetStringWithSpan(spanBytes);
 
-// Convert bytes back to string using Span
-string convertedString = StringByteConverter.GetString(bytes);
+Console.WriteLine(spanString == sampleString);
 
-Console.WriteLine($"Converted String using span: {convertedString}");
+byte[] fixedOrderBytes = StringByteConverter.GetLittleEndianBytes(sampleString);
+string fixedOrderString = StringByteConverter.GetStringFromLittleEndianBytes(fixedOrderBytes);
 
-//Example using System.Text.Encoding
-const string cafe = "Café";
+Console.WriteLine(fixedOrderString == sampleString);
+
+string cafe = "Café";
+Console.WriteLine($"Raw:     {Convert.ToHexString(StringByteConverter.GetBytes(cafe))}");
+Console.WriteLine($"Unicode: {Convert.ToHexString(Encoding.Unicode.GetBytes(cafe))}");
+Console.WriteLine($"UTF-8:   {Convert.ToHexString(Encoding.UTF8.GetBytes(cafe))}");
+
+string halfLetter = sampleString.Substring(0, 1);
+Console.WriteLine($"Raw:     {Convert.ToHexString(StringByteConverter.GetBytes(halfLetter))}");
+Console.WriteLine($"Unicode: {Convert.ToHexString(Encoding.Unicode.GetBytes(halfLetter))}");
+Console.WriteLine($"UTF-8:   {Convert.ToHexString(Encoding.UTF8.GetBytes(halfLetter))}");
+
 byte[] asciiBytes = Encoding.ASCII.GetBytes(cafe);
 byte[] utf8Bytes = Encoding.UTF8.GetBytes(cafe);
-
-//Different byte length
-Console.WriteLine(asciiBytes.Length);
-Console.WriteLine(utf8Bytes.Length);
-
 Console.WriteLine("ASCII Output: " + Encoding.ASCII.GetString(asciiBytes));
 Console.WriteLine("UTF-8 Output: " + Encoding.UTF8.GetString(utf8Bytes));
