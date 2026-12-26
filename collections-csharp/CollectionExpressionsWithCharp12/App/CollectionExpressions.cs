@@ -48,4 +48,32 @@ public static class CollectionExpressions
 
         return span1.ToArray();
     }
+
+    public static int[][] CreateJaggedArrayInOneExpression()
+    {
+        int[][] matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+
+        return matrix;
+    }
+
+    public static List<string> CreateListUsingSpreadOperator(string[] singers)
+    {
+        List<string> band = [.. singers, "George", "Ringo"];
+
+        return band;
+    }
+
+    public static Queue<string> CreateQueueUsingConstructor()
+    {
+        Queue<string> queue = new(["John", "Paul", "George", "Ringo"]);
+
+        return queue;
+    }
+
+    public static HashSet<string> CreateHashSetWithComparer()
+    {
+        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase), "John", "JOHN", "Paul"];
+
+        return names;
+    }
 }
