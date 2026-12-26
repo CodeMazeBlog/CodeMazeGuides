@@ -62,7 +62,7 @@ namespace JsonPolymorphicSerializationUnitTests
   {
     ""MemberType"" : ""Student"",
     ""Name"": ""Jason Doe"",
-    ""BirthDate"": ""2002-07-07T00:00:00"",
+    ""BirthDate"": ""2002-07-08T00:00:00"",
     ""RegistrationYear"" : 2020,
     ""Courses"": [
         ""Databases""
@@ -77,39 +77,34 @@ namespace JsonPolymorphicSerializationUnitTests
             WriteIndented = true
         };
 
-        [SetUp]
-        public void Setup()
-        {
-        }
-
         [Test]
         public void WhenUsingSimpleSerialization_ThenDerivedClassPropertiesAreAbsent()
         {
             var membersJson = JsonSerializer.Serialize<Member[]>(members);
-            Assert.IsFalse(membersJson.Contains("Courses"));
-            Assert.IsFalse(membersJson.Contains("RegistrationYear"));
-            Assert.IsFalse(membersJson.Contains("Rank"));
-            Assert.IsFalse(membersJson.Contains("IsTenured"));
+            Assert.That(membersJson, Does.Not.Contain("Courses"));
+            Assert.That(membersJson, Does.Not.Contain("RegistrationYear"));
+            Assert.That(membersJson, Does.Not.Contain("Rank"));
+            Assert.That(membersJson, Does.Not.Contain("IsTenured"));
         }
 
         [Test]
         public void WhenUsingSimpleSerializationWithObject_ThenDerivedClassPropertiesArePresent()
         {
             var membersJson = JsonSerializer.Serialize<object[]>(members);
-            Assert.IsTrue(membersJson.Contains("Courses"));
-            Assert.IsTrue(membersJson.Contains("RegistrationYear"));
-            Assert.IsTrue(membersJson.Contains("Rank"));
-            Assert.IsTrue(membersJson.Contains("IsTenured"));
+            Assert.That(membersJson, Does.Contain("Courses"));
+            Assert.That(membersJson, Does.Contain("RegistrationYear"));
+            Assert.That(membersJson, Does.Contain("Rank"));
+            Assert.That(membersJson, Does.Contain("IsTenured"));
         }
 
         [Test]
         public void WhenUsingCustomConverterSerialization_ThenDerivedClassPropertiesArePresent()
         {
             var membersJson = JsonSerializer.Serialize<Member[]>(members, options);
-            Assert.IsTrue(membersJson.Contains("Courses"));
-            Assert.IsTrue(membersJson.Contains("RegistrationYear"));
-            Assert.IsTrue(membersJson.Contains("Rank"));
-            Assert.IsTrue(membersJson.Contains("IsTenured"));
+            Assert.That(membersJson, Does.Contain("Courses"));
+            Assert.That(membersJson, Does.Contain("RegistrationYear"));
+            Assert.That(membersJson, Does.Contain("Rank"));
+            Assert.That(membersJson, Does.Contain("IsTenured"));
         }
 
         [Test]
@@ -117,14 +112,28 @@ namespace JsonPolymorphicSerializationUnitTests
         {
             var deserializedList = JsonSerializer.Deserialize<List<Member>>(json, options);
             var john = deserializedList?.FirstOrDefault(p => p.Name == "John Doe");
-            Assert.IsNotNull(john);
-            Assert.AreEqual(((Student?)john)?.RegistrationYear, 2019);
-            Assert.AreEqual(((Student?)john)?.Courses.Count, 2);
+            Assert.That(john, Is.Not.Null);
+            Assert.That(((Student?)john)?.RegistrationYear, Is.EqualTo(2019));
+            Assert.That(((Student?)john)?.Courses.Count, Is.EqualTo(2));
 
             var jane = deserializedList?.FirstOrDefault(p => p.Name == "Jane Doe");
-            Assert.IsNotNull(jane);
-            Assert.AreEqual(((Professor?)jane)?.Rank, "Full Professor");
-            Assert.AreEqual(((Professor?)jane)?.IsTenured, true);
+            Assert.That(jane, Is.Not.Null);
+            Assert.That(((Professor?)jane)?.Rank, Is.EqualTo("Full Professor"));
+            Assert.That(((Professor?)jane)?.IsTenured, Is.True);
+        }
+
+        [Test]
+        public void WhenCustomConverterMeetsUnknownProperty_ThenItSkipsTheWholeValue()
+        {
+            var jsonWithExtras = """
+                [{"MemberType":"Student","Name":"John Doe","Address":{"City":"Springfield","Lines":[1,2]},"RegistrationYear":2019}]
+                """;
+
+            var deserialized = JsonSerializer.Deserialize<Member[]>(jsonWithExtras, options);
+
+            Assert.That(deserialized, Has.Length.EqualTo(1));
+            Assert.That(deserialized![0], Is.TypeOf<Student>());
+            Assert.That(((Student)deserialized[0]).RegistrationYear, Is.EqualTo(2019));
         }
     }
 }
