@@ -1,13 +1,11 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ProbabilisticProgrammingInCsharpWithInferNET;
-using System;
 
 namespace ProbabilisticProgrammingInCsharpWithInferNETTests;
 
 [TestClass]
 public class CoinTossInferNetEngineTests
 {
-
     [TestMethod]
     public void WhenBothHeadsTrue_ThenSuccess()
     {
@@ -18,7 +16,7 @@ public class CoinTossInferNetEngineTests
         Console.WriteLine($"Probability Second Coin Is Heads: {coinTossInferNetEngine.SecondCoinPercentage}%");
         Console.WriteLine($"Probability Both Coins Are Heads: {coinTossInferNetEngine.BothCoinsPercentage}%");
 
-        Assert.AreEqual(coinTossInferNetEngine.BothCoinsPercentage, 25.0, 1e-3);
+        Assert.AreEqual(25.0, coinTossInferNetEngine.BothCoinsPercentage, 1e-3);
     }
 
     [TestMethod]
@@ -31,6 +29,21 @@ public class CoinTossInferNetEngineTests
         Console.WriteLine($"Probability Second Coin Is Heads: {coinTossInferNetEngine.SecondCoinPercentage}%");
         Console.WriteLine($"Probability Both Coins Are Heads: {coinTossInferNetEngine.BothCoinsPercentage}%");
 
-        Assert.AreEqual(coinTossInferNetEngine.FirstCoinPercentage, 33.33, 1e-3);
+        Assert.AreEqual(33.33, coinTossInferNetEngine.FirstCoinPercentage, 1e-3);
+    }
+
+    [TestMethod]
+    [DataRow(7, 10, 0.6667)]
+    [DataRow(70, 100, 0.6961)]
+    public void WhenTossesAreObserved_ThenHeadsProbabilityIsLearned(int headsCount, int tossCount, double expectedMean)
+    {
+        var observedTosses = Enumerable.Range(0, tossCount).Select(i => i < headsCount).ToArray();
+        var headsProbability = new CoinTossInferNetEngine().LearnHeadsProbability(observedTosses);
+
+        Console.WriteLine($"{headsCount} heads in {tossCount} tosses: {headsProbability}");
+        Console.WriteLine($"Standard deviation: {Math.Sqrt(headsProbability.GetVariance()):F4}");
+        Console.WriteLine($"Probability that the coin favors tails: {headsProbability.GetProbLessThan(0.5):F6}");
+
+        Assert.AreEqual(expectedMean, headsProbability.GetMean(), 1e-3);
     }
 }
