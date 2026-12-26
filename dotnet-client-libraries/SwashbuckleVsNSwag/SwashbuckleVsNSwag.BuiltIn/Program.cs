@@ -23,7 +23,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapOpenApi("/openapi/{documentName}.yaml");
 
-    //Swagger UI from Swashbuckle.AspNetCore.SwaggerUi, pointed at the built-in document
+    //Swagger UI from Swashbuckle.AspNetCore.SwaggerUI, pointed at the built-in document
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "API using built-in OpenAPI");
