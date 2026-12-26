@@ -1,0 +1,15 @@
+<section>
+  <div>
+    <p>500 Server Error</p>
+    <p>We are sorry for the inconvenience, please report this error.</p>
+  </div>
+  <div>
+    <mat-checkbox (change)="checkChanged($event)">I want to report this error.</mat-checkbox>
+  </div>
+  @if (reportedError) {
+    <div>
+      <mat-progress-spinner mode="determinate" [value]="errorPercentage()" aria-label="Report progress"></mat-progress-spinner>
+      <h1>{{errorPercentage()}}%</h1>
+    </div>
+  }
+</section>

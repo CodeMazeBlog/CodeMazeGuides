@@ -1,0 +1,35 @@
+<section>
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Details for the clicked owner</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="owner-row">
+        <div><strong>Owner's name:</strong></div>
+        <div>{{owner.name}}</div>
+      </div>
+      <div class="owner-row">
+        <div><strong>Date of birth:</strong></div>
+        <div>{{owner.dateOfBirth | date}}</div>
+      </div>
+      <div class="owner-row">
+        <div><strong>Type of user:</strong></div>
+        @if ((owner.accounts?.length ?? 0) <= 2) {
+          <div class="beginner-color">Beginner user.</div>
+        } @else {
+          <div class="advanced-color">Advanced user</div>
+        }
+      </div>
+    </mat-card-content>
+    <mat-card-actions>
+      <mat-form-field>
+        <mat-label>Show accounts</mat-label>
+        <mat-select (selectionChange)="onChange($event)">
+          @for (opt of selectOptions; track opt.value) {
+            <mat-option [value]="opt.value">{{opt.name}}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </mat-card-actions>
+  </mat-card>
+</section>

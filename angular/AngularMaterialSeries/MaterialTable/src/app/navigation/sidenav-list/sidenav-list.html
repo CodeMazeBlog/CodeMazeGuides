@@ -1,0 +1,24 @@
+<mat-nav-list>
+  <a mat-list-item routerLink="/home" (click)="onSidenavClose()">
+    <mat-icon matListItemIcon>home</mat-icon>
+    <span matListItemTitle>Home</span>
+  </a>
+  <a mat-list-item routerLink="/owner/owners" (click)="onSidenavClose()">
+    <mat-icon matListItemIcon>assignment_ind</mat-icon>
+    <span matListItemTitle>Owner Actions</span>
+  </a>
+  <a mat-list-item routerLink="/account" (click)="onSidenavClose()">
+    <mat-icon matListItemIcon>account_balance</mat-icon>
+    <span matListItemTitle>Account Actions</span>
+  </a>
+</mat-nav-list>
+<mat-action-list>
+  <button mat-list-item [matMenuTriggerFor]="menu">
+    <mat-icon matListItemIcon>unfold_more</mat-icon>
+    <span matListItemTitle>Example</span>
+  </button>
+</mat-action-list>
+<mat-menu #menu="matMenu">
+  <button mat-menu-item (click)="onSidenavClose()">View profile</button>
+  <button mat-menu-item (click)="onSidenavClose()">Add contact</button>
+</mat-menu>

@@ -1,0 +1,6 @@
+@if (owner(); as owner) {
+  <app-owner-data [owner]="owner" (selectEmitt)="showAccounts = $event"></app-owner-data>
+  @if (showAccounts) {
+    <app-account-data [accounts]="owner.accounts ?? []"></app-account-data>
+  }
+}

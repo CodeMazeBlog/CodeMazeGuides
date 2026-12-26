@@ -1,0 +1,27 @@
+section {
+  display: flex;
+  justify-content: center;
+}
+
+mat-accordion {
+  width: 500px;
+  margin-top: 20px;
+}
+
+.account-row {
+  display: flex;
+}
+
+.account-row div {
+  flex: 1;
+}
+
+.text-color {
+  color: var(--mat-sys-primary);
+}
+
+@media (max-width: 599.98px) {
+  mat-accordion {
+    width: 100%;
+  }
+}
