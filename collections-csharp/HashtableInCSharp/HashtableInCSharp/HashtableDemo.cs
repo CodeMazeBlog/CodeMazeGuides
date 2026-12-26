@@ -1,83 +1,94 @@
 ﻿using System.Collections;
 
-namespace HashtableInCSharp
+namespace HashtableInCSharp;
+
+public static class HashtableDemo
 {
-    public static class HashtableDemo
+    public static void PrintHashTableContent(Hashtable userHashTable)
     {
-        public static Hashtable CreateEmptyHashTable() => new();
-
-        public static Hashtable CreateHashTableWithInitialCapacity(int initialCapacity)
-            => new(initialCapacity);
-
-        public static Hashtable CreateHashTableFromDictionary(Dictionary<int, User> dictionary) 
-            => new(dictionary);
-
-        public static Hashtable AddSampleDataToHashTable(Hashtable userHashTable, List<User> userList)
+        foreach (DictionaryEntry entry in userHashTable)
         {
-            foreach (var user in userList)
+            Console.WriteLine($"UserId:{entry.Key} UserName:{entry.Value}");
+        }
+    }
+
+    public static Hashtable CreateEmptyHashTable() => new();
+
+    public static Hashtable CreateHashTableWithInitialCapacity(int initialCapacity)
+        => new(initialCapacity);
+
+    public static Hashtable CreateHashTableFromDictionary(Dictionary<int, User> dictionary)
+        => new(dictionary);
+
+    public static Hashtable AddSampleDataToHashTable(Hashtable userHashTable, List<User> userList)
+    {
+        foreach (var user in userList)
+        {
+            userHashTable.Add(user.Id, user);
+        }
+
+        return userHashTable;
+    }
+
+    public static User? RetrieveElementFromHashTable(Hashtable userHashTable, int id)
+    {
+        return (User?)userHashTable[id];
+    }
+
+    public static IList<User> RetrieveAllElementsFromHashTable(Hashtable userHashTable)
+    {
+        var userList = new List<User>(userHashTable.Count);
+
+        foreach (DictionaryEntry entry in userHashTable)
+        {
+            if (entry.Value is User user)
             {
-                userHashTable.Add(user.Id, user);
+                userList.Add(user);
             }
-
-            return userHashTable;
         }
 
-        public static User RetrieveElementFromHashTable(Hashtable userHashTable, int id)
-        {
-            if (userHashTable.ContainsKey(id))
-            {
-                return (User)userHashTable[id];
-            }
+        return userList;
+    }
 
-            return default;
+    public static Hashtable UpdateElementInHashTable(Hashtable userHashTable, int id)
+    {
+        if (userHashTable.ContainsKey(id))
+        {
+            userHashTable[id] = new User() { Id = id, FirstName = "Henry", LastName = "Stafford" };
         }
 
-        public static IList<User> RetrieveAllElementsFromHashTable(Hashtable userHashTable)
+        return userHashTable;
+    }
+
+    public static Hashtable RemoveElementFromHashTable(Hashtable userHashTable, int id)
+    {
+        userHashTable.Remove(id);
+
+        return userHashTable;
+    }
+
+    public static Hashtable RemoveAllElementsFromHashTable(Hashtable userHashTable)
+    {
+        userHashTable.Clear();
+
+        return userHashTable;
+    }
+
+    public static Hashtable CloneHashTable(Hashtable hashTable)
+    {
+        return (Hashtable)hashTable.Clone();
+    }
+
+    public static Hashtable SynchronizeHashtable(Hashtable hashTable)
+    {
+        return Hashtable.Synchronized(hashTable);
+    }
+
+    public static void PrintSynchronizedHashTableContent(Hashtable synchronizedHashTable)
+    {
+        lock (synchronizedHashTable.SyncRoot)
         {
-            var userList = new List<User>(userHashTable.Count);
-
-            foreach (DictionaryEntry entry in userHashTable)
-            {
-                userList.Add((User)entry.Value);
-            }
-
-            return userList;
-        }
-
-        public static Hashtable UpdateElementInHashTable(Hashtable userHashTable, int id)
-        {
-            if (userHashTable.ContainsKey(id))
-            {
-                userHashTable[id] = new User() { FirstName = "Henry", LastName = "Stafford" };
-               
-                return userHashTable;
-            }
-
-            return userHashTable;
-        }
-
-        public static Hashtable RemoveElementFromHashTable(Hashtable userHashTable, int id)
-        {
-            userHashTable.Remove(id);
-
-            return userHashTable;
-        }
-
-        public static Hashtable RemoveAllElementsFromHashTable(Hashtable userHashTable)
-        {
-            userHashTable.Clear();
-
-            return userHashTable;
-        }
-
-        public static Hashtable CloneHashTable(Hashtable userHashTable)
-        {
-            return (Hashtable)userHashTable.Clone();
-        }
-
-        public static Hashtable SynchronizeHashtable(Hashtable userHashTable)
-        {
-            return Hashtable.Synchronized(userHashTable);
+            PrintHashTableContent(synchronizedHashTable);
         }
     }
 }
