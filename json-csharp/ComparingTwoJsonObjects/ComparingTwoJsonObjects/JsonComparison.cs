@@ -1,5 +1,7 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Nodes;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+
 namespace ComparingTwoJsonObjects;
 
 public class JsonComparison
@@ -10,20 +12,37 @@ public class JsonComparison
 
     public JsonComparison()
     {
-        InitializeData();
-    }
-
-    public void InitializeData()
-    {
         var testData = new TestData();
         PlainJsonString = testData.GeneratePlainJsonString();
         SecondPlainJsonString = testData.GeneratePlainJsonString();
         NestedJsonString = testData.GenerateNestedJsonString();
     }
 
+    private static Dictionary<string, string> CreateResult(bool arePlainObjectsEqual, bool isPlainAndNestedObjectEqual)
+    {
+        return new Dictionary<string, string>
+        {
+            ["Plain Objects Result"] =
+                $"The plain JSON objects are {(arePlainObjectsEqual ? "equal" : "not equal")}",
+            ["Nested Objects Result"] =
+                $"The plain and nested JSON objects are {(isPlainAndNestedObjectEqual ? "equal" : "not equal")}"
+        };
+    }
+
+    public Dictionary<string, string> CompareJsonObjectsUsingJsonNode()
+    {
+        var plainJsonNode = JsonNode.Parse(PlainJsonString);
+        var secondJsonNode = JsonNode.Parse(SecondPlainJsonString);
+        var nestedJsonNode = JsonNode.Parse(NestedJsonString);
+
+        var arePlainObjectsEqual = JsonNode.DeepEquals(plainJsonNode, secondJsonNode);
+        var isPlainAndNestedObjectEqual = JsonNode.DeepEquals(secondJsonNode, nestedJsonNode);
+
+        return CreateResult(arePlainObjectsEqual, isPlainAndNestedObjectEqual);
+    }
+
     public Dictionary<string, string> CompareJsonObjectsUsingDeepEquals()
     {
-        var result = new Dictionary<string, string>();
         var plainJsonObject = JToken.Parse(PlainJsonString);
         var secondJsonObject = JToken.Parse(SecondPlainJsonString);
         var nestedJsonObject = JToken.Parse(NestedJsonString);
@@ -31,102 +50,33 @@ public class JsonComparison
         var arePlainObjectsEqual = JToken.DeepEquals(plainJsonObject, secondJsonObject);
         var isPlainAndNestedObjectEqual = JToken.DeepEquals(secondJsonObject, nestedJsonObject);
 
-        string responseString;
-
-        if (arePlainObjectsEqual)
-        {
-            responseString = "The plain json objects are equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The plain json objects are not equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-
-
-        if (isPlainAndNestedObjectEqual)
-        {
-            responseString = "The plain and nested json objects are equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The plain and nested json objects are not equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-
-        return result;
+        return CreateResult(arePlainObjectsEqual, isPlainAndNestedObjectEqual);
     }
 
     public Dictionary<string, string> CompareDeserializedJsonObjects()
     {
-        var result = new Dictionary<string, string>();
         var car1 = JsonConvert.DeserializeObject<Car>(PlainJsonString);
         var car2 = JsonConvert.DeserializeObject<Car>(SecondPlainJsonString);
         var car3 = JsonConvert.DeserializeObject<Car>(NestedJsonString);
 
-        string responseString;
-
-        if (car1.Equals(car2))
-        {
-            responseString = "The two deserialized plain json objects are equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The two deserialized plain json objects are not equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-
-        if (car1.Equals(car3))
-        {
-            responseString = "The plain and nested deserialized objects are equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The plain and nested deserialized objects are not equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-
-        return result;
+        return CreateResult(Equals(car1, car2), Equals(car1, car3));
     }
 
     public Dictionary<string, string> CompareJsonObjectsUsingLinq()
     {
-        var result = new Dictionary<string, string>();
         var car1 = JObject.Parse(PlainJsonString);
         var car2 = JObject.Parse(SecondPlainJsonString);
         var car3 = JObject.Parse(NestedJsonString);
 
-        var arePlainObjectsEqual = car1.Properties().All(p => p.Value.Equals(car2[p.Name]));
-        var isPlainAndNestedObjectEqual = car3.Properties().All(p => p.Value.Equals(car1[p.Name]));
+        var arePlainObjectsEqual = HaveSameProperties(car1, car2);
+        var isPlainAndNestedObjectEqual = HaveSameProperties(car1, car3);
 
-        string responseString;
+        return CreateResult(arePlainObjectsEqual, isPlainAndNestedObjectEqual);
+    }
 
-        if (arePlainObjectsEqual)
-        {
-            responseString = "The plain JSON objects are equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The plain JSON objects are not equal";
-            result.Add("Plain Objects Result", responseString);
-        }
-
-        if (isPlainAndNestedObjectEqual)
-        {
-            responseString = "The plain and nested json objects are equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-        else
-        {
-            responseString = "The plain and nested json objects are not equal";
-            result.Add("Nested Objects Result", responseString);
-        }
-
-        return result;
+    public static bool HaveSameProperties(JObject first, JObject second)
+    {
+        return first.Count == second.Count
+            && first.Properties().All(p => JToken.DeepEquals(p.Value, second[p.Name]));
     }
 }
