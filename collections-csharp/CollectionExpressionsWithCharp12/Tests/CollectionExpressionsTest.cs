@@ -67,4 +67,54 @@ public class CollectionExpressionsTests
 
         Assert.Equal(expected.ToArray(), result.ToArray());
     }
+
+    [Fact]
+    public void WhenCreateArraysUsingOldSyntax_ThenAllArraysMatchTheCollectionExpression()
+    {
+        int[] expected = [1, 2, 3, 4];
+        var result = OldSyntax.CreateArraysUsingOldSyntax();
+
+        Assert.All(result, array => Assert.Equal(expected, array));
+    }
+
+    [Fact]
+    public void WhenCreateJaggedArrayInOneExpression_ThenReturnSameArrayAsRowByRow()
+    {
+        var result = CollectionExpressions.CreateJaggedArrayInOneExpression();
+
+        Assert.Equal(CollectionExpressions.CreateJaggedArray(), result);
+    }
+
+    [Fact]
+    public void GivenArray_WhenCreateListUsingSpreadOperator_ThenReturnListWithAdditionalItems()
+    {
+        List<string> expected = ["John", "Paul", "George", "Ringo"];
+        var result = CollectionExpressions.CreateListUsingSpreadOperator(["John", "Paul"]);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void WhenCreateQueueUsingConstructor_ThenFirstNameComesOutFirst()
+    {
+        var result = CollectionExpressions.CreateQueueUsingConstructor();
+
+        Assert.Equal(4, result.Count);
+        Assert.Equal("John", result.Dequeue());
+    }
+
+    [Fact]
+    public void WhenCreateHashSetWithComparer_ThenNamesDifferingOnlyInCaseCountOnce()
+    {
+        var result = CollectionExpressions.CreateHashSetWithComparer();
+
+        Assert.Equal(2, result.Count);
+        Assert.Contains("PAUL", result);
+    }
+
+    [Fact]
+    public void WhenSimplifyListInitialization_ThenBothListsHoldTheSameNames()
+    {
+        Assert.Equal(OldSyntax.CreateListUsingOldSyntax(), OldSyntax.CreateListUsingSimplifiedSyntax());
+    }
 }

@@ -1,4 +1,9 @@
-﻿namespace Tests;
+﻿using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Tests;
 
 [TestClass]
 public class StringByteConverterTests
@@ -89,5 +94,75 @@ public class StringByteConverterTests
         string resultString = StringByteConverter.GetStringWithSpan(resultBytes);
 
         Assert.AreEqual(expectedString, resultString);
+    }
+
+    [TestMethod]
+    public void GivenWellFormedString_WhenLittleEndianMachine_ThenRawBytesEqualUtf16LittleEndian()
+    {
+        if (!BitConverter.IsLittleEndian)
+        {
+            Assert.Inconclusive("The raw bytes follow the byte order of the machine.");
+        }
+
+        string inputString = "Café 𝓒";
+
+        CollectionAssert.AreEqual(Encoding.Unicode.GetBytes(inputString), StringByteConverter.GetBytes(inputString));
+    }
+
+    [TestMethod]
+    public void GivenLoneSurrogate_WhenToBytesAndBackConversion_ThenOnlyRawBytesKeepIt()
+    {
+        string inputString = "A\uD835B";
+
+        string raw = StringByteConverter.GetString(StringByteConverter.GetBytes(inputString));
+        string span = StringByteConverter.GetStringWithSpan(StringByteConverter.GetBytesWithSpan(inputString));
+        string fixedOrder = StringByteConverter.GetStringFromLittleEndianBytes(
+            StringByteConverter.GetLittleEndianBytes(inputString));
+        string utf16 = Encoding.Unicode.GetString(Encoding.Unicode.GetBytes(inputString));
+        string utf8 = Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(inputString));
+
+        Assert.AreEqual(inputString, raw);
+        Assert.AreEqual(inputString, span);
+        Assert.AreEqual(inputString, fixedOrder);
+        Assert.AreEqual("A\uFFFDB", utf16);
+        Assert.AreEqual("A\uFFFDB", utf8);
+    }
+
+    [TestMethod]
+    public void GivenString_WhenLittleEndianConversion_ThenLowByteComesFirst()
+    {
+        byte[] expectedBytes = { 67, 0, 97, 0, 102, 0, 233, 0 };
+
+        CollectionAssert.AreEqual(expectedBytes, StringByteConverter.GetLittleEndianBytes("Café"));
+    }
+
+    [TestMethod]
+    public void GivenBytesInTheOtherByteOrder_WhenToStringConversion_ThenTextIsWrong()
+    {
+        byte[] bytes = StringByteConverter.GetBytes("AB");
+        Span<ushort> units = MemoryMarshal.Cast<byte, ushort>(bytes);
+        BinaryPrimitives.ReverseEndianness(units, units);
+
+        Assert.AreEqual("\u4100\u4200", StringByteConverter.GetString(bytes));
+    }
+
+    [TestMethod]
+    public void GivenOddByteCount_WhenToStringConversion_ThenBlockCopyThrowsAndSpanDropsTheLastByte()
+    {
+        byte[] bytes = { 65, 0, 66 };
+
+        Assert.ThrowsExactly<ArgumentException>(() => StringByteConverter.GetString(bytes));
+        Assert.AreEqual("A", StringByteConverter.GetStringWithSpan(bytes));
+    }
+
+    [TestMethod]
+    public void GivenString_WhenHashingTheSpanDirectly_ThenHashEqualsHashOfTheArray()
+    {
+        string inputString = "Caféöäü€ß◄";
+
+        byte[] fromArray = SHA256.HashData(StringByteConverter.GetBytes(inputString));
+        byte[] fromSpan = SHA256.HashData(MemoryMarshal.AsBytes(inputString.AsSpan()));
+
+        CollectionAssert.AreEqual(fromArray, fromSpan);
     }
 }
