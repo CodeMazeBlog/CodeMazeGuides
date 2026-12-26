@@ -5,7 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "launchUrl": "swagger",
+      "launchUrl": "use-service",
       "applicationUrl": "https://localhost:7154",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
@@ -15,7 +15,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "launchUrl": "swagger",
+      "launchUrl": "use-service",
       "applicationUrl": "https://localhost:7154",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Production"
