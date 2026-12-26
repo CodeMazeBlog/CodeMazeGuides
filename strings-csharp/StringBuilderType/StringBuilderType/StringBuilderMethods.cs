@@ -1,83 +1,102 @@
-﻿namespace StringBuilderType;
+﻿using System.Globalization;
 using System.Text;
+
+namespace StringBuilderType;
 
 public class StringBuilderMethods
 {
-    public void Instantiate()
+    public List<string> TrackCapacity()
+    {
+        var steps = new List<string>();
+        var stringBuilder = new StringBuilder();
+        var capacity = 0;
+
+        for (var i = 0; i < 20_000; i++)
+        {
+            stringBuilder.Append('x');
+
+            if (stringBuilder.Capacity != capacity)
+            {
+                capacity = stringBuilder.Capacity;
+                steps.Add($"Length: {stringBuilder.Length}, Capacity: {capacity}");
+            }
+        }
+
+        return steps;
+    }
+
+    public StringBuilder[] Instantiate()
     {
         var value = "How to instantiate a StringBuilder";
-        var index = value.IndexOf("H") + 7;
+        var index = value.IndexOf('H') + 7;
         var capacity = 30;
         var maxCapacity = 100;
 
-        // Instantiate a StringBuilder 
-        var sb = new StringBuilder();
+        return
+        [
+            // Instantiate an empty StringBuilder
+            new StringBuilder(),
 
-        // Instantiate a StringBuilder and define a capacity
-        sb = new StringBuilder(capacity);
+            // Instantiate a StringBuilder and define a capacity
+            new StringBuilder(capacity),
 
-        // Instantiate a StringBuilder and define a capacity and maximum capacity
-        sb = new StringBuilder(capacity, maxCapacity);
+            // Instantiate a StringBuilder and define a capacity and maximum capacity
+            new StringBuilder(capacity, maxCapacity),
 
-        // Instantiate a StringBuilder from a string.
-        sb = new StringBuilder(value);
+            // Instantiate a StringBuilder from a string
+            new StringBuilder(value),
 
-        // Instantiate a StringBuilder from string  with a default capacity.  
-        sb = new StringBuilder(value, capacity);
+            // Instantiate a StringBuilder from a string and define a capacity
+            new StringBuilder(value, capacity),
 
-        // Instantiate a StringBuilder from substring and define a capacity.  
-        sb = new StringBuilder(value, index, value.Length - index, capacity);
+            // Instantiate a StringBuilder from a substring and define a capacity
+            new StringBuilder(value, index, value.Length - index, capacity)
+        ];
+    }
+
+    public string ConvertToString()
+    {
+        var stringBuilder = new StringBuilder("Adding Text to a StringBuilder.");
+        var stringOutcome = stringBuilder.ToString();
+
+        return stringOutcome;
     }
 
     public StringBuilder Append()
     {
-        var sb = new StringBuilder("Welcome, ");
-        sb.Append("I hope you learned something.");
-
-        return sb;
-    }
-
-    public StringBuilder Append(string basetext, int length = 1000)
-    {
-        var sb = new StringBuilder(length);
-        // Append some text.
-        foreach (var item in basetext)
-        {
-            sb.Append(item);
-        }
-
-        return sb;
-    }
-
-    public StringBuilder AppendLine()
-    {
-        var stringBuilder = new StringBuilder("Welcome, I hope you learned something.");
-        stringBuilder.AppendLine();
+        var stringBuilder = new StringBuilder("Welcome, ");
+        stringBuilder.Append("I hope you learned something.");
 
         return stringBuilder;
     }
 
-    public StringBuilder AppendLine(string basetext)
+    public StringBuilder AppendInterpolatedString()
     {
-        var sb = new StringBuilder();
-        sb.Append(basetext);
-        sb.AppendLine();
+        var name = "Ana";
+        var lessons = 12;
 
-        return sb;
+        var stringBuilder = new StringBuilder("Welcome, ");
+        stringBuilder.Append($"{name}! You have {lessons} lessons left.");
+
+        return stringBuilder;
     }
 
-    public StringBuilder AppendFormat(string basetext, string format)
+    public StringBuilder AppendLine()
     {
-        var sb = new StringBuilder();
-        sb.AppendFormat(format, basetext);
+        var stringBuilder = new StringBuilder();
+        stringBuilder.AppendLine("Welcome,");
+        stringBuilder.AppendLine();
+        stringBuilder.Append("I hope you learned something.");
 
-        return sb;
+        return stringBuilder;
     }
 
     public StringBuilder AppendFormat()
     {
+        var culture = CultureInfo.GetCultureInfo("en-US");
+
         var stringBuilder = new StringBuilder("Welcome, ");
-        stringBuilder.AppendFormat("to register for the full class, you need to pay a sum of {0:C}", 157);
+        stringBuilder.AppendFormat(culture, "to register for the full class, you need to pay a sum of {0:C}", 157);
 
         return stringBuilder;
     }
@@ -90,35 +109,6 @@ public class StringBuilderMethods
         return stringBuilder;
     }
 
-    public StringBuilder Insert(string basetext, string textToAppend, int index = 0)
-    {
-        var sb = new StringBuilder(basetext);
-        sb.Insert(index, textToAppend);
-
-        return sb;
-    }
-
-    public StringBuilder Remove(string text, string textToRemove)
-    {
-        var sb = new StringBuilder(text);
-        var pos = sb.ToString().IndexOf(textToRemove);
-
-        if (pos >= 0)
-        {
-            sb.Remove(pos, textToRemove.Length);
-        }
-
-        return sb;
-    }
-
-    public StringBuilder Remove()
-    {
-        var stringBuilder = new StringBuilder("Welcome, I hope you learned something today");
-        stringBuilder.Remove(0, 8);
-
-        return stringBuilder;
-    }
-
     public StringBuilder Replace()
     {
         var stringBuilder = new StringBuilder("Welcome, I hope you learned something");
@@ -127,40 +117,40 @@ public class StringBuilderMethods
         return stringBuilder;
     }
 
-    public StringBuilder Replace(string text, string stringToReplace, string stringToReplaceWith)
+    public StringBuilder Remove()
     {
-        var sb = new StringBuilder(text);
-        sb.Replace(stringToReplace, stringToReplaceWith);
+        var stringBuilder = new StringBuilder("Welcome, I hope you learned something today");
+        stringBuilder.Remove(0, 9);
 
-        return sb;
+        return stringBuilder;
     }
 
-    public int Clear()
+    public StringBuilder Clear()
     {
         var stringBuilder = new StringBuilder("Welcome, I hope you learned something");
         stringBuilder.Clear();
 
-        return stringBuilder.Length;
+        return stringBuilder;
     }
 
-    public int Clear(StringBuilder sb)
+    public (int FinalLength, int CharactersInStrings, int BuilderCapacity) CompareAppends()
     {
-        sb.Clear();
+        var text = "1234";
+        var charactersInStrings = 0;
 
-        return sb.Length;
-    }
+        for (var i = 0; i < 1000; i++)
+        {
+            text += i;
+            charactersInStrings += text.Length;
+        }
 
-    public string ConvertToString(StringBuilder stringBuilder)
-    {
-        return stringBuilder.ToString();
-    }
+        var stringBuilder = new StringBuilder("1234");
 
-    public string ConvertToString()
-    {
-        var stringBuilder = new StringBuilder("Adding Text to a StringBuilder.");
-        var stringOutcome = stringBuilder.ToString();
+        for (var i = 0; i < 1000; i++)
+        {
+            stringBuilder.Append(i);
+        }
 
-        return stringOutcome;
+        return (text.Length, charactersInStrings, stringBuilder.Capacity);
     }
 }
-

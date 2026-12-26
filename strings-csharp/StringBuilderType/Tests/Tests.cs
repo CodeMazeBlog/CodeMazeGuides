@@ -1,220 +1,158 @@
-namespace Tests;
-
+using System.Globalization;
+using System.Text;
 using StringBuilderType;
-using System;
 using Xunit;
+
+namespace Tests;
 
 public class Tests
 {
-    public static readonly StringBuilderMethods stringBuilderMethods = new StringBuilderMethods();
+    private readonly StringBuilderMethods _methods = new();
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndAppend_ThenReturnAStringBuilder()
+    public void GivenAnEmptyBuilder_WhenAppendingCharacters_ThenCapacityGrowsInSteps()
     {
-        //Arrange
-        var text = "Appending a value to StringBuilder";
+        var steps = _methods.TrackCapacity();
 
-        //Act
-        var response = stringBuilderMethods.Append(text);
-
-        //Assert
-        Assert.Equal(text.Length, response.Length);
+        Assert.Equal("Length: 1, Capacity: 16", steps[0]);
+        Assert.Equal("Length: 17, Capacity: 32", steps[1]);
+        Assert.Equal("Length: 8193, Capacity: 16192", steps[10]);
+        Assert.Equal("Length: 16193, Capacity: 24192", steps[11]);
+        Assert.Equal(12, steps.Count);
     }
 
     [Fact]
-    public void WhenCallingMethodWillDefineAndAppend_ThenReturnStringBuilder()
+    public void WhenInstantiatingWithoutArguments_ThenLengthIsZeroAndCapacityIsSixteen()
     {
-        //Act
-        var response = stringBuilderMethods.Append();
+        var stringBuilder = _methods.Instantiate()[0];
 
-        //Assert
-        Assert.NotNull(response);
-        Assert.InRange(response.Length,0, response.MaxCapacity);
+        Assert.Equal(0, stringBuilder.Length);
+        Assert.Equal(16, stringBuilder.Capacity);
+        Assert.Equal(int.MaxValue, stringBuilder.MaxCapacity);
     }
 
     [Fact]
-    public void GivenAString_WhenStringBuilderMaxValueIsAttained_ThenThrowAnException()
+    public void WhenInstantiatingWithMaxCapacity_ThenBothCapacitiesAreSet()
     {
-        //Arrange
-        var text = "Appending a value to StringBuilder";
+        var stringBuilder = _methods.Instantiate()[2];
 
-        //Act
-        var response = Assert.Throws<OutOfMemoryException>(()=> stringBuilderMethods.Append(text, int.MaxValue));
-      
-        //Assert
-        Assert.NotNull(response);
+        Assert.Equal(30, stringBuilder.Capacity);
+        Assert.Equal(100, stringBuilder.MaxCapacity);
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndAppendNewLine_ThenReturnStringBuilde()
+    public void GivenALongerText_WhenInstantiatingWithCapacity_ThenTheWholeTextFits()
     {
-        //Arrange
-        var text = "Appending a value to StringBuilder";
+        var stringBuilder = _methods.Instantiate()[4];
 
-        //Act
-        var response = stringBuilderMethods.AppendLine(text);
-
-        //Assert
-        Assert.EndsWith(Environment.NewLine, response.ToString());
+        Assert.Equal(34, stringBuilder.Length);
+        Assert.Equal(34, stringBuilder.Capacity);
     }
 
     [Fact]
-    public void WhenCallingMethodWillDefineAndAppendNewLine_ThenReturnStringBuilder()
+    public void WhenInstantiatingFromASubstring_ThenTheBuilderHoldsOnlyThatPart()
     {
-        //Act
-        var response = stringBuilderMethods.AppendLine();
+        var stringBuilder = _methods.Instantiate()[5];
 
-        //Assert
-        Assert.EndsWith(Environment.NewLine, response.ToString());
+        Assert.Equal("instantiate a StringBuilder", stringBuilder.ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndAppendFormattedString_ThenReturnStringBuilder()
+    public void GivenAMaxCapacity_WhenAppendingAStringPastIt_ThenThrows()
     {
-        //Arrange
-        var text = "Adding a formatted text to StringBuilder";
-        var format = "{0,-10}";
+        var stringBuilder = new StringBuilder(30, 100);
 
-        //Act
-        var response = stringBuilderMethods.AppendFormat(format, text);
-
-        //Assert
-        Assert.Equal(string.Format(text, format), response.ToString());
+        Assert.Throws<ArgumentOutOfRangeException>(() => stringBuilder.Append(new string('x', 101)));
     }
 
     [Fact]
-    public void WhenCallingMethodWillDefineAndAppendFormattedString_ThenReturnStringBuilder()
+    public void WhenMakingLengthSmaller_ThenTheEndOfTheTextIsCutOff()
     {
-        //Act
-        var response = stringBuilderMethods.AppendFormat();
+        var stringBuilder = new StringBuilder("Hello!");
+        stringBuilder.Length--;
 
-        //Assert
-        Assert.NotNull(response);
-        Assert.InRange(response.Length, 0, response.MaxCapacity);
+        Assert.Equal("Hello", stringBuilder.ToString());
     }
 
     [Fact]
-    public void WhenCallingMethodWillDefineAndInsertSomeString_ThenReturnStringBuilderWithStringInsertedAtHead()
-    { 
-        //Act
-        var response = stringBuilderMethods.Insert();
-
-        //Assert
-        Assert.NotNull(response);
-        Assert.InRange(response.Length, 0, response.MaxCapacity);
+    public void WhenConvertingToString_ThenReturnsTheText()
+    {
+        Assert.Equal("Adding Text to a StringBuilder.", _methods.ConvertToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndInsertSomeString_ThenReturnStringBuilderWithStringInsertedAtHead()
+    public void WhenAppending_ThenTheTextIsAddedToTheEnd()
     {
-        //Arrange
-        var text = "I like chocolates";
-
-        //Act
-        var response = stringBuilderMethods.Insert(text, "Moreover", 0);
-
-        //Assert
-        Assert.StartsWith("Moreover", response.ToString());
+        Assert.Equal("Welcome, I hope you learned something.", _methods.Append().ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndInsertSomeString_ThenReturnStringBuilderWithStringInsertedAtTail()
+    public void WhenAppendingAnInterpolatedString_ThenTheValuesAreInTheText()
     {
-        //Arrange
-        var text = "I like chocolates";
-
-        //Act
-        var response = stringBuilderMethods.Insert(text, "especially the dark type", text.Length);
-
-        //Assert
-        Assert.EndsWith("dark type", response.ToString());
+        Assert.Equal("Welcome, Ana! You have 12 lessons left.", _methods.AppendInterpolatedString().ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillDefineAndRemoveSomeString_ThenReturnStringBuilder()
+    public void WhenAppendingLines_ThenLineTerminatorsAreAdded()
     {
-        //Arrange
-        var text = "I like chocolates and fruits";
+        var expected = $"Welcome,{Environment.NewLine}{Environment.NewLine}I hope you learned something.";
 
-        //Act
-        var response = stringBuilderMethods.Remove(text, "and");
-
-        //Assert
-        Assert.DoesNotContain("and", response.ToString());
+        Assert.Equal(expected, _methods.AppendLine().ToString());
     }
 
     [Fact]
-    public void WhenCallingMethodWillDefineAndRemoveSomeString_ThenReturnStringBuilder()
+    public void WhenAppendingAFormat_ThenTheGivenCultureIsUsed()
     {
-        //Act
-        var response = stringBuilderMethods.Remove();
+        const string expected = "Welcome, to register for the full class, you need to pay a sum of $157.00";
 
-        //Assert
-        Assert.NotNull(response);
-        Assert.InRange(response.Length, 0, response.MaxCapacity);
+        Assert.Equal(expected, _methods.AppendFormat().ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillCreateAndReplaceContents_ThenReturnStringBuilder()
+    public void WhenAppendingAFormatWithoutACulture_ThenTheCurrentCultureIsUsed()
     {
-        //Arrange
-        var text = "I like chocolates and fruits";
+        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
 
-        //Act
-        var response = stringBuilderMethods.Replace(text, "like", "love");
+        var text = new StringBuilder().AppendFormat("{0:C}", 157).ToString();
 
-        //Assert
-        Assert.DoesNotContain("like", response.ToString());
-        Assert.Contains("love", response.ToString());
+        Assert.StartsWith("157,00", text);
+        Assert.EndsWith("\u20AC", text);
     }
 
     [Fact]
-    public void WhenCallingMethodWillCreateAndReplaceContents_ThenReturnStringBuilder()
+    public void WhenInserting_ThenTheTextIsAtTheIndex()
     {
-        //Act
-        var response = stringBuilderMethods.Replace();
-
-        //Assert
-        Assert.NotNull(response);
-        Assert.InRange(response.Length, 0, response.MaxCapacity);
+        Assert.Equal("Hi, welcome to our blog", _methods.Insert().ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenCallingMethodWillCreateAndClearContents_ThenReturnTheLengthOfStringBuilder()
+    public void WhenReplacing_ThenTheNewValueIsInTheText()
     {
-        //Arrange
-        var text = "I like chocolates and fruits";
-        var sb = stringBuilderMethods.Append(text);
-
-        //Act
-        var response = stringBuilderMethods.Clear(sb);
-
-        //Assert
-        Assert.StrictEqual(0, response);
+        Assert.Equal("Welcome, I hope you gained something", _methods.Replace().ToString());
     }
 
     [Fact]
-    public void WhenCallingMethodWillCreateAndClearContents_ThenReturnTheLengthOfStringBuilder()
+    public void WhenRemoving_ThenTheCharactersAreGone()
     {
-        //Act
-        var response = stringBuilderMethods.Clear();
-
-        //Assert
-        Assert.StrictEqual(0, response);
+        Assert.Equal("I hope you learned something today", _methods.Remove().ToString());
     }
 
     [Fact]
-    public void GivenAString_WhenConvertedToStringBuilder_ThenReturnContentsAsString()
+    public void WhenClearing_ThenLengthIsZeroAndTheBuilderKeepsMemory()
     {
-        //Arrange
-        var text = "I like chocolates and fruits";
-        var sb = stringBuilderMethods.Append(text);
+        var stringBuilder = _methods.Clear();
 
-        //Act
-        var response = stringBuilderMethods.ConvertToString(sb);
+        Assert.Equal(0, stringBuilder.Length);
+        Assert.True(stringBuilder.Capacity > 16);
+    }
 
-        //Assert
-        Assert.Equal(text, response);
+    [Fact]
+    public void WhenComparingAppends_ThenTheCountsMatchTheArticle()
+    {
+        var (finalLength, charactersInStrings, builderCapacity) = _methods.CompareAppends();
+
+        Assert.Equal(2894, finalLength);
+        Assert.Equal(1_400_495, charactersInStrings);
+        Assert.Equal(4096, builderCapacity);
     }
 }
-
