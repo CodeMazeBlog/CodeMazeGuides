@@ -12,20 +12,22 @@ public class CarBuildingUnitTest
     }
 
     [TestMethod]
-    public void GivenBuildingWithTask_WhenSpecificsAreCorrect_ThenProcessSucceeds()
+    public async Task GivenBuildingWithTask_WhenSpecificsAreCorrect_ThenProcessSucceeds()
     {
-        CarBuildingWithTask.Build(300, 4);
+        await CarBuildingWithTask.BuildAsync(300, 4);
     }
 
     [TestMethod]
-    public void GivenBuildingWithTask_WhenCarWeighsTooMuch_ThenProcessFails()
+    public async Task GivenBuildingWithTask_WhenCarWeighsTooMuch_ThenProcessFails()
     {
-        Assert.ThrowsException<ArgumentException>(() => CarBuildingWithTask.Build(100, 2));
+        await Assert.ThrowsExactlyAsync<ArgumentException>(() => CarBuildingWithTask.BuildAsync(100, 2));
     }
 
     [TestMethod]
     public void GivenBuildingWithThread_WhenCarWeighsTooMuch_ThenProcessFails()
     {
-        Assert.ThrowsException<ArgumentException>(() => CarBuildingWithThread.Build(100, 2));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => CarBuildingWithThread.Build(100, 2));
+
+        Assert.Contains("CarBuilding.Test(", exception.StackTrace!);
     }
 }

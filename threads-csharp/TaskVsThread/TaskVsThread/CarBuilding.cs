@@ -1,6 +1,4 @@
-﻿using System.Collections.Concurrent;
-
-namespace TaskVsThread;
+﻿namespace TaskVsThread;
 
 public class CarBuilding
 {
@@ -12,19 +10,18 @@ public class CarBuilding
 
     protected CarBuilding() { }
 
-    virtual protected Body BuildBody(int weight, int length, int width) =>
+    protected virtual Body BuildBody(int weight, int length, int width) =>
         new Body(weight, length, width);
 
-    virtual protected Engine BuildEngine(int horsePower) => new Engine(horsePower);
+    protected virtual Engine BuildEngine(int horsePower) => new Engine(horsePower);
 
-    virtual protected Suspension BuildSuspension(int supportedKg) => new Suspension(supportedKg);
+    protected virtual Suspension BuildSuspension(int supportedKg) => new Suspension(supportedKg);
 
-    virtual protected Painting Paint(string color, int bodyArea) => new Painting(color, bodyArea);
+    protected virtual Painting Paint(string color, int bodyArea) => new Painting(color, bodyArea);
 
-    virtual protected void Test(Body body, IEnumerable<Suspension> suspensions, Engine engine)
+    protected virtual void Test(Body body, IEnumerable<Suspension> suspensions, Engine engine)
     {
-        if (suspensions.Sum(s => s.SupportedKg) <= body.Weight || 
-            engine.Horsepower * 4 <= body.Weight)
+        if (suspensions.Sum(s => s.SupportedKg) <= body.Weight || engine.Horsepower * 4 <= body.Weight)
             throw new ArgumentException("The car weighs too much");
     }
 }

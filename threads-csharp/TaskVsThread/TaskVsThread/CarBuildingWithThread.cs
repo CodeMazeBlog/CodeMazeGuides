@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.ExceptionServices;
 
 namespace TaskVsThread;
 
@@ -25,7 +26,7 @@ public class CarBuildingWithThread : CarBuilding
         var suspensions = new ConcurrentBag<Suspension>();
         var suspensionThreads = Enumerable
             .Range(0, suspensionCount)
-            .Select(i =>
+            .Select(_ =>
             {
                 var t = new Thread(() =>
                 {
@@ -33,20 +34,22 @@ public class CarBuildingWithThread : CarBuilding
                 });
                 t.Start();
                 return t;
-            });
+            })
+            .ToList();
 
         bodyThread.Join();
-        Painting painting;
+        Painting painting = null!;
         var paintingThread = new Thread(() =>
         {
             painting = carBuilding.Paint("red", body.Width * body.Length);
         });
         paintingThread.Start();
-        engineThread.Join();
+
         foreach (var suspThread in suspensionThreads)
             suspThread.Join();
+        engineThread.Join();
 
-        Exception? thrownException = null;
+        ExceptionDispatchInfo? thrownException = null;
         var testing = new Thread(() =>
         {
             try
@@ -55,45 +58,43 @@ public class CarBuildingWithThread : CarBuilding
             }
             catch (Exception exc)
             {
-                thrownException = exc;
+                thrownException = ExceptionDispatchInfo.Capture(exc);
             }
         });
         testing.Start();
 
         testing.Join();
-        if (thrownException is not null)
-            throw thrownException;
-
         paintingThread.Join();
+        thrownException?.Throw();
     }
 
-    override protected Body BuildBody(int weight, int length, int width)
+    protected override Body BuildBody(int weight, int length, int width)
     {
-        Thread.Sleep(CarBuilding.BODY_BUILD_TIME);
+        Thread.Sleep(BODY_BUILD_TIME);
         return base.BuildBody(weight, length, width);
     }
 
-    override protected Engine BuildEngine(int horsePower)
+    protected override Engine BuildEngine(int horsePower)
     {
-        Thread.Sleep(CarBuilding.ENGINE_BUILD_TIME);
+        Thread.Sleep(ENGINE_BUILD_TIME);
         return base.BuildEngine(horsePower);
     }
 
-    override protected Suspension BuildSuspension(int supportedKg)
+    protected override Suspension BuildSuspension(int supportedKg)
     {
-        Thread.Sleep(CarBuilding.SUSPENSION_BUILD_TIME);
+        Thread.Sleep(SUSPENSION_BUILD_TIME);
         return base.BuildSuspension(supportedKg);
     }
 
-    override protected Painting Paint(string color, int bodyArea)
+    protected override Painting Paint(string color, int bodyArea)
     {
-        Thread.Sleep(CarBuilding.PAINTING_TIME);
+        Thread.Sleep(PAINTING_TIME);
         return base.Paint(color, bodyArea);
     }
 
-    override protected void Test(Body body, IEnumerable<Suspension> suspensions, Engine engine)
+    protected override void Test(Body body, IEnumerable<Suspension> suspensions, Engine engine)
     {
-        Thread.Sleep(CarBuilding.TESTING_TIME);
+        Thread.Sleep(TESTING_TIME);
         base.Test(body, suspensions, engine);
     }
 }
