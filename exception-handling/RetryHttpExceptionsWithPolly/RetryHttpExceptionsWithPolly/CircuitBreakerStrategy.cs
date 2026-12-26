@@ -6,7 +6,7 @@ namespace RetryHttpExceptionsWithPolly;
 
 public static class CircuitBreakerStrategy
 {
-    public static async Task ExecuteAsync()
+    public static async Task ExecuteAsync(HttpClient httpClient)
     {
         var retryOptions = new RetryStrategyOptions
         {
@@ -33,7 +33,8 @@ public static class CircuitBreakerStrategy
 
         await pipeline.ExecuteAsync(async cancellationToken =>
         {
-            var response = await new HttpClient().GetAsync("https://jsonplaceholder.typicode.com/users", cancellationToken);
+            using var response =
+                await httpClient.GetAsync("https://jsonplaceholder.typicode.com/users", cancellationToken);
             Console.WriteLine($"HTTP Status Code: {response.StatusCode}");
             response.EnsureSuccessStatusCode();
         });

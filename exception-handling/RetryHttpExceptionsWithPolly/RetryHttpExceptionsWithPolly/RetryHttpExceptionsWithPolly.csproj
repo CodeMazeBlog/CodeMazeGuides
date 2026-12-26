@@ -2,13 +2,14 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Polly" Version="8.4.0" />
+        <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+        <PackageReference Include="Polly" Version="8.9.1" />
     </ItemGroup>
 
 </Project>
