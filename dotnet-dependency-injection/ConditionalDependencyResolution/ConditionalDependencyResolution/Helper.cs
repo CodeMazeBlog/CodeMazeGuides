@@ -10,17 +10,19 @@ public class Helper
 {
     public static IServiceProvider CreateServiceProvider()
     {
-        var host = Host.CreateDefaultBuilder()
-            .ConfigureServices(ConfigureServices)
-            .Build();
+        var builder = Host.CreateApplicationBuilder();
+
+        ConfigureServices(builder.Services, builder.Configuration);
+
+        var host = builder.Build();
 
         return host.Services;
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         RegisterMessageService(services);
-        RegisterRelayService(services);
+        RegisterRelayService(services, configuration);
 
         services.AddTransient<SmsAlertService>();
         services.AddTransient<EmailAlertService>();
@@ -29,9 +31,9 @@ public class Helper
         {
             return (mode) => mode switch
             {
-                AlertMode.Email => sp.GetService<EmailAlertService>()!,
-                AlertMode.Sms => sp.GetService<SmsAlertService>()!,
-                _ => throw new NotImplementedException(),
+                AlertMode.Email => sp.GetRequiredService<EmailAlertService>(),
+                AlertMode.Sms => sp.GetRequiredService<SmsAlertService>(),
+                _ => throw new ArgumentOutOfRangeException(nameof(mode)),
             };
         });
 
@@ -39,21 +41,21 @@ public class Helper
         services.AddTransient<IAlertService, EmailAlertService>();
         services.AddTransient<IAlertServiceFactory, AlertServiceFactory>();
 
+        services.AddKeyedTransient<IAlertService, SmsAlertService>(AlertMode.Sms);
+        services.AddKeyedTransient<IAlertService, EmailAlertService>(AlertMode.Email);
+
         services.AddTransient<GatewayOne>();
         services.AddTransient<GatewayTwo>();
         services.AddTransient<IPaymentGatewayAdapter, PaymentGatewayAdapter>();
 
+        services.AddScoped<CustomerContext>();
         services.AddTransient<StandardPricingService>();
         services.AddTransient<PremiumPricingService>();
         services.AddTransient<IPricingService, PricingServiceProxy>();
     }
 
-    private static void RegisterRelayService(IServiceCollection services)
+    private static void RegisterRelayService(IServiceCollection services, IConfiguration configuration)
     {
-        var configuration = new ConfigurationBuilder()
-            .AddJsonFile("appsettings.json")
-            .Build();
-
         var sandbox = configuration.GetValue<bool>("Sandbox");
 
         if (sandbox)
