@@ -1,29 +1,18 @@
-﻿using codemazeapi.Controllers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
-namespace Test.Controllers
+namespace Test.Controllers;
+
+public class ContactsControllerTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
-    public class ContactsControllerTests : IClassFixture<CustomWebApplicationFactory<Program>>
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task WhenInvokingGet_ThenReturnsContactLink()
     {
-        private readonly HttpClient _client;
+        var content = await _client.GetStringAsync("/api/contact");
 
-        public ContactsControllerTests(CustomWebApplicationFactory<Program> factory)
-        {
-            _client = factory.CreateClient();
-        }
-
-        [Fact]
-        public async Task WhenInvokingGet_ThenReturnsSuccess()
-        {
-            // Get Items
-            var httpResponse = await _client.GetAsync("/api/values");
-            httpResponse.EnsureSuccessStatusCode();
-        }
+        Assert.Equal("visit us at https://code-maze.com/contact/", content);
     }
 }
