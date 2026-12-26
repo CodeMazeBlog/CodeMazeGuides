@@ -1,6 +1,6 @@
-﻿using AsynchronousProgrammingPatterns.Services;
+﻿using System.ComponentModel;
+using AsynchronousProgrammingPatterns.Services;
 using AsynchronousProgrammingPatterns.Services.Models;
-using System.ComponentModel;
 
 namespace AsynchronousProgrammingPatterns.Providers;
 
@@ -17,57 +17,35 @@ public class EapUserProvider
 
     public User GetUser(int userId) => _userService.GetUser(userId);
 
-    public event EventHandler<GetUserCompletedEventArgs> GetUserCompleted;
+    public event EventHandler<GetUserCompletedEventArgs>? GetUserCompleted;
 
     public void GetUserAsync(int userId) => GetUserAsync(userId, null);
 
-    public void GetUserAsync(int userId, object userState)
+    public void GetUserAsync(int userId, object? userState)
     {
         AsyncOperation operation = AsyncOperationManager.CreateOperation(userState);
 
-        ThreadPool.QueueUserWorkItem(state =>
+        ThreadPool.QueueUserWorkItem(_ =>
         {
             GetUserCompletedEventArgs args;
             try
             {
                 var user = GetUser(userId);
-                args = new GetUserCompletedEventArgs(null, false, user);
+                args = new GetUserCompletedEventArgs(null, false, userState, user);
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message);
-                args = new GetUserCompletedEventArgs(e, false, null);
+                args = new GetUserCompletedEventArgs(e, false, userState, null);
             }
 
             operation.PostOperationCompleted(_operationFinished, args);
-
-        }, userState);
+        });
     }
 
-    private void ProcessOperationFinished(object state)
+    private void ProcessOperationFinished(object? state)
     {
-        var args = (GetUserCompletedEventArgs)state;
+        var args = (GetUserCompletedEventArgs)state!;
 
         GetUserCompleted?.Invoke(this, args);
-    }
-}
-
-public class GetUserCompletedEventArgs : AsyncCompletedEventArgs
-{
-    private User _result;
-
-    public User Result
-    {
-        get
-        {
-            RaiseExceptionIfNecessary();
-            return _result;
-        }
-    }
-
-    public GetUserCompletedEventArgs(Exception error, bool cancelled, User user)
-        : base(error, cancelled, user)
-    {
-        _result = user;
     }
 }
