@@ -1,0 +1,17 @@
+@inject IWebHostEnvironment Environment
+
+@{
+    ViewData["Title"] = "CustomError";
+    var exception = ViewData["Exception"] as Exception;
+}
+
+<h1>An Error has Occurred</h1>
+
+@if (Environment.IsDevelopment())
+{
+    <p>@exception?.Message</p>
+}
+else
+{
+    <p>Please try again later.</p>
+}
