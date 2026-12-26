@@ -34,7 +34,7 @@ public class GlobalRequestExceptionHandlerTests
         Assert.True(_stateMock.Object.Handled);
 
         var expected = JsonConvert.SerializeObject(_stateMock.Object.Response!.Message);
-        var actual = JsonConvert.SerializeObject("A server error ocurred");
+        var actual = JsonConvert.SerializeObject("A server error occurred");
         Assert.Equal(expected, actual);
     }
 }
