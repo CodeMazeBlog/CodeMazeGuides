@@ -27,7 +27,7 @@ namespace MediatrExceptionHandler
             var response = new TResponse
             {
                 HasError = true,
-                Message = "A server error ocurred",
+                Message = "A server error occurred",
             };
 
             state.SetHandled(response);

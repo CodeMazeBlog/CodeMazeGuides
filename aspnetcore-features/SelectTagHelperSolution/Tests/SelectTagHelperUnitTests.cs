@@ -212,7 +212,7 @@ namespace Tests
                 new SelectListItem
                 {
                     Text = "Environmental Studies",
-                    Value = "EN101",
+                    Value = "ES101",
                     Group = humanities
                 },
                 new SelectListItem
