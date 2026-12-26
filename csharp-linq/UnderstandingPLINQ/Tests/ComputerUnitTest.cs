@@ -292,7 +292,7 @@ public class ComputerUnitTest
         {
             var price = comp.GetPrice();
             if (price > 200)
-                throw new ArgumentOutOfRangeException($"Price ({price}) should be lower than 200");
+                throw new ArgumentOutOfRangeException(nameof(price), price, $"Price ({price}) should be lower than 200");
 
             return comp.Test(1);
         });
