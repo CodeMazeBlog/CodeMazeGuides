@@ -24,9 +24,11 @@
 
         private static void IncrementCounter()
         {
+            var lockTaken = false;
+
             try
             {
-                Monitor.Enter(_lockObject);
+                Monitor.Enter(_lockObject, ref lockTaken);
 
                 for (var cnt = 0; cnt < 100000; cnt++)
                 {
@@ -35,7 +37,10 @@
             }
             finally
             {
-                Monitor.Exit(_lockObject);
+                if (lockTaken)
+                {
+                    Monitor.Exit(_lockObject);
+                }
             }
         }
     }

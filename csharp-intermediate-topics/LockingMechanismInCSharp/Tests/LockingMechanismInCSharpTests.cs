@@ -10,7 +10,7 @@ namespace Tests
         {
             var result = InterlockedClass.Execute();
 
-            Assert.AreEqual(result, 300000);
+            Assert.AreEqual(300000, result);
         }
 
         [TestMethod]
@@ -18,7 +18,15 @@ namespace Tests
         {
             var result = LockStatement.Execute();
 
-            Assert.AreEqual(result, 300000);
+            Assert.AreEqual(300000, result);
+        }
+
+        [TestMethod]
+        public void WhenMultithreadWithLockClass_ThenCorrectResultOfIncrements()
+        {
+            var result = LockClass.Execute();
+
+            Assert.AreEqual(300000, result);
         }
 
         [TestMethod]
@@ -26,7 +34,7 @@ namespace Tests
         {
             var result = MonitorClass.Execute();
 
-            Assert.AreEqual(result, 300000);
+            Assert.AreEqual(300000, result);
         }
 
         [TestMethod]
@@ -34,7 +42,7 @@ namespace Tests
         {
             var result = MutexClass.Execute();
 
-            Assert.AreEqual(result, 300000);
+            Assert.AreEqual(300000, result);
         }
 
         [TestMethod]
@@ -42,7 +50,7 @@ namespace Tests
         {
             var result = SpinLockClass.Execute();
 
-            Assert.AreEqual(result, 300000);
+            Assert.AreEqual(300000, result);
         }
 
         [TestMethod]
@@ -50,7 +58,15 @@ namespace Tests
         {
             var result = ReaderWriterLockSlimClass.Execute();
 
-            Assert.AreEqual(result, 30);
+            Assert.AreEqual(30, result);
+        }
+
+        [TestMethod]
+        public async Task WhenAsyncWithSemaphoreSlimClass_ThenCorrectResultOfIncrements()
+        {
+            var result = await SemaphoreSlimClass.ExecuteAsync();
+
+            Assert.AreEqual(300000, result);
         }
     }
 }

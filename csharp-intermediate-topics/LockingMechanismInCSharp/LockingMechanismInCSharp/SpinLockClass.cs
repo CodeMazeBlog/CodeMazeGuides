@@ -2,7 +2,6 @@
 {
     public static class SpinLockClass
     {
-        private static bool lockAcquired;
         private static int _counter;
         private static SpinLock spinLock = new();
 
@@ -25,14 +24,11 @@
 
         private static void IncrementCounter()
         {
+            var lockTaken = false;
+
             try
             {
-                if (lockAcquired)
-                {
-                    Thread.Sleep(100);
-                }
-
-                spinLock.Enter(ref lockAcquired);
+                spinLock.Enter(ref lockTaken);
 
                 for (var cnt = 0; cnt < 100000; cnt++)
                 {
@@ -41,9 +37,8 @@
             }
             finally
             {
-                if (lockAcquired)
+                if (lockTaken)
                 {
-                    lockAcquired = false;
                     spinLock.Exit();
                 }
             }
