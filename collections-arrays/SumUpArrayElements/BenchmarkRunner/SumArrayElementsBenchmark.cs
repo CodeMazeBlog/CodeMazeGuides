@@ -1,57 +1,41 @@
 ﻿using BenchmarkDotNet.Attributes;
 using SumUpArrayElements;
 
-namespace BenchmarkRunner
+namespace BenchmarkRunner;
+
+[InProcess]
+public class SumArrayElementsBenchmark
 {
-    public class SumArrayElementsBenchmark
+    private readonly SumArrayElements _sumArrayElements = new();
+    private int[] _sourceArray = [];
+
+    [GlobalSetup]
+    public void Setup() => _sourceArray = FillElements(1_000_000);
+
+    private static int[] FillElements(int length)
     {
-        private readonly SumArrayElements _sumArrayElements = new();
-        private static readonly int[] _sourceArray = FillElements(1000 * 100);
+        var randomArray = new int[length];
+        for (int i = 0; i < length; i++)
+            randomArray[i] = Random.Shared.Next(0, 1000);
 
-        private static int[] FillElements(int length)
-        {
-            var randomArray = new int[length];
-
-            for (int i = 0; i < length; i++)
-                randomArray[i] = new Random().Next(0, 1000);
-
-            return randomArray;
-        }
-
-        [Benchmark]
-        public void UsingForLoop()
-        {
-            _sumArrayElements.ForLoop(_sourceArray);
-        }
-
-        [Benchmark]
-        public void UsingForeachLoop()
-        {
-            _sumArrayElements.ForeachLoop(_sourceArray);
-        }
-
-        [Benchmark]
-        public void UsingArrayForEach()
-        {
-            _sumArrayElements.ArrayForEach(_sourceArray);
-        }
-
-        [Benchmark]
-        public void UsingEnumerableSum()
-        {
-            _sumArrayElements.EnumerableSum(_sourceArray);
-        }
-
-        [Benchmark]
-        public void UsingArraySum()
-        {
-            _sumArrayElements.ArraySum(_sourceArray);
-        }
-
-        [Benchmark]
-        public void UsingAggregate()
-        {
-            _sumArrayElements.Aggregate(_sourceArray);
-        }
+        return randomArray;
     }
+
+    [Benchmark]
+    public int UsingForLoop() => _sumArrayElements.ForLoop(_sourceArray);
+
+    [Benchmark]
+    public int UsingForeachLoop() => _sumArrayElements.ForeachLoop(_sourceArray);
+
+    [Benchmark]
+    public int UsingArrayForEach() => _sumArrayElements.ArrayForEach(_sourceArray);
+
+    [Benchmark]
+    public int UsingEnumerableSum() => _sumArrayElements.EnumerableSum(_sourceArray);
+
+    [Benchmark]
+    public int UsingArraySum() => _sumArrayElements.ArraySum(_sourceArray);
+
+    [Benchmark]
+    public int UsingAggregate() => _sumArrayElements.Aggregate(_sourceArray);
 }

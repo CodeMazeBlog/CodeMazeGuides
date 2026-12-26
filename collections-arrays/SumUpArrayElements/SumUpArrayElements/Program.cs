@@ -1,49 +1,26 @@
-﻿namespace SumUpArrayElements;
+﻿using SumUpArrayElements;
 
-public class Program
+int[] sourceArray = [3, 9, 4, 23, 7, 15, 14, 2, 59, 4];
+var sumArrayElements = new SumArrayElements();
+
+Console.WriteLine(sumArrayElements.ForLoop(sourceArray)); // 140
+Console.WriteLine(sumArrayElements.ForeachLoop(sourceArray));
+Console.WriteLine(sumArrayElements.ArrayForEach(sourceArray));
+Console.WriteLine(sumArrayElements.EnumerableSum(sourceArray));
+Console.WriteLine(sumArrayElements.ArraySum(sourceArray));
+Console.WriteLine(sumArrayElements.Aggregate(sourceArray));
+Console.WriteLine(sourceArray.Aggregate(0, (total, value) => total + value));
+
+int[] largeValues = [int.MaxValue, 1];
+
+Console.WriteLine(sumArrayElements.ForLoop(largeValues));   // -2147483648
+Console.WriteLine(sumArrayElements.SumAsLong(largeValues)); // 2147483648
+
+try
 {
-    private static readonly int[] _sourceArray = new int[] { 3, 9, 4, 23, 7, 15, 14, 2, 59, 4 };
-    private static readonly SumArrayElements _sumArrayElements = new();
-    public static int OutPutResult = 0;
-
-    public static void Main(string[] args)
-    {
-        Console.WriteLine("-------------------- Sum Up an Array of Integers");
-        Console.WriteLine("------------------------------------------------");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using For Loop");
-        Console.WriteLine($" Result: {_sumArrayElements.ForLoop(_sourceArray)}");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using Foreach Loop");
-        Console.WriteLine($" Result: {_sumArrayElements.ForeachLoop(_sourceArray)}");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using Array.ForEach");
-        Console.WriteLine($" Result: {_sumArrayElements.ArrayForEach(_sourceArray)}");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using Enumerable.Sum");
-        Console.WriteLine($" Result: {_sumArrayElements.EnumerableSum(_sourceArray)}");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using array.sum");
-        Console.WriteLine($" Result: {_sumArrayElements.ArraySum(_sourceArray)}");
-
-        Console.WriteLine();
-
-        Console.WriteLine(" ---------- Using Enumerable.Aggregate");
-        Console.WriteLine($" Result: {_sumArrayElements.Aggregate(_sourceArray)}");
-
-        Console.WriteLine();
-        Console.WriteLine("------------------------------------------------");
-
-        OutPutResult = 1;
-    }
+    Console.WriteLine(sumArrayElements.ArraySum(largeValues));  // throws OverflowException
+}
+catch (OverflowException exception)
+{
+    Console.WriteLine(exception.Message);
 }
