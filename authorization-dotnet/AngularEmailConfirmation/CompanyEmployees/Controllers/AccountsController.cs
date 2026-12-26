@@ -1,0 +1,145 @@
+using CompanyEmployees.Entities.DataTransferObjects;
+using CompanyEmployees.Entities.Models;
+using CompanyEmployees.JwtFeatures;
+using EmailService;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text.Encodings.Web;
+
+namespace CompanyEmployees.Controllers;
+
+[Route("api/accounts")]
+[ApiController]
+public class AccountsController : ControllerBase
+{
+    private readonly UserManager<User> _userManager;
+    private readonly JwtHandler _jwtHandler;
+    private readonly IEmailSender _emailSender;
+    private readonly IConfiguration _configuration;
+
+    public AccountsController(UserManager<User> userManager, JwtHandler jwtHandler,
+        IEmailSender emailSender, IConfiguration configuration)
+    {
+        _userManager = userManager;
+        _jwtHandler = jwtHandler;
+        _emailSender = emailSender;
+        _configuration = configuration;
+    }
+
+    [HttpPost("Registration")]
+    public async Task<IActionResult> RegisterUser([FromBody] UserForRegistrationDto userForRegistration)
+    {
+        var user = new User
+        {
+            FirstName = userForRegistration.FirstName,
+            LastName = userForRegistration.LastName,
+            Email = userForRegistration.Email,
+            UserName = userForRegistration.Email
+        };
+
+        var result = await _userManager.CreateAsync(user, userForRegistration.Password!);
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => e.Description);
+
+            return BadRequest(new RegistrationResponseDto { Errors = errors });
+        }
+
+        await _userManager.AddToRoleAsync(user, "Viewer");
+
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var param = new Dictionary<string, string?>
+        {
+            {"token", token },
+            {"email", user.Email }
+        };
+
+        var callback = QueryHelpers.AddQueryString($"{_configuration["ClientUrl"]}/authentication/emailconfirmation", param);
+        var message = new Message(new string[] { user.Email! }, "Email Confirmation token", CreateLink(callback), null);
+
+        await _emailSender.SendEmailAsync(message);
+
+        return StatusCode(201);
+    }
+
+    [HttpPost("Login")]
+    public async Task<IActionResult> Login([FromBody] UserForAuthenticationDto userForAuthentication)
+    {
+        var user = await _userManager.FindByNameAsync(userForAuthentication.Email!);
+        if (user == null || !await _userManager.CheckPasswordAsync(user, userForAuthentication.Password!))
+            return Unauthorized(new AuthResponseDto { ErrorMessage = "Invalid Authentication" });
+
+        if (!await _userManager.IsEmailConfirmedAsync(user))
+            return Unauthorized(new AuthResponseDto { ErrorMessage = "Email is not confirmed" });
+
+        var signingCredentials = _jwtHandler.GetSigningCredentials();
+        var claims = await _jwtHandler.GetClaims(user);
+        var tokenOptions = _jwtHandler.GenerateTokenOptions(signingCredentials, claims);
+        var token = new JwtSecurityTokenHandler().WriteToken(tokenOptions);
+
+        return Ok(new AuthResponseDto { IsAuthSuccessful = true, Token = token });
+    }
+
+    [HttpPost("ForgotPassword")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto forgotPasswordDto)
+    {
+        var user = await _userManager.FindByEmailAsync(forgotPasswordDto.Email!);
+        if (user == null)
+            return Ok();
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var param = new Dictionary<string, string?>
+        {
+            {"token", token },
+            {"email", user.Email }
+        };
+
+        var callback = QueryHelpers.AddQueryString($"{_configuration["ClientUrl"]}/authentication/resetpassword", param);
+        var message = new Message(new string[] { user.Email! }, "Reset password token", CreateLink(callback), null);
+
+        await _emailSender.SendEmailAsync(message);
+
+        return Ok();
+    }
+
+    [HttpPost("ResetPassword")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetPasswordDto)
+    {
+        var user = await _userManager.FindByEmailAsync(resetPasswordDto.Email!);
+        if (user == null)
+            return BadRequest(new { Errors = new[] { "Invalid token." } });
+
+        var resetPassResult = await _userManager.ResetPasswordAsync(user, resetPasswordDto.Token!, resetPasswordDto.Password!);
+        if (!resetPassResult.Succeeded)
+        {
+            var errors = resetPassResult.Errors.Select(e => e.Description);
+
+            return BadRequest(new { Errors = errors });
+        }
+
+        return Ok();
+    }
+
+    [HttpGet("EmailConfirmation")]
+    public async Task<IActionResult> EmailConfirmation([FromQuery] string email, [FromQuery] string token)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null)
+            return BadRequest("Invalid Email Confirmation Request");
+
+        var confirmResult = await _userManager.ConfirmEmailAsync(user, token);
+        if (!confirmResult.Succeeded)
+            return BadRequest("Invalid Email Confirmation Request");
+
+        return Ok();
+    }
+
+    private static string CreateLink(string uri)
+    {
+        var encodedUri = HtmlEncoder.Default.Encode(uri);
+
+        return $"<a href=\"{encodedUri}\">{encodedUri}</a>";
+    }
+}
