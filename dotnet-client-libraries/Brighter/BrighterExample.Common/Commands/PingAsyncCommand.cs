@@ -1,3 +1,5 @@
-﻿namespace BrighterExample.Common;
+﻿using Paramore.Brighter;
 
-public class PingAsyncCommand() : Command(Guid.NewGuid());
+namespace BrighterExample.Common;
+
+public class PingAsyncCommand() : Command(Id.Random());
