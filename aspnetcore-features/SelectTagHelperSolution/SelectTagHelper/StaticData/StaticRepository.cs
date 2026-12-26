@@ -36,7 +36,7 @@ namespace SelectTagHelper.StaticData
             new() { Text = "Chemistry", Value = "CH101", Group = science },
             new() { Text = "Mathematics", Value = "MT101", Group = science },
             new() { Text = "English", Value = "EN101", Group = humanities },
-            new() { Text = "Environmental Studies", Value = "EN101", Group = humanities },
+            new() { Text = "Environmental Studies", Value = "ES101", Group = humanities },
             new() { Text = "Economics", Value = "EC101", Group = humanities }
         ];
     }

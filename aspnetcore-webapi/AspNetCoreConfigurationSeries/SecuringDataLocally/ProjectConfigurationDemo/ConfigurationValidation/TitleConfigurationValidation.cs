@@ -12,7 +12,7 @@ public class TitleConfigurationValidation : IValidateOptions<TitleConfiguration>
         var builder = new ValidateOptionsResultBuilder();
 
         if (string.IsNullOrEmpty(options.WelcomeMessage) || options.WelcomeMessage.Length > 60)
-            builder.AddError("Welcome message must be defined and it must be less than 60 characters long.",
+            builder.AddError("Welcome message must be defined and it must be at most 60 characters long.",
                 nameof(options.WelcomeMessage));
 
         if (!_colors.Contains(options.Color))
