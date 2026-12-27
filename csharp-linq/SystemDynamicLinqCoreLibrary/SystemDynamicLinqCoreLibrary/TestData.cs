@@ -62,7 +62,7 @@ public class TestData
 
     public List<Employee> SortEmployeesByMultiplePropertiesUsingTypedLinq() =>
         Employees
-            .OrderBy(x => x.Department)
+            .OrderByDescending(x => x.Department)
             .ThenBy(x => x.Name)
             .ToList();
 
