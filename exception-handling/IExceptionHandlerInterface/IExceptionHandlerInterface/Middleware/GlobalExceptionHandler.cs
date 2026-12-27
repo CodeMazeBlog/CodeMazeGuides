@@ -1,49 +1,36 @@
 ﻿using IExceptionHandlerInterface.Models;
 using Microsoft.AspNetCore.Diagnostics;
-using System.Net;
 
 namespace IExceptionHandlerInterface.Middleware;
 
-public class GlobalExceptionHandler : IExceptionHandler
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    private readonly ILogger<GlobalExceptionHandler> _logger;
-
-    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
-    {
-        _logger = logger;
-    }
-
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,
         CancellationToken cancellationToken)
     {
-        _logger.LogError(
-            $"An error occurred while processing your request: {exception.Message}");
+        logger.LogError(exception, "An error occurred while processing the request");
 
-        var errorResponse = new ErrorResponse
+        var errorResponse = exception switch
         {
-            Message = exception.Message
+            BadHttpRequestException badRequestException => new ErrorResponse
+            {
+                Title = "Invalid Request",
+                StatusCode = badRequestException.StatusCode,
+                Message = badRequestException.Message
+            },
+            _ => new ErrorResponse
+            {
+                Title = "Internal Server Error",
+                StatusCode = StatusCodes.Status500InternalServerError,
+                Message = "An unhandled error occurred."
+            }
         };
-
-        switch (exception)
-        {
-            case BadHttpRequestException:
-                errorResponse.StatusCode = (int)HttpStatusCode.BadRequest;
-                errorResponse.Title = exception.GetType().Name;
-                break;
-
-            default:
-                errorResponse.StatusCode = (int)HttpStatusCode.InternalServerError;
-                errorResponse.Title = "Internal Server Error";
-                break;
-        }
 
         httpContext.Response.StatusCode = errorResponse.StatusCode;
 
-        await httpContext
-            .Response
-            .WriteAsJsonAsync(errorResponse, cancellationToken);
+        await httpContext.Response.WriteAsJsonAsync(errorResponse, cancellationToken);
 
         return true;
     }
