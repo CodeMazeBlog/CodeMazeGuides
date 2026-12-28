@@ -3,32 +3,47 @@ using BenchmarkDotNet.Order;
 
 namespace GetFirstRecordInEachGroup;
 
+[InProcess]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-[HideColumns(new string[] { "Job", "Error", "StdDev", "Median" })]
+[HideColumns("Job", "Error", "StdDev", "Median")]
 [MemoryDiagnoser(false)]
 [RankColumn]
-public class PerformanceBenchmark 
+public class PerformanceBenchmark
 {
-    private static readonly List<Student> _students = 
-        Methods.GenerateStudents(1_000_000);
+    private List<Student> _students = [];
+
+    [GlobalSetup]
+    public void Setup() => _students = Methods.GenerateStudents();
 
     [Benchmark]
-    public List<Student> LinqGroupBy1() => 
+    public List<Student> LinqGroupBy1() =>
         _students.GetYoungestStudentInClassLinqGroupBy1();
 
     [Benchmark]
-    public List<Student> LinqGroupBy2() => 
+    public List<Student> LinqGroupBy2() =>
         _students.GetYoungestStudentInClassLinqGroupBy2();
 
     [Benchmark]
+    public List<Student> LinqMaxBy() =>
+        _students.GetYoungestStudentInClassLinqMaxBy();
+
+    [Benchmark]
+    public List<Student> LinqDistinctBy() =>
+        _students.GetYoungestStudentInClassLinqDistinctBy();
+
+    [Benchmark]
     public List<Student> LinqLookup() =>
-       _students.GetYoungestStudentInClassLinqLookup();
+        _students.GetYoungestStudentInClassLinqLookup();
 
     [Benchmark]
     public List<Student> LinqDictionary() =>
-       _students.GetYoungestStudentInClassLinqDictionary();
+        _students.GetYoungestStudentInClassLinqDictionary();
 
     [Benchmark]
-    public List<Student> IterativeDictionary() => 
+    public List<Student> LinqAggregateBy() =>
+        _students.GetYoungestStudentInClassLinqAggregateBy();
+
+    [Benchmark]
+    public List<Student> IterativeDictionary() =>
         _students.GetYoungestStudentInClassIterativeDictionary();
 }
