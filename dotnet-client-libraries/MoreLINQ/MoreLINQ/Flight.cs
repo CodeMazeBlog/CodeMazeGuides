@@ -1,78 +1,77 @@
-﻿using MoreLinq;
+﻿using static MoreLinq.Extensions.AtMostExtension;
+using static MoreLinq.Extensions.CountBetweenExtension;
+using static MoreLinq.Extensions.MaximaExtension;
+using static MoreLinq.Extensions.MinimaExtension;
+using static MoreLinq.Extensions.TakeEveryExtension;
 
-namespace ExpandingLIQNwithMoreLINQ
+namespace ExpandingLINQwithMoreLINQ;
+
+public class Flight
 {
-    public class Flight
+    private readonly int MinNumberOfTickets = 20;
+    private readonly int MaxNumberOfTickets = 50;
+
+    public int FlightNumber { get; set; }
+    public string DepartureCity { get; set; }
+    public string ArrivalCity { get; set; }
+    public DateTime DepartureTime { get; set; }
+    public DateTime ArrivalTime { get; set; }
+    public List<Ticket> Tickets { get; set; }
+
+    public Flight(
+        int flightNumber,
+        string departureCity,
+        string arrivalCity,
+        DateTime departureTime,
+        DateTime arrivalTime)
     {
-        private readonly int MinNumberOfTickets = 20;
-        private readonly int MaxNumberOfTickets = 50;
+        FlightNumber = flightNumber;
+        DepartureCity = departureCity;
+        ArrivalCity = arrivalCity;
+        DepartureTime = departureTime;
+        ArrivalTime = arrivalTime;
+        Tickets = new List<Ticket>();
+    }
 
-        public int FlightNumber { get; set; }
-        public string DepartureCity { get; set; }
-        public string ArrivalCity { get; set; }
-        public DateTime DepartureTime { get; set; }
-        public DateTime ArrivalTime { get; set; }
-        public List<Ticket> Tickets { get; set; }
-
-        public Flight(
-            int flightNumber,
-            string departureCity,
-            string arrivalCity,
-            DateTime departureTime,
-            DateTime arrivalTime)
+    public void AddTicket(Ticket ticket)
+    {
+        if (!AreThereFreeSeats())
         {
-            FlightNumber = flightNumber;
-            DepartureCity = departureCity;
-            ArrivalCity = arrivalCity;
-            DepartureTime = departureTime;
-            ArrivalTime = arrivalTime;
-            Tickets = new List<Ticket>();
+            Console.WriteLine("No free seats on the plane!");
         }
-
-        public void AddTicket(Ticket ticket)
+        else
         {
-            if (!AreThereFreeSeats())
-            {
-                Console.WriteLine("No free seats on the plane!");
-            }
-            else
-            {
-                Tickets.Add(ticket);
-            }
+            Tickets.Add(ticket);
         }
+    }
 
-        public IEnumerable<Ticket> GetCheapestTickets()
-        {
-            return MoreEnumerable.MinBy(Tickets, x => x.Price);
-        }
+    public bool AreThereFreeSeats()
+    {
+        return Tickets.AtMost(MaxNumberOfTickets - 1);
+    }
 
-        public IEnumerable<Ticket> GetMostExpensiveTickets()
-        {
-            return MoreEnumerable.MaxBy(Tickets, x => x.Price);
-        }
+    public bool WillFlightTakePlace()
+    {
+        return Tickets.CountBetween(MinNumberOfTickets, MaxNumberOfTickets);
+    }
 
-        public bool AreThereFreeSeats()
-        {
-            return MoreEnumerable.AtMost(Tickets, MaxNumberOfTickets - 1);
-        }
+    public IEnumerable<Ticket> GetCheapestTickets() =>
+        Tickets.Minima(x => x.Price);
 
-        public bool WillFligthTakePlace()
-        {
-            return MoreEnumerable.CountBetween(Tickets, MinNumberOfTickets, MaxNumberOfTickets);
-        }
+    public IEnumerable<Ticket> GetMostExpensiveTickets() =>
+        Tickets.Maxima(x => x.Price);
 
-        public IEnumerable<IEnumerable<Ticket>> GetBordingGroups(int numberOfGroups)
-        {
-            var groupSize = (int)Math.Ceiling((double)Tickets.Count / numberOfGroups);
+    public IEnumerable<IEnumerable<Ticket>> GetBoardingGroups(int numberOfGroups)
+    {
+        var groupSize = (int)Math.Ceiling((double)Tickets.Count / numberOfGroups);
 
-            return MoreEnumerable.Batch(Tickets, groupSize);
-        }
+        return Tickets.Chunk(groupSize);
+    }
 
-        public IEnumerable<Ticket> GetPassengersForSecurityCheck()
-        {
-            var ticketsInRandomOrder = MoreEnumerable.Shuffle(Tickets);
+    public IEnumerable<Ticket> GetPassengersForSecurityCheck()
+    {
+        var ticketsInRandomOrder = Tickets.Shuffle();
 
-            return MoreEnumerable.TakeEvery(ticketsInRandomOrder, 5);
-        }
+        return ticketsInRandomOrder.TakeEvery(5).ToList();
     }
 }
