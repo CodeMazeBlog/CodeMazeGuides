@@ -40,6 +40,19 @@ public class OrderValidatorTests
     }
 
     [TestMethod]
+    public void WhenCustomerNameIsMissing_ThenFullNameValidatorReportsItsOwnMessage()
+    {
+        var order = ValidOrder();
+        order.CustomerName = null!;
+
+        var result = _validator.Validate(order);
+
+        Assert.IsFalse(result.IsValid);
+        var failure = result.Errors.Single(e => e.PropertyName == nameof(Order.CustomerName));
+        Assert.AreEqual("Name must contain a single space and be at least 10 characters long", failure.ErrorMessage);
+    }
+
+    [TestMethod]
     public void WhenCascadeModeIsStop_ThenOnlyTheFirstEmailFailureIsReported()
     {
         var order = ValidOrder();
