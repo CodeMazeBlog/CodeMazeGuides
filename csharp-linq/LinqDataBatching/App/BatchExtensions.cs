@@ -35,7 +35,7 @@ public static class BatchExtensions
             .ToList();
     }
 
-    public static IEnumerable<IEnumerable<T>> BatchByChunk<T>(this IEnumerable<T> source, int batchSize)
+    public static IEnumerable<T[]> BatchByChunk<T>(this IEnumerable<T> source, int batchSize)
     {
         return source.Chunk(batchSize);
     }

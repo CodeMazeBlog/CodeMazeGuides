@@ -1,18 +1,19 @@
-﻿using BenchmarkDotNet.Attributes;
+﻿using System.Globalization;
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
 
 namespace CheckIfDateIsLessThanOrEqualToToday;
 
+[InProcess]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class DateComparerBenchmark
 {
-    private readonly DateComparer _dateComparer;
+    private DateComparer _dateComparer = null!;
 
-    public DateComparerBenchmark()
-    {
-        _dateComparer
-            = new DateComparer(DateTime.Today.ToString("MM/dd/yyyy"));
-    }
+    [GlobalSetup]
+    public void Setup() =>
+        _dateComparer = new DateComparer(
+            DateTime.Today.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture));
 
     [Benchmark]
     public bool CheckWithComparisonOperator() =>
@@ -29,4 +30,8 @@ public class DateComparerBenchmark
     [Benchmark]
     public bool CheckWithTimeSpan() =>
         _dateComparer.CheckWithTimeSpan();
+
+    [Benchmark]
+    public bool CheckWithFreshToday() =>
+        _dateComparer.CheckWithFreshToday();
 }
