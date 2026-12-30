@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34112.27
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InterceptorsInCSharp", "InterceptorsInCSharp\InterceptorsInCSharp.csproj", "{3C1B7C71-2CA4-475E-8989-004620FC0BB2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InterceptorsInCSharp.Generator", "InterceptorsInCSharp.Generator\InterceptorsInCSharp.Generator.csproj", "{C8235CCB-EF57-4B5B-9D85-DC5229AF295E}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InterceptorsInCSharp.Tests", "InterceptorsInCSharp.Tests\InterceptorsInCSharp.Tests.csproj", "{30A28EE7-9F7D-4252-B58E-2A58B9654032}"
 EndProject
 Global
@@ -17,6 +19,10 @@ Global
 		{3C1B7C71-2CA4-475E-8989-004620FC0BB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C1B7C71-2CA4-475E-8989-004620FC0BB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C1B7C71-2CA4-475E-8989-004620FC0BB2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8235CCB-EF57-4B5B-9D85-DC5229AF295E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8235CCB-EF57-4B5B-9D85-DC5229AF295E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8235CCB-EF57-4B5B-9D85-DC5229AF295E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8235CCB-EF57-4B5B-9D85-DC5229AF295E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{30A28EE7-9F7D-4252-B58E-2A58B9654032}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{30A28EE7-9F7D-4252-B58E-2A58B9654032}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{30A28EE7-9F7D-4252-B58E-2A58B9654032}.Release|Any CPU.ActiveCfg = Release|Any CPU

@@ -10,9 +10,18 @@ public class LINQAmbiguousMethodsUnitTest : IClassFixture<DatabaseFixture>
     }
 
     [Fact]
+    public void WhenQueryDbSetDirectly_ThenCorrectArticles()
+    {
+        var articles = _fixture.blogDbContext!.Articles.Where(x => x.Title == "Some Title");
+
+        Assert.True(articles.Count() == 1);
+        Assert.IsAssignableFrom<IQueryable<Article>>(articles);
+    }
+
+    [Fact]
     public void WhenCastToIQueryable_ThenCorrectArticles()
     {
-        var articles = ((IQueryable<Article>)_fixture.blogDbContext!.Articles!).Where(x => x.Title == "Some Title");
+        var articles = ((IQueryable<Article>)_fixture.blogDbContext!.Articles).Where(x => x.Title == "Some Title");
 
         Assert.True(articles.Count() == 1);
         Assert.IsAssignableFrom<IQueryable<Article>>(articles);
@@ -21,7 +30,7 @@ public class LINQAmbiguousMethodsUnitTest : IClassFixture<DatabaseFixture>
     [Fact]
     public async Task WhenCastToIAsyncEnumerable_ThenCorrectArticles()
     {
-        var articles = ((IAsyncEnumerable<Article>)_fixture.blogDbContext!.Articles!).Where(x => x.Title == "Some Title");
+        var articles = ((IAsyncEnumerable<Article>)_fixture.blogDbContext!.Articles).Where(x => x.Title == "Some Title");
 
         Assert.True(await articles.CountAsync() == 1);
         Assert.IsAssignableFrom<IAsyncEnumerable<Article>>(articles);
@@ -30,7 +39,7 @@ public class LINQAmbiguousMethodsUnitTest : IClassFixture<DatabaseFixture>
     [Fact]
     public void WhenUseAsQueryable_ThenCorrectArticles()
     {
-        var articles = _fixture.blogDbContext!.Articles!.AsQueryable().Where(x => x.Title == "Some Title");
+        var articles = _fixture.blogDbContext!.Articles.AsQueryable().Where(x => x.Title == "Some Title");
 
         Assert.True(articles.Count() == 1);
         Assert.IsAssignableFrom<IQueryable<Article>>(articles);
@@ -39,7 +48,7 @@ public class LINQAmbiguousMethodsUnitTest : IClassFixture<DatabaseFixture>
     [Fact]
     public async Task WhenUseAsAsyncEnumerable_ThenCorrectArticles()
     {
-        var articles = _fixture.blogDbContext!.Articles!.AsAsyncEnumerable().Where(x => x.Title == "Some Title");
+        var articles = _fixture.blogDbContext!.Articles.AsAsyncEnumerable().Where(x => x.Title == "Some Title");
 
         Assert.True(await articles.CountAsync() == 1);
         Assert.IsAssignableFrom<IAsyncEnumerable<Article>>(articles);
