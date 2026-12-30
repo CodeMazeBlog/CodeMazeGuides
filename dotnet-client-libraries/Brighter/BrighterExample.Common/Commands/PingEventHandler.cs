@@ -1,4 +1,6 @@
-namespace BrighterExample.Common.Commands;
+using Paramore.Brighter;
+
+namespace BrighterExample.Common;
 
 public class PingEventHandler : RequestHandler<PingEvent>
 {

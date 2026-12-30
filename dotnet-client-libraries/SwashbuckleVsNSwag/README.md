@@ -4,7 +4,7 @@ Sample for the Code Maze article [Swashbuckle vs. NSwag in ASP.NET Core](https:/
 
 | Project | What it shows |
 |---|---|
-| `SwashbuckleVsNSwag.BuiltIn` | The built-in generator (`AddOpenApi()` and `MapOpenApi()`, JSON and YAML) with Swagger UI from `Swashbuckle.AspNetCore.SwaggerUi` |
+| `SwashbuckleVsNSwag.BuiltIn` | The built-in generator (`AddOpenApi()` and `MapOpenApi()`, JSON and YAML) with Swagger UI from `Swashbuckle.AspNetCore.SwaggerUI` |
 | `SwashbuckleVsNSwag.Swashbuckle` | `AddSwaggerGen()`, `UseSwagger()` and `UseSwaggerUI()` |
 | `SwashbuckleVsNSwag.NSwag` | `AddOpenApiDocument()`, `UseOpenApi()`, `UseSwaggerUi()` at `/swagger` and `UseReDoc()` at `/redoc` |
 | `SwashbuckleVsNSwag.Benchmark` | BenchmarkDotNet GET and POST calls against the Swashbuckle and NSwag apps |
