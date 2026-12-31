@@ -1,3 +1,5 @@
-﻿namespace BrighterExample.Common;
+﻿using Paramore.Brighter;
 
-public class PingCommand() : Command(Guid.NewGuid());
+namespace BrighterExample.Common;
+
+public class PingCommand() : Command(Id.Random());
