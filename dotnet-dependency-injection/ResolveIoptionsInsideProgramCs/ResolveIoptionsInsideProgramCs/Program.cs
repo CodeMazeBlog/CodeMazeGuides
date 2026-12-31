@@ -8,5 +8,8 @@ builder.RegisterAndResolveOptionsThroughServiceImplementationFactoryDelegate();
 
 var app = builder.Build();
 
+var resolvedOptions = app.GetSettingsAfterBuild();
+Console.WriteLine(resolvedOptions.Value.ImportantSetting);
+
 app.MapControllers();
 app.Run();

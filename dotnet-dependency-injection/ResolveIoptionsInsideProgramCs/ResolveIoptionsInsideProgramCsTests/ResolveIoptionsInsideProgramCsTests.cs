@@ -2,9 +2,10 @@ namespace ResolveIoptionsInsideProgramCs;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using ResolveIoptionsInsideProgramCs.DTOs;
-using System.Net.Http.Json;
 using ResolveIoptionsInsideProgramCs.Extensions;
+using System.Net.Http.Json;
 
 public class ResolveIoptionsInsideProgramCsTests
 {
@@ -66,9 +67,25 @@ public class ResolveIoptionsInsideProgramCsTests
     }
 
     [Fact]
+    public async Task WhenGetSettingsAfterBuild_ThenRegisteredSettingsAreResolved()
+    {
+        // Arrange
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions() { });
+        builder.Services.Configure<MySettings>(builder.Configuration.GetSection("MySettings"));
+        await using var app = builder.Build();
+
+        // Act
+        var resolvedOptions = app.GetSettingsAfterBuild();
+
+        // Assert
+        Assert.Equal("ImportantSettingValue", resolvedOptions.Value.ImportantSetting);
+    }
+
+    [Fact]
     public async Task WhenRegisterAndResolveOptionsThroughServiceImplementationFactoryDelegate_ThenSettingsAreRetrieved()
-    {    // Arrange
-        var factory = new WebApplicationFactory<Program>();
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
         var tenant = "tenantA";
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add("tenant", tenant);
@@ -79,6 +96,6 @@ public class ResolveIoptionsInsideProgramCsTests
         // Assert
         Assert.NotNull(response);
         Assert.Equal(tenant, response.Tenant);
-        Assert.False(string.IsNullOrWhiteSpace(response.mySettingsValue));
+        Assert.False(string.IsNullOrWhiteSpace(response.MySettingsValue));
     }
 }
