@@ -14,6 +14,11 @@ public class NumberOfMonthsBetweenTwoDates
     [InlineData("2024-02-28", "2024-03-29", 1)]
     [InlineData("2023-02-28", "2024-02-29", 12)]
     [InlineData("2023-01-01", "2023-02-28", 2)]
+    [InlineData("2023-01-31", "2023-02-28", 1)]
+    [InlineData("2023-01-30", "2023-02-28", 1)]
+    [InlineData("2024-01-31", "2024-02-29", 1)]
+    [InlineData("2024-01-31", "2024-02-01", 0)]
+    [InlineData("2023-05-14", "2024-01-23", 8)]
     public void GivenSpecificDates_WhenCalculateSubscriptionDurationCalled_ThenReturnsCorrectNumberOfMonths(string subscriptionStartDate, string endDateString, int expectedMonths)
     {
         var subscriptionStart = DateOnly.Parse(subscriptionStartDate);
@@ -40,7 +45,7 @@ public class NumberOfMonthsBetweenTwoDates
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => CheckNumberOfMonthsBetweenTwoDates.NumberOfMonthsBetweenTwoDates.CalculateSubscriptionDuration(subscriptionStart, endDate));
 
         Assert.Equal("subscriptionStart", exception.ParamName);
-        Assert.Contains("The subscription start date must be before the end date.", exception.Message);
+        Assert.Contains("The subscription start date must not be after the end date.", exception.Message);
     }
 
     [Theory]
@@ -76,6 +81,25 @@ public class NumberOfMonthsBetweenTwoDates
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => CheckNumberOfMonthsBetweenTwoDates.NumberOfMonthsBetweenTwoDates.CalculateCourseDuration(courseStart, endDate));
 
         Assert.Equal("courseStart", exception.ParamName);
-        Assert.Contains("The course start date must be before the end date.", exception.Message);
+        Assert.Contains("The course start date must not be after the end date.", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("2023-05-14", "2024-01-23", 0, 8, 9)]
+    [InlineData("2021-03-10", "2024-01-23", 2, 10, 13)]
+    [InlineData("2023-01-31", "2023-02-28", 0, 1, 0)]
+    [InlineData("2024-02-29", "2025-02-28", 1, 0, 0)]
+    [InlineData("2023-05-14", "2023-05-14", 0, 0, 0)]
+    public void GivenSpecificDates_WhenCalculateDetailedDurationCalled_ThenReturnsYearsMonthsAndDays(string start, string end, int years, int months, int days)
+    {
+        var actual = CheckNumberOfMonthsBetweenTwoDates.NumberOfMonthsBetweenTwoDates.CalculateDetailedDuration(DateOnly.Parse(start), DateOnly.Parse(end));
+
+        Assert.Equal((years, months, days), actual);
+    }
+
+    [Fact]
+    public void GivenStartDateAfterEndDate_WhenCalculateDetailedDurationCalled_ThenThrowsArgumentOutOfRangeException()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("startDate", () => CheckNumberOfMonthsBetweenTwoDates.NumberOfMonthsBetweenTwoDates.CalculateDetailedDuration(new DateOnly(2024, 1, 9), new DateOnly(2023, 4, 10)));
     }
 }

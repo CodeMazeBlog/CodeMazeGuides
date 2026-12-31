@@ -11,3 +11,7 @@ var courseEndDate = DateTime.Today;
 
 double courseDuration = NumberOfMonthsBetweenTwoDates.CalculateCourseDuration(courseStart, courseEndDate);
 Console.WriteLine($"This course has been online for {courseDuration:F2} months.");
+
+var (years, months, days) = NumberOfMonthsBetweenTwoDates.CalculateDetailedDuration(
+    subscriptionStart, subscriptionEndDate);
+Console.WriteLine($"User has been subscribed for {years} years, {months} months, and {days} days.");

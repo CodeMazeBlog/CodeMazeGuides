@@ -21,26 +21,27 @@ public class DrawingTool
         return $"Undid action: {lastAction}";
     }
 
-
-    public string PerfromMultipleActions(params string[] actions)
+    public string PerformMultipleActions(params string[] actions)
     {
         _actionHistory.PushRange(actions);
-        return $"Performed actions: {string.Join(", ",actions.ToArray())}";
+
+        return $"Performed actions: {string.Join(", ", actions)}";
     }
 
-    public IEnumerable<string> UndoLastNActions(int numberOfActionsToUndo)
+    public List<string> UndoLastNActions(int numberOfActionsToUndo)
     {
         var lastActions = new string[numberOfActionsToUndo];
         var actionsUndoneCount = _actionHistory.TryPopRange(lastActions);
 
         if (actionsUndoneCount == 0)
-        {
-            yield return "Failed to undo actions";
-        }
+            return ["Failed to undo actions"];
 
+        var messages = new List<string>();
         for (int i = 0; i < actionsUndoneCount; i++)
         {
-            yield return $"Undid action: {lastActions[i]}";
+            messages.Add($"Undid action: {lastActions[i]}");
         }
+
+        return messages;
     }
 }
