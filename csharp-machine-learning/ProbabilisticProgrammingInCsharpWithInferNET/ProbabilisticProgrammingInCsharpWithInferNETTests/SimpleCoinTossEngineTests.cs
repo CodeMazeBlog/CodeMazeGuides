@@ -1,7 +1,5 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ProbabilisticProgrammingInCsharpWithInferNET;
-using System;
-using System.Linq;
 
 namespace ProbabilisticProgrammingInCsharpWithInferNETTests;
 
@@ -22,7 +20,7 @@ public class SimpleCoinTossEngineTests
 
         Console.WriteLine($"Experiment count: {experimentsCount}, head count average: {average}");
 
-        Assert.AreNotEqual(average, 500000, 1e-3);
+        Assert.AreEqual(500_000, average, 5_000);
     }
 
     [TestMethod]
@@ -48,6 +46,17 @@ public class SimpleCoinTossEngineTests
         Console.WriteLine($"Probability Second Coin Is Heads: {coinTossEngine.SecondCoinPercentage}%");
         Console.WriteLine($"Probability Both Coins Are Heads: {coinTossEngine.BothCoinsPercentage}%");
 
-        Assert.AreEqual(33.0, coinTossEngine.FirstCoinPercentage, 1.0);
+        Assert.AreEqual(33.33, coinTossEngine.FirstCoinPercentage, 1.0);
+    }
+
+    [TestMethod]
+    public void WhenCoinsAreTossedTwice_ThenCountersStartFromZero()
+    {
+        var coinTossEngine = new CoinTossEngine();
+        coinTossEngine.TossTheCoins(numberOfRuns: 1_000);
+        coinTossEngine.TossTheCoins(numberOfRuns: 10);
+
+        Assert.AreEqual(10, coinTossEngine.RunCount);
+        Assert.IsLessThanOrEqualTo(10, coinTossEngine.FirstCoinHeadCount);
     }
 }

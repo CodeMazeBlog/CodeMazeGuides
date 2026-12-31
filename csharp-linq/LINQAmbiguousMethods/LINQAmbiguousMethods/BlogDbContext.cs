@@ -6,5 +6,5 @@ public class BlogDbContext : DbContext
     {
     }
 
-    public DbSet<Article>? Articles { get; set; }
+    public DbSet<Article> Articles => Set<Article>();
 }
