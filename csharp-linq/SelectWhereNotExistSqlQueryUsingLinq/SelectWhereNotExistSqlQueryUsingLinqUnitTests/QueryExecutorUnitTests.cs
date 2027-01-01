@@ -1,111 +1,82 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SelectWhereNotExistSqlQueryUsingLinq;
 
-namespace SelectWhereNotExistSqlQueryUsingLinqUnitTests
+namespace SelectWhereNotExistSqlQueryUsingLinqUnitTests;
+
+[TestClass]
+public class QueryExecutorUnitTests
 {
-    [TestClass]
-    public class QueryExecutorUnitTests
+    private EmployeeDbContext _context = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
     {
-        private EmployeeDbContext? _context;
+        _context = new EmployeeDbContext();
 
-        [TestInitialize]
-        public void TestInitialize()
+        if (_context.Database.EnsureCreated())
         {
-            _context = new EmployeeDbContext();
-
-            if (!_context.Database.CanConnect())
-            {
-                _context.Database.EnsureCreated();
-                _context.AddSeedData();
-            }
+            _context.AddSeedData();
         }
+    }
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingAnyWithQuerySyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesAnyQuerySyntax(_context!);
+    [TestCleanup]
+    public void TestCleanup() => _context.Dispose();
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenEmployeeWithTasks_WhenCheckingForTasks_ThenReturnTrue()
+        => Assert.IsTrue(QueryExecutor.EmployeeHasTasks(_context, 1));
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingAnyWithMethodSyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesAnyMethodSyntax(_context!);
+    [TestMethod]
+    public void GivenEmployeeWithoutTasks_WhenCheckingForTasks_ThenReturnFalse()
+        => Assert.IsFalse(QueryExecutor.EmployeeHasTasks(_context, 4));
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingAnyWithQuerySyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesAnyQuerySyntax(_context), "NOT EXISTS");
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingJoinWithQuerySyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesJoinQuerySyntax(_context!);
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingAnyWithMethodSyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesAnyMethodSyntax(_context), "NOT EXISTS");
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingJoinWithQuerySyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesJoinQuerySyntax(_context), "LEFT JOIN");
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingJoinWithMethodSyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesJoinMethodSyntax(_context!);
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingJoinWithMethodSyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesJoinMethodSyntax(_context), "LEFT JOIN");
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingContainsWithQuerySyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesContainsQuerySyntax(_context), "NOT IN");
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingContainsWithQuerySyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesContainsQuerySyntax(_context!);
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingContainsWithMethodSyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesContainsMethodSyntax(_context), "NOT IN");
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingAllWithQuerySyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesAllQuerySyntax(_context), "NOT EXISTS");
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingContainsWithMethodSyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesContainsMethodSyntax(_context!);
+    [TestMethod]
+    public void GivenEmployeeDbContext_WhenExecuteUsingAllWithMethodSyntax_ThenReturnUnassignedEmployees()
+        => AssertOnlyEve(QueryExecutor.GetUnassignedEmployeesAllMethodSyntax(_context), "NOT EXISTS");
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    [TestMethod]
+    public void GivenListOfIds_WhenExcludingThem_ThenReturnRemainingEmployees()
+    {
+        var query = QueryExecutor.GetEmployeesNotInList(_context, [1, 2]);
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingAllWithQuerySyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesAllQuerySyntax(_context!);
+        Assert.Contains("NOT IN", query.ToQueryString());
+        CollectionAssert.AreEquivalent(new[] { "Bob", "Eve" }, query.Select(employee => employee.Name).ToArray());
+    }
 
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+    private static void AssertOnlyEve(IQueryable<Employee> query, string expectedSql)
+    {
+        Assert.Contains(expectedSql, query.ToQueryString());
 
-        [TestMethod]
-        public void GivenEmployeeDbContext_WhenExecuteUsingAllWithMethodSyntax_ThenReturnUnassignedEmployees()
-        {
-            // Act
-            var unassignedEmployees = QueryExecutor.GetUnassignedEmployeesAllMethodSyntax(_context!);
-
-            // Assert
-            Assert.IsNotNull(unassignedEmployees);
-            Assert.AreEqual(1, unassignedEmployees.ToList().Count);
-        }
+        var employee = Assert.ContainsSingle(query.ToList());
+        Assert.AreEqual("Eve", employee.Name);
     }
 }

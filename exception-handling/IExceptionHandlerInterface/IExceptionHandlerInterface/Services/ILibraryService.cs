@@ -4,6 +4,6 @@ namespace IExceptionHandlerInterface.Services;
 
 public interface ILibraryService
 {
-    Book GetById(int id);
+    Book? GetById(int id);
     List<Book> GetAllBooks();
 }
