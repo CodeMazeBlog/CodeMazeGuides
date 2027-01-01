@@ -2,6 +2,7 @@
 
 namespace CountNumberOfDigitsInANumber.Benchmark
 {
+    [InProcess]
     [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
     public class DigitCounterBenchmark
     {
