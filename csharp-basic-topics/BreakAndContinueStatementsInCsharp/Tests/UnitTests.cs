@@ -1,58 +1,92 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using BreakAndContinueStatementsInCsharp;
-using System;
-using System.IO;
-using System.Text;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Tests
+namespace Tests;
+
+[TestClass]
+public class UnitTests
 {
-    [TestClass]
-    public class UnitTests
+    private static readonly string[][] _seats =
+    [
+        ["taken", "taken", "taken"],
+        ["taken", "free", "taken"],
+        ["free", "free", "free"]
+    ];
+
+    private readonly StringWriter _stringWriter = new();
+
+    public UnitTests()
     {
-        StringWriter stringWriter = new StringWriter();
+        Console.SetOut(_stringWriter);
+    }
 
-        public UnitTests()
-        {
-            //arrange
-            Console.SetOut(stringWriter);
-        }
+    [TestMethod]
+    public void WhenBreakLoopAt5IsCalled_ThenLoopStopsBefore5()
+    {
+        Program.BreakLoopAt5();
 
-        [TestMethod]
-        public void whenBreakLoopAt5IsCalled_MethodPrintsCorrectLoopValues()
-        {
-            // arrange
-            StringBuilder sb = new StringBuilder();
-            for(var i = 1; i < 5; i++)
-            {
-                sb.AppendLine($"Our current number is: {i}");
-            }
-            var expected = sb.ToString();
+        AssertOutput(
+            "Our current number is: 1",
+            "Our current number is: 2",
+            "Our current number is: 3",
+            "Our current number is: 4");
+    }
 
-            // act
-            Program.BreakLoopAt5();
-            var output = stringWriter.ToString();
+    [TestMethod]
+    public void WhenContinueLoopForNonMultiplesOf3IsCalled_ThenOnlyMultiplesArePrinted()
+    {
+        Program.ContinueLoopForNonMultiplesOf3();
 
-            // assert
-            Assert.AreEqual(expected, output);
-        }
+        AssertOutput(
+            "3 is a multiple of 3",
+            "6 is a multiple of 3",
+            "9 is a multiple of 3");
+    }
 
-        [TestMethod]
-        public void whenContinueLoopForNonMultipesOf3IsCalled_MethodPrintsCorrectLoopValues()
-        {
-            // arrange
-            StringBuilder sb = new StringBuilder();
-            for (var i = 3; i < 10; i+=3)
-            {
-                sb.AppendLine($"{i} is a multiple of 3");
-            }
-            var expected = sb.ToString();
+    [TestMethod]
+    public void WhenReadingsHaveAGapAndAPeak_ThenGapIsSkippedAndPeakEndsTheLoop()
+    {
+        Program.SkipAndStopReadings([21, -999, 23, 40, 22]);
 
-            // act
-            Program.ContinueLoopForNonMultipesOf3();
-            var output = stringWriter.ToString();
+        AssertOutput("Temperature: 21", "Temperature: 23");
+    }
 
-            // assert
-            Assert.AreEqual(expected, output);
-        }
+    [TestMethod]
+    public void WhenLabeledBreakRuns_ThenBothLoopsEnd()
+    {
+        Program.BreakOutOfNestedLoops(_seats);
+
+        AssertOutput("First free seat: row 2, seat 2");
+    }
+
+    [TestMethod]
+    public void WhenReturnRuns_ThenBothLoopsEnd()
+    {
+        Program.PrintFirstFreeSeat(_seats);
+
+        AssertOutput("First free seat: row 2, seat 2");
+    }
+
+    [TestMethod]
+    public void WhenLabeledContinueRuns_ThenOnlyFullRowsArePrinted()
+    {
+        Program.PrintFullRows(_seats);
+
+        AssertOutput("Row 1 is full");
+    }
+
+    [TestMethod]
+    public void WhenStopCommandArrives_ThenLabeledBreakEndsTheLoopAroundTheSwitch()
+    {
+        Program.RunCommands(["start", "status", "stop", "start"]);
+
+        AssertOutput("Running start", "Running status", "Stopping");
+    }
+
+    private void AssertOutput(params string[] lines)
+    {
+        var expected = string.Concat(lines.Select(line => line + Environment.NewLine));
+
+        Assert.AreEqual(expected, _stringWriter.ToString());
     }
 }
