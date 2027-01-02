@@ -11,6 +11,7 @@ public class AlertServiceFactory : IAlertServiceFactory
 
     public IAlertService GetAlertService(AlertMode mode)
     {
-        return _alertServices.FirstOrDefault(e => e.Mode == mode)!;
+        return _alertServices.FirstOrDefault(e => e.Mode == mode)
+            ?? throw new ArgumentOutOfRangeException(nameof(mode));
     }
 }
