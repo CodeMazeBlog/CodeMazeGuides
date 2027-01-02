@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using ExecuteCliExample;
 
 namespace ExecuteCliExampleTest;
@@ -19,7 +21,7 @@ public class DotnetNativeWrapperTests
         DotnetNativeWrapper wrapper = new();
         var (exitCode, _) = await wrapper.RunInvalidCommand();
 
-        Assert.NotEqual(exitCode, 0);
+        Assert.NotEqual(0, exitCode);
     }
 
     [Fact]
@@ -28,7 +30,7 @@ public class DotnetNativeWrapperTests
         DotnetNativeWrapper wrapper = new();
         var (_, error) = await wrapper.RunInvalidCommand();
 
-        Assert.True(!string.IsNullOrWhiteSpace(error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
     }
 
     [Fact]
@@ -37,18 +39,54 @@ public class DotnetNativeWrapperTests
         DotnetNativeWrapper wrapper = new();
         var info = await wrapper.GetInfo();
 
-        Assert.True(!string.IsNullOrWhiteSpace(info));
+        Assert.Contains(".NET SDK", info);
     }
 
     [Fact]
-    public async Task GivenStdOutEventHandler_WhenListProjectsIsInvoked_ThenhandlerIsCalledAtLeastOnce()
+    public async Task GivenSlowHandler_WhenListProjectsReturns_ThenNoLineArrivesLater()
     {
-        int counter = 0;
+        var counter = 0;
         DotnetNativeWrapper wrapper = new();
-        wrapper.OnStdOutput += (string chunk) => counter +=1;
+        wrapper.OnStdOutput += _ =>
+        {
+            if (counter == 0)
+                Thread.Sleep(2000);
+            counter++;
+        };
         await wrapper.ListProjects();
+
+        var countAtReturn = counter;
+        await Task.Delay(2500);
+
+        Assert.True(countAtReturn > 0);
+        Assert.Equal(countAtReturn, counter);
+    }
+
+    [Fact]
+    public async Task GivenStdOutEventHandler_WhenListProjectsLineByLineIsInvoked_ThenHandlerIsCalledAtLeastOnce()
+    {
+        var counter = 0;
+        DotnetNativeWrapper wrapper = new();
+        wrapper.OnStdOutput += _ => counter++;
+        await wrapper.ListProjectsLineByLine();
 
         Assert.True(counter > 0);
     }
 
+    [Fact]
+    public void WhenFileDoesNotExist_ThenStartThrowsWin32Exception()
+    {
+        ProcessStartInfo startInfo = new() { FileName = "no-such-tool", CreateNoWindow = true };
+
+        Assert.Throws<Win32Exception>(() => Process.Start(startInfo));
+    }
+
+    [Fact]
+    public async Task GivenInvalidCommand_WhenRunAndCaptureTextAsyncIsInvoked_ThenExitCodeIsReturned()
+    {
+        var result = await Process.RunAndCaptureTextAsync("dotnet", ["invalid", "command"]);
+
+        Assert.NotEqual(0, result.ExitStatus.ExitCode);
+        Assert.False(string.IsNullOrWhiteSpace(result.StandardError));
+    }
 }

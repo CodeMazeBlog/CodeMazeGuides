@@ -1,78 +1,34 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
 namespace ExecuteCliExample;
+
+public delegate void OnChunkStreamHandler(string chunk);
 
 public class DotnetNativeWrapper
 {
     public event OnChunkStreamHandler? OnStdOutput;
     public event OnChunkStreamHandler? OnStdErr;
 
-    public async Task<string> GetInfo()
-    {
-        var isWin = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        var args = isWin ? "/c \"info.bat\"" : "-c \"./info.sh\"";
-        var tool = isWin ? "cmd" : "bash";
-        ProcessStartInfo startInfo = new()
-        {
-            FileName = tool,
-            Arguments = args,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        
-        var proc = Process.Start(startInfo);
-
-        ArgumentNullException.ThrowIfNull(proc);
-
-        string output = proc.StandardOutput.ReadToEnd();
-        await proc.WaitForExitAsync();
-
-        return output;
-    }
-
     public async Task<Version> GetVersion()
     {
         ProcessStartInfo startInfo = new()
         {
             FileName = "dotnet",
-            Arguments = "--version",
+            ArgumentList = { "--version" },
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        var proc = Process.Start(startInfo);
 
-        ArgumentNullException.ThrowIfNull(proc);
+        using var proc = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("No new process was started.");
 
-        string output = proc.StandardOutput.ReadToEnd();
+        var outputTask = proc.StandardOutput.ReadToEndAsync();
+        var errorTask = proc.StandardError.ReadToEndAsync();
+        await Task.WhenAll(outputTask, errorTask);
         await proc.WaitForExitAsync();
 
-        return Version.Parse(output);
-    }
-
-    public async Task ListProjects()
-    {
-        ProcessStartInfo startInfo = new()
-        {
-            FileName = "dotnet",
-            Arguments = "new list",
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        var proc = Process.Start(startInfo);
-
-        ArgumentNullException.ThrowIfNull(proc);
-
-        var stdOut = new CliEventStreamer(proc.StandardOutput);
-        var stdErr = new CliEventStreamer(proc.StandardError);
-
-        AttachStdOutEventHandler(stdOut);
-        AttachStdErrEventHandler(stdErr);
-
-        await proc.WaitForExitAsync();
+        return Version.Parse(await outputTask);
     }
 
     public async Task<(int exitCode, string? error)> RunInvalidCommand()
@@ -80,34 +36,100 @@ public class DotnetNativeWrapper
         ProcessStartInfo startInfo = new()
         {
             FileName = "dotnet",
-            Arguments = "invalid command",
+            ArgumentList = { "invalid", "command" },
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        var proc = Process.Start(startInfo);
 
-        ArgumentNullException.ThrowIfNull(proc);
+        using var proc = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("No new process was started.");
 
-        string errorOutput = proc.StandardError.ReadToEnd();
+        var outputTask = proc.StandardOutput.ReadToEndAsync();
+        var errorTask = proc.StandardError.ReadToEndAsync();
+        await Task.WhenAll(outputTask, errorTask);
         await proc.WaitForExitAsync();
 
-        return (proc.ExitCode, errorOutput);
+        return (proc.ExitCode, await errorTask);
     }
 
-    private void AttachStdOutEventHandler(CliEventStreamer stdOut)
+    public async Task<string> GetInfo()
     {
-        if (OnStdOutput is not null)
+        var isWin = OperatingSystem.IsWindows();
+
+        ProcessStartInfo startInfo = new()
         {
-            stdOut.OnChunkReceived += OnStdOutput;
-        }
+            FileName = isWin ? "cmd" : "bash",
+            Arguments = isWin ? "/c \"info.bat\"" : "-c \"./info.sh\"",
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+
+        using var proc = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("No new process was started.");
+
+        var outputTask = proc.StandardOutput.ReadToEndAsync();
+        var errorTask = proc.StandardError.ReadToEndAsync();
+        await Task.WhenAll(outputTask, errorTask);
+        await proc.WaitForExitAsync();
+
+        return await outputTask;
     }
 
-    private void AttachStdErrEventHandler(CliEventStreamer stdErr)
+    public async Task ListProjects()
     {
-        if (OnStdErr is not null)
+        ProcessStartInfo startInfo = new()
         {
-            stdErr.OnChunkReceived += OnStdErr;
+            FileName = "dotnet",
+            ArgumentList = { "new", "list" },
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+
+        using Process proc = new() { StartInfo = startInfo };
+
+        proc.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data is not null)
+                OnStdOutput?.Invoke(e.Data);
+        };
+        proc.ErrorDataReceived += (_, e) =>
+        {
+            if (e.Data is not null)
+                OnStdErr?.Invoke(e.Data);
+        };
+
+        proc.Start();
+        proc.BeginOutputReadLine();
+        proc.BeginErrorReadLine();
+
+        await proc.WaitForExitAsync();
+    }
+
+    public async Task ListProjectsLineByLine()
+    {
+        ProcessStartInfo startInfo = new()
+        {
+            FileName = "dotnet",
+            ArgumentList = { "new", "list" },
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+
+        using var proc = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("No new process was started.");
+
+        await foreach (var line in proc.ReadAllLinesAsync())
+        {
+            if (line.StandardError)
+                OnStdErr?.Invoke(line.Content);
+            else
+                OnStdOutput?.Invoke(line.Content);
         }
+
+        await proc.WaitForExitAsync();
     }
 }

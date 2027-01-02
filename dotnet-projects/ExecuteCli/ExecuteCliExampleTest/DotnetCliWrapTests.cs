@@ -19,7 +19,7 @@ public class DotnetCliWrapTests
         DotnetCliWrap wrapper = new();
         var (exitCode, _) = await wrapper.RunInvalidCommand();
 
-        Assert.NotEqual(exitCode, 0);
+        Assert.NotEqual(0, exitCode);
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public class DotnetCliWrapTests
         DotnetCliWrap wrapper = new();
         var (_, error) = await wrapper.RunInvalidCommand();
 
-        Assert.True(!string.IsNullOrWhiteSpace(error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
     }
 
     [Fact]
