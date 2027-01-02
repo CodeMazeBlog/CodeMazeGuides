@@ -1,7 +1,5 @@
-﻿// See https://aka.ms/new-console-template for more information
-using System.Threading.Channels;
+﻿using System.Threading.Channels;
 
-var unboundedChannel = Channel.CreateUnbounded<string>();
 var boundedChannel = Channel.CreateBounded<string>(new BoundedChannelOptions(1)
 {
     FullMode = BoundedChannelFullMode.Wait
@@ -10,10 +8,17 @@ var boundedChannel = Channel.CreateBounded<string>(new BoundedChannelOptions(1)
 var producer = new Producer(boundedChannel.Writer);
 var consumer = new Consumer(boundedChannel.Reader);
 
-_ = Task.Factory.StartNew(async () =>
+using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+var producing = Task.Run(() => producer.ProduceWorkAsync(cancellation.Token));
+
+try
 {
-    await producer.ProduceWorkAsync();
-});
+    await consumer.ConsumeWorkAsync(cancellation.Token);
+}
+catch (OperationCanceledException)
+{
+    Console.WriteLine("Stopped before all the items were done");
+}
 
-
-await consumer.ConsumeWorkAsync();
+await producing;

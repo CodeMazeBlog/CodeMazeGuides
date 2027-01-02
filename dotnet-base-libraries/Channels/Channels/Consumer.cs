@@ -9,12 +9,12 @@ public class Consumer
         _channelReader = channelReader;
     }
 
-    public async Task ConsumeWorkAsync()
+    public async Task ConsumeWorkAsync(CancellationToken cancellationToken = default)
     {
-        await foreach (var todo in _channelReader.ReadAllAsync())
+        await foreach (var todo in _channelReader.ReadAllAsync(cancellationToken))
         {
             Console.WriteLine($"Completing todo: {todo}");
-            await Task.Delay(1500);
+            await Task.Delay(2000, cancellationToken);
         }
 
         Console.WriteLine("All items read");
