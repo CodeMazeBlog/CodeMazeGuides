@@ -4,14 +4,14 @@ namespace HTMLContentString;
 
 public class HtmlAgility
 {
-    public string GetHtmlAsString(string url)
+    public async Task<string> GetHtmlAsStringAsync(string url)
     {
         var web = new HtmlWeb();
-        var doc = web.Load(url);
-        
+        var doc = await web.LoadFromWebAsync(url);
+
         return doc.DocumentNode.OuterHtml;
     }
-    
+
     public List<string> GetList(string htmlContent)
     {
         var doc = new HtmlDocument();
@@ -24,10 +24,18 @@ public class HtmlAgility
         {
             foreach (var node in nodes)
             {
-                result.Add(node.InnerText);
+                result.Add(HtmlEntity.DeEntitize(node.InnerText));
             }
         }
 
         return result;
+    }
+
+    public string GetTitleFromFile(string path)
+    {
+        var doc = new HtmlDocument();
+        doc.Load(path);
+
+        return doc.DocumentNode.SelectSingleNode("//title")?.InnerText ?? "";
     }
 }
