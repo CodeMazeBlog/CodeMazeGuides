@@ -3,6 +3,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace App;
 
+[InProcess]
 [MemoryDiagnoser]
 public class UTF8Benchmarks
 {
