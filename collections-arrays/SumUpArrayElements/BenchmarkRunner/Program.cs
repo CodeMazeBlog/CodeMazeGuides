@@ -1,9 +1,3 @@
-﻿namespace BenchmarkRunner;
+﻿using BenchmarkRunner;
 
-public class Program
-{
-    public static void Main(string[] args)
-    {
-        BenchmarkDotNet.Running.BenchmarkRunner.Run<SumArrayElementsBenchmark>();
-    }
-}
+BenchmarkDotNet.Running.BenchmarkRunner.Run<SumArrayElementsBenchmark>();

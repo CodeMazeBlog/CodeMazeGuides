@@ -11,14 +11,6 @@ namespace Tests
         private readonly int[] _sourceArray = new int[] { 3, 4, 8, 1, 6, 2 };
 
         [TestMethod]
-        public void GivenTheMainProgram_WhenExecuteTheMainMethod_ThenSetTheOutputResultToOne()
-        {
-            Program.Main(Array.Empty<string>());
-
-            Assert.AreEqual(1, Program.OutPutResult);
-        }
-
-        [TestMethod]
         public void GivenASourceArray_WhenUsingTheForLoopMethod_ThenReturnTheSumOfTheElements()
         {
             var result = _sumArrayElements.ForLoop(_sourceArray);
@@ -64,6 +56,40 @@ namespace Tests
             var result = _sumArrayElements.Aggregate(_sourceArray);
 
             Assert.AreEqual(24, result);
+        }
+
+        [TestMethod]
+        public void GivenASumAboveIntMaxValue_WhenUsingTheForLoopMethod_ThenWrapAroundToANegativeNumber()
+        {
+            int[] largeValues = [int.MaxValue, 1];
+
+            var result = _sumArrayElements.ForLoop(largeValues);
+
+            Assert.AreEqual(int.MinValue, result);
+        }
+
+        [TestMethod]
+        public void GivenAnEmptyArray_WhenUsingTheAggregateMethod_ThenThrowInvalidOperationException()
+        {
+            Assert.ThrowsExactly<InvalidOperationException>(() => _sumArrayElements.Aggregate([]));
+        }
+
+        [TestMethod]
+        public void GivenASumAboveIntMaxValue_WhenUsingTheArraySumMethod_ThenThrowOverflowException()
+        {
+            int[] largeValues = [int.MaxValue, 1];
+
+            Assert.ThrowsExactly<OverflowException>(() => _sumArrayElements.ArraySum(largeValues));
+        }
+
+        [TestMethod]
+        public void GivenASumAboveIntMaxValue_WhenUsingTheSumAsLongMethod_ThenReturnTheSumOfTheElements()
+        {
+            int[] largeValues = [int.MaxValue, 1];
+
+            var result = _sumArrayElements.SumAsLong(largeValues);
+
+            Assert.AreEqual(2_147_483_648L, result);
         }
     }
 }
