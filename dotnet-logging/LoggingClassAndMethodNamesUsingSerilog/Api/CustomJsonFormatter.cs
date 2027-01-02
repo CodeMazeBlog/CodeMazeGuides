@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using Serilog.Events;
 using Serilog.Formatting;
@@ -13,7 +12,7 @@ public class CustomJsonFormatter : ITextFormatter
     {
         _options = new JsonSerializerOptions
         {
-            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
     }
 
@@ -26,15 +25,17 @@ public class CustomJsonFormatter : ITextFormatter
             SourceContext = GetPropertyValue(logEvent, "SourceContext"),
             Message = logEvent.RenderMessage(),
             ClassName = GetPropertyValue(logEvent, "ClassName"),
-            MethodName = GetPropertyValue(logEvent, "MethodName")
+            MethodName = GetPropertyValue(logEvent, "MethodName"),
+            Exception = logEvent.Exception?.ToString()
         };
+
         output.WriteLine(JsonSerializer.Serialize(logObject, _options));
     }
 
-    private string GetPropertyValue(LogEvent logEvent, string propertyName)
+    private static string? GetPropertyValue(LogEvent logEvent, string propertyName)
     {
-        return (logEvent.Properties.ContainsKey(propertyName)
-            ? ((ScalarValue)logEvent.Properties[propertyName]).Value?.ToString()
-            : null)!;
+        return logEvent.Properties.TryGetValue(propertyName, out var value) && value is ScalarValue scalar
+            ? scalar.Value?.ToString()
+            : null;
     }
 }

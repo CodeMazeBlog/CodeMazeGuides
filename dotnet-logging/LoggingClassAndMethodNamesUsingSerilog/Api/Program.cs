@@ -13,21 +13,26 @@ builder.Host.UseSerilog((context, configuration) =>
         .WriteTo.Console(new CustomJsonFormatter());
 });
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+using var logger = new LoggerConfiguration()
+    .WriteTo.Console(outputTemplate: "[{SourceContext}] {Message}{NewLine}")
+    .CreateLogger();
+
+logger.Information("No source");
+logger.ForContext<WeatherForecastEndpoint>().Information("Source from the class");
+logger.ForContext("SourceContext", "Billing").Information("Source from a string");
+
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 
 app.MapGet("/weatherforecast", new WeatherForecastEndpoint().GetWeatherForecast)
-    .WithName("GetWeatherForecast")
-    .WithOpenApi();
+    .WithName("GetWeatherForecast");
 
 app.Run();
