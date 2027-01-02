@@ -1,30 +1,20 @@
+using HowToSolveTRequestCannotBeTypeParameter.Orders;
 using HowToSolveTRequestCannotBeTypeParameter.PipelineBehaviour;
 using MediatR;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddTransient(typeof(IPipelineBehavior<,>),
-    typeof(LoggingPipelineBehaviour<,>));
+builder.Services.AddMediatR(config =>
+{
+    config.RegisterServicesFromAssemblyContaining<Program>();
+    config.AddOpenBehavior(typeof(LoggingPipelineBehaviour<,>));
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
-app.MapControllers();
+app.MapGet("/orders/{id}", (int id, ISender sender) => sender.Send(new GetOrderQuery(id)));
+app.MapDelete("/orders/{id}", (int id, ISender sender) => sender.Send(new CancelOrderCommand(id)));
 
 app.Run();
