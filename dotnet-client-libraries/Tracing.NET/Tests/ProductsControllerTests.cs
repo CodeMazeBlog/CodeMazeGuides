@@ -1,5 +1,4 @@
-using MockQueryable.Moq;
-using Moq;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using Tracing.NET.Controllers;
 using Tracing.NET.Data;
@@ -9,68 +8,76 @@ namespace Tests;
 public class ProductsControllerTests
 {
     private readonly ProductsController _controller;
-    private readonly Mock<ProductsDataContext> _mockDataContext;
-    private List<Product> _products = new();
 
     public ProductsControllerTests()
     {
-        _products.Add(new Product
-        {
-            Id = 1,
-            Name = "Test Name",
-            Description = "Test description",
-            Price = 1m
-        });
-        var productListMock = _products.AsQueryable().BuildMockDbSet();
-        _mockDataContext = new Mock<ProductsDataContext>();
-        _mockDataContext.Setup(x => x.Products).Returns(productListMock.Object);
-        _controller = new ProductsController(_mockDataContext.Object);
+        var options = new DbContextOptionsBuilder<ProductsDataContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var dataContext = new ProductsDataContext(options);
+        dataContext.Database.EnsureCreated();
+        _controller = new ProductsController(dataContext);
     }
 
     [Fact]
-    public async void GivenInitialRequest_WhenGetProductsCalled_ChecksCacheForProducts()
+    public async Task GivenInitialRequest_WhenGetProductsCalled_ChecksCacheForProducts()
     {
-        // Arrange
-        var activitiesStarted = SetupActivityListener();
+        var activities = new List<Activity>();
+        using var listener = SetupActivityListener(activities);
 
-        // Act
         var result = await _controller.GetProducts();
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.Single(activitiesStarted);
-        Assert.Contains("CheckCache", activitiesStarted.Select(a => a.DisplayName));
+        Assert.Equal(2, result.Count());
+        var activity = Assert.Single(activities);
+        Assert.Equal("CheckCache", activity.DisplayName);
     }
 
     [Fact]
-    public async void GivenSecondRequest_WhenGetProductsCalled_ReturnsProductsFromCache()
+    public async Task GivenSecondRequest_WhenGetProductsCalled_ReturnsProductsFromCache()
     {
-        // Arrange
-        var activitiesStarted = SetupActivityListener();
+        await _controller.GetProducts();
+        var activities = new List<Activity>();
+        using var listener = SetupActivityListener(activities);
 
-        // Act
-        var initialRequest = await _controller.GetProducts();
-        var secondRequest = await _controller.GetProducts();
+        await _controller.GetProducts();
 
-        // Assert
-        Assert.Equal(2, activitiesStarted.Count);
-        Assert.Contains("CheckCache", activitiesStarted.Select(a => a.DisplayName));
-
-        var events = activitiesStarted.SelectMany(a => a.Events);
-        Assert.Contains("ProductsRetrievedFromCache", events.Select(e => e.Name));
+        var activity = Assert.Single(activities);
+        var activityEvent = Assert.Single(activity.Events);
+        Assert.Equal("ProductsRetrievedFromCache", activityEvent.Name);
+        Assert.Contains(new KeyValuePair<string, object?>("products.count", 2), activityEvent.Tags);
     }
 
-    private static List<Activity> SetupActivityListener()
+    [Fact]
+    public async Task GivenBaggageOnParent_WhenGetProductsCalled_CopiesUserIdToTag()
     {
-        var activitiesStarted = new List<Activity>();
+        var activities = new List<Activity>();
+        using var listener = SetupActivityListener(activities);
+        using var parent = new Activity("Request").SetBaggage("UserId", "1234").Start();
+
+        await _controller.GetProducts();
+
+        var activity = Assert.Single(activities);
+        Assert.Equal("1234", activity.GetTagItem("UserId"));
+        Assert.Equal(parent.TraceId, activity.TraceId);
+    }
+
+    [Fact]
+    public async Task GivenNoListener_WhenGetProductsCalled_StillReturnsProducts()
+    {
+        var result = await _controller.GetProducts();
+
+        Assert.Equal(2, result.Count());
+    }
+
+    private static ActivityListener SetupActivityListener(List<Activity> activities)
+    {
         var activityListener = new ActivityListener
         {
-            ShouldListenTo = s => true,
-            SampleUsingParentId = (ref ActivityCreationOptions<string> activityOptions) => ActivitySamplingResult.AllData,
-            Sample = (ref ActivityCreationOptions<ActivityContext> activityOptions) => ActivitySamplingResult.AllData,
-            ActivityStarted = activitiesStarted.Add
+            ShouldListenTo = source => source.Name == "Tracing.NET",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+            ActivityStarted = activities.Add
         };
         ActivitySource.AddActivityListener(activityListener);
-        return activitiesStarted;
+        return activityListener;
     }
 }
