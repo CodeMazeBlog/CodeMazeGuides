@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AbstractClasses\AbstractClassExample\AbstractClassExample.csproj" />
+    <ProjectReference Include="..\AnonymousAndNullableTypes\AnonymousTypes\AnonymousTypes.csproj" />
+    <ProjectReference Include="..\AnonymousAndNullableTypes\NullableTypes\NullableTypes.csproj" />
+    <ProjectReference Include="..\ClassesAndConstructors\ClassesAndConstructors\ClassesAndConstructors.csproj" />
+    <ProjectReference Include="..\ClassesAndConstructors\PartialClasses\PartialClasses.csproj" />
+    <ProjectReference Include="..\Delegates\DelegateExample\DelegateExample.csproj" />
+    <ProjectReference Include="..\Delegates\FuncAndAction\FuncAndAction.csproj" />
+    <ProjectReference Include="..\Delegates\OperationsWithDelegates\OperationsWithDelegates.csproj" />
+    <ProjectReference Include="..\Delegates\OperationsWithSwitch\OperationsWithSwitch.csproj" />
+    <ProjectReference Include="..\Enumerations\AssignedValues\AssignedValues.csproj" />
+    <ProjectReference Include="..\Enumerations\DaysInWeekExample\DaysInWeekExample.csproj" />
+    <ProjectReference Include="..\Enumerations\EnumerationValues\EnumerationValues.csproj" />
+    <ProjectReference Include="..\Enumerations\UnderlyingType\UnderlyingType.csproj" />
+    <ProjectReference Include="..\Generics\GenericClass\GenericClass.csproj" />
+    <ProjectReference Include="..\Generics\GenericConstraints\GenericConstraints.csproj" />
+    <ProjectReference Include="..\Generics\GenericMethods\GenericMethods.csproj" />
+    <ProjectReference Include="..\Inheritance\HidingAndOverriding\HidingAndOverriding.csproj" />
+    <ProjectReference Include="..\Inheritance\InheritanceExample\InheritanceExample.csproj" />
+    <ProjectReference Include="..\Interfaces\ExplicitImplementation\ExplicitImplementation.csproj" />
+    <ProjectReference Include="..\Interfaces\InterfaceExamples\InterfaceExamples.csproj" />
+    <ProjectReference Include="..\ListAndDictionary\DictionaryExamples\DictionaryExamples.csproj" />
+    <ProjectReference Include="..\ListAndDictionary\ListExamples\ListExamples.csproj" />
+    <ProjectReference Include="..\Properties\AutoImplementedProperties\AutoImplementedProperties.csproj" />
+    <ProjectReference Include="..\Properties\PropertiesExample\PropertiesExample.csproj" />
+    <ProjectReference Include="..\Properties\PropertyAccessibility\PropertyAccessibility.csproj" />
+    <ProjectReference Include="..\Properties\ReadOnlyWriteOnlyProperties\ReadOnlyWriteOnlyProperties.csproj" />
+    <ProjectReference Include="..\QueueStackHashtable\HashtableExamples\HashtableExamples.csproj" />
+    <ProjectReference Include="..\QueueStackHashtable\QueueExamples\QueueExamples.csproj" />
+    <ProjectReference Include="..\QueueStackHashtable\StackExamples\StackExamples.csproj" />
+    <ProjectReference Include="..\StaticMembersAndExtensionMethods\Constants\Constants.csproj" />
+    <ProjectReference Include="..\StaticMembersAndExtensionMethods\ExtensionMethods\ExtensionMethods.csproj" />
+    <ProjectReference Include="..\StaticMembersAndExtensionMethods\StaticClassExample\StaticClassExample.csproj" />
+    <ProjectReference Include="..\StaticMembersAndExtensionMethods\StaticMethods\StaticMethods.csproj" />
+    <ProjectReference Include="..\Structures\ClassAgainstStructure\ClassAgainstStructure.csproj" />
+    <ProjectReference Include="..\Structures\ImmutableStructure\ImmutableStructure.csproj" />
+    <ProjectReference Include="..\Structures\TimeStructure\TimeStructure.csproj" />
+  </ItemGroup>
+
+</Project>
