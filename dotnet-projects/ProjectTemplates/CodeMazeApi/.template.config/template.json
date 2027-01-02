@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Muhammed Saleem",
+  "classifications": [ "Web", "WebAPI", "C#" ],
+  "identity": "CodeMazeTemplates.WebAPI",
+  "name": "Code-Maze Web API Template",
+  "shortName": "codemazeapi",
+  "sourceName": "CodeMazeApi",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "domain": {
+      "type": "parameter",
+      "description": "Your domain.",
+      "defaultValue": "mydomain.com",
+      "replaces": "{DOMAIN}"
+    },
+    "EnableContactInfo": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Include the contact endpoints.",
+      "defaultValue": "false"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!EnableContactInfo)",
+          "exclude": [
+            "Controllers/ContactController.cs"
+          ]
+        }
+      ]
+    }
+  ]
+}

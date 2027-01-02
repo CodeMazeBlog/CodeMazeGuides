@@ -1,0 +1,11 @@
+@CodeMazeApi_HostAddress = http://localhost:5112
+
+GET {{CodeMazeApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CodeMazeApi_HostAddress}}/api/values
+Accept: application/json
+
+###
