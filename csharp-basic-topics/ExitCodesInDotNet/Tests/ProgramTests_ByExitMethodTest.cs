@@ -9,7 +9,7 @@ public class ProgramTests_ByExitMethodTest
         const int expectedExitCode = 1;
 
         // Act
-        var targetConsoleApp = "ByExitMethodAndReturn";
+        var targetConsoleApp = "ByExitMethod";
         var exitCode = ConsoleAppTestHelper.RunConsoleAppAndGetExitCode(targetConsoleApp);
 
         // Assert

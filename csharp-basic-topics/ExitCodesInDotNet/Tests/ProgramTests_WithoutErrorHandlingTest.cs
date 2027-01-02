@@ -3,17 +3,16 @@ namespace Tests;
 public class ProgramTests_WithoutErrorHandlingTest
 {
     [Fact]
-    public void WhenRunningConsoleAppWithoutErrorHandling_ThenExitCodeIsNotExpected()
+    public void WhenRunningConsoleAppWithoutErrorHandling_ThenExitCodeDependsOnOperatingSystem()
     {
         // Arrange
-        var exitCodeExpected = 0;
+        // Windows returns 0xE0434352. Linux and macOS abort with SIGABRT, which is reported as 128 + 6.
+        var expectedExitCode = OperatingSystem.IsWindows() ? -532462766 : 134;
 
         // Act
-        var targetConsoleApp = "WithoutErrorHandling";
-        var exitCodeResult = ConsoleAppTestHelper.RunConsoleAppAndGetExitCode(targetConsoleApp);
+        var exitCode = ConsoleAppTestHelper.RunConsoleAppAndGetExitCode("WithoutErrorHandling");
 
         // Assert
-        // Used not equal because on windows it returns -532462766, on Ubuntu WSL returns 82, and on git hash returns 127.
-        Assert.NotEqual(exitCodeExpected, exitCodeResult);
+        Assert.Equal(expectedExitCode, exitCode);
     }
 }

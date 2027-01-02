@@ -6,18 +6,13 @@ var startInfo = new ProcessStartInfo()
     Arguments = "256.256.256.256"
 };
 
-using (Process process = Process.Start(startInfo))
-{
-    process.WaitForExit();
-    int exitCode = process.ExitCode;
+using Process process = Process.Start(startInfo)!;
 
-    Console.WriteLine($"Exit code: {exitCode}");
+process.WaitForExit();
 
-    if (exitCode != 0)
-    {
-        // The ping command has different command returns different error codes across different operating systems.
-        exitCode = 1;
-    }
+int exitCode = process.ExitCode;
 
-    Environment.Exit(exitCode);
-}
+Console.WriteLine($"Exit code: {exitCode}");
+
+// The ping command returns different error codes across different operating systems.
+return exitCode == 0 ? 0 : 1;
