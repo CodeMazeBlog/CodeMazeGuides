@@ -1,14 +1,13 @@
-﻿namespace HashtableInCSharp
-{
-    public class User
-    {
-        public int Id { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
+﻿namespace HashtableInCSharp;
 
-        public override string ToString()
-        {
-            return $"{FirstName} {LastName}";
-        }
+public class User
+{
+    public int Id { get; set; }
+    public required string FirstName { get; set; }
+    public required string LastName { get; set; }
+
+    public override string ToString()
+    {
+        return $"{FirstName} {LastName}";
     }
 }
