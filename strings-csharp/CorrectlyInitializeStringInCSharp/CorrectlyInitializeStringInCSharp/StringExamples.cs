@@ -34,11 +34,23 @@ namespace CorrectlyInitializeStringInCSharp
 
         public static string MultiLineString()
         {
-            var message = @"This is
-            a multi-line
-            string.";
+            var message = @"This is a
+multi-line
+string.";
 
             return message;
+        }
+
+        public static string RawString()
+        {
+            var json = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe"
+                }
+                """;
+
+            return json;
         }
 
         public static string EmptyString()
@@ -75,7 +87,7 @@ namespace CorrectlyInitializeStringInCSharp
         public static string StringBuilderInsert()
         {
             var stringBuilder = new StringBuilder("Hello World!");
-            stringBuilder.Insert(5, ", ");
+            stringBuilder.Insert(5, ",");
             var result = stringBuilder.ToString();
 
             return result;
@@ -111,6 +123,20 @@ namespace CorrectlyInitializeStringInCSharp
             var myString6 = new string('*', count);
 
             return myString6;
+        }
+
+        public static string StringFromCharArray(char[] letters)
+        {
+            var fullText = new string(letters);
+
+            return fullText;
+        }
+
+        public static string StringFromPartOfCharArray(char[] letters, int startIndex, int length)
+        {
+            var lastWord = new string(letters, startIndex, length);
+
+            return lastWord;
         }
     }
 }
