@@ -15,15 +15,21 @@
                 {3, "Green"},
             };
 
-            var color = (dict3.GetValueOrDefault(4, "Color not found."));
-            Console.WriteLine(color);
-
             var productsDict = CreateDictionary();
 
             AddToDictionary(productsDict);
             Console.WriteLine();
 
+            ReadWithIndexer(productsDict);
+            Console.WriteLine();
+
             RetrieveDictionaryElements(productsDict);
+
+            var color = dict3.GetValueOrDefault(4, "Color not found.");
+            Console.WriteLine(color);
+            Console.WriteLine();
+
+            PrintDictionary(productsDict);
             Console.WriteLine();
 
             UpdateDictionary(productsDict);
@@ -34,7 +40,10 @@
 
             ClearDictionary(productsDict);
             Console.WriteLine();
+
+            CreateCaseInsensitiveDictionary();
         }
+
         public static Dictionary<int, Product> CreateDictionary()
         {
             var productsDict = new Dictionary<int, Product>();
@@ -59,42 +68,60 @@
 
             if (productsDict.TryAdd(3, new Product() { ProductId = 114, ProductName = "Lamp" }))
             {
-                Console.WriteLine($"Product is added.");
+                Console.WriteLine("Product is added.");
             }
 
             return productsDict;
         }
 
+        public static Product ReadWithIndexer(Dictionary<int, Product> productsDict)
+        {
+            var chair = productsDict[1];
+
+            Console.WriteLine($"Key = 1, Value = {chair.ProductId}, {chair.ProductName}");
+
+            try
+            {
+                var missingProduct = productsDict[10];
+            }
+            catch (KeyNotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
+            return chair;
+        }
+
         public static Product? RetrieveDictionaryElements(Dictionary<int, Product> productsDict)
+        {
+            if (productsDict.TryGetValue(2, out var product1))
+            {
+                Console.WriteLine($"Key = 2 exists, Value = {product1.ProductId}, {product1.ProductName}");
+            }
+
+            var productValue = productsDict.GetValueOrDefault(1);
+
+            if (productValue != null)
+            {
+                Console.WriteLine($"Key = 1 exists, Value = {productValue.ProductId}, {productValue.ProductName}");
+            }
+
+            return productValue;
+        }
+
+        public static void PrintDictionary(Dictionary<int, Product> productsDict)
         {
             foreach (KeyValuePair<int, Product> product in productsDict)
             {
                 Console.WriteLine($"Key = {product.Key}, Value = {product.Value.ProductId}, {product.Value.ProductName}");
             }
-
-            if (productsDict.TryGetValue(2, out Product? product1) && product1 != null)
-            {
-                Console.WriteLine($"Key = {2} exists, Value = {product1.ProductId}, {product1.ProductName}");
-            }
-
-            var productValue = (productsDict.GetValueOrDefault(1));
-
-            if (productValue != null)
-            {
-                Console.WriteLine($"Key = {1} exists, Value = {productValue.ProductId}, {productValue.ProductName}");
-            }
-
-            return productValue;
         }
 
         public static Dictionary<int, Product> UpdateDictionary(Dictionary<int, Product> productsDict)
         {
             productsDict[0] = new Product() { ProductId = 110, ProductName = "Desk" };
 
-            foreach (KeyValuePair<int, Product> product in productsDict)
-            {
-                Console.WriteLine($"Key = {product.Key}, Value = {product.Value.ProductId}, {product.Value.ProductName}");
-            }
+            PrintDictionary(productsDict);
 
             return productsDict;
         }
@@ -103,9 +130,11 @@
         {
             productsDict.Remove(2);
 
-            foreach (KeyValuePair<int, Product> product in productsDict)
+            PrintDictionary(productsDict);
+
+            if (productsDict.Remove(3, out var removedProduct))
             {
-                Console.WriteLine($"Key = {product.Key}, Value = {product.Value.ProductId}, {product.Value.ProductName}");
+                Console.WriteLine($"Removed: {removedProduct.ProductName}");
             }
 
             return productsDict;
@@ -120,6 +149,19 @@
             Console.WriteLine($"Number of dictionary elements: {numberOfElements}");
 
             return numberOfElements;
+        }
+
+        public static Dictionary<string, int> CreateCaseInsensitiveDictionary()
+        {
+            var stock = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Chair"] = 4,
+                ["Table"] = 2
+            };
+
+            Console.WriteLine(stock["CHAIR"]);
+
+            return stock;
         }
     }
 }

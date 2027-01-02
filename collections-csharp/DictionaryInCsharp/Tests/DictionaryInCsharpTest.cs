@@ -41,8 +41,8 @@ namespace DictionaryInCsharpTest
             var result = Program.AddToDictionary(productsDict);
 
             Assert.IsTrue(result.Count == 4);
-            Assert.AreEqual(result[3].ProductId, 114);
-            Assert.AreEqual(result[3].ProductName, "Lamp");
+            Assert.AreEqual(114, result[3].ProductId);
+            Assert.AreEqual("Lamp", result[3].ProductName);
         }
 
         [TestMethod]
@@ -51,8 +51,8 @@ namespace DictionaryInCsharpTest
             var result = Program.RetrieveDictionaryElements(productsDict);
 
             Assert.IsNotNull(result);
-            Assert.AreEqual(result.ProductId, 112);
-            Assert.AreEqual(result.ProductName, "Chair");
+            Assert.AreEqual(112, result.ProductId);
+            Assert.AreEqual("Chair", result.ProductName);
         }
 
         [TestMethod]
@@ -60,8 +60,8 @@ namespace DictionaryInCsharpTest
         {
             var result = Program.UpdateDictionary(productsDict);
 
-            Assert.AreEqual(result[0].ProductId, 110);
-            Assert.AreEqual(result[0].ProductName, "Desk");
+            Assert.AreEqual(110, result[0].ProductId);
+            Assert.AreEqual("Desk", result[0].ProductName);
         }
 
         [TestMethod]
@@ -79,6 +79,39 @@ namespace DictionaryInCsharpTest
             var result = Program.ClearDictionary(productsDict);
 
             Assert.IsTrue(result == 0);
+        }
+
+        [TestMethod]
+        public void GivenMissingKey_WhenReadingWithIndexer_ThenThrowsKeyNotFoundException()
+        {
+            Assert.ThrowsExactly<KeyNotFoundException>(() => productsDict[10]);
+        }
+
+        [TestMethod]
+        public void GivenMissingKey_WhenAssigningWithIndexer_ThenAddsElement()
+        {
+            productsDict[10] = new Product() { ProductId = 120, ProductName = "Shelf" };
+
+            Assert.AreEqual(4, productsDict.Count);
+        }
+
+        [TestMethod]
+        public void GivenStoredKeys_WhenRemovingInsideForeach_ThenDoesNotThrow()
+        {
+            foreach (var product in productsDict)
+            {
+                productsDict.Remove(product.Key);
+            }
+
+            Assert.AreEqual(0, productsDict.Count);
+        }
+
+        [TestMethod]
+        public void GivenCaseInsensitiveDictionary_WhenReadingWithDifferentCase_ThenFindsValue()
+        {
+            var stock = Program.CreateCaseInsensitiveDictionary();
+
+            Assert.AreEqual(4, stock["CHAIR"]);
         }
     }
 }
