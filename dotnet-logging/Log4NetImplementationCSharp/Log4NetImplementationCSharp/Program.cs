@@ -1,11 +1,11 @@
-﻿using System.Reflection;
-using log4net;
+﻿using log4net;
 using log4net.Config;
 using LoggingInCSharp;
 
+var configPath = Path.Combine(AppContext.BaseDirectory, "log4net.config");
+XmlConfigurator.Configure(new FileInfo(configPath));
+
 var log = LogManager.GetLogger(typeof(Program));
-var logRepository = LogManager.GetRepository(Assembly.GetEntryAssembly());
-XmlConfigurator.Configure(logRepository, new FileInfo("log4net.config"));
 
 log.Info("Application Started");
 
