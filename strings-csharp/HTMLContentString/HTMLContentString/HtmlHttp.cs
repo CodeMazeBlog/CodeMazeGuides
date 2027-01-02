@@ -7,6 +7,7 @@ public class HtmlHttp
     public HtmlHttp(IHttpClientFactory httpClientFactory)
     {
         _httpClient = httpClientFactory.CreateClient();
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("HtmlContentSample/1.0");
     }
 
     public async Task<string> GetHtmlAsStringAsync(string url)
@@ -15,7 +16,7 @@ public class HtmlHttp
         response.EnsureSuccessStatusCode();
 
         var htmlContent = await response.Content.ReadAsStringAsync();
-        
+
         return htmlContent;
     }
 }
