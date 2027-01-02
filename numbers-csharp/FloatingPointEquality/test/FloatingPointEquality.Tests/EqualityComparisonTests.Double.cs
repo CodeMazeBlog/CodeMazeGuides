@@ -9,11 +9,11 @@ public partial class EqualityComparisonTests
         const double a = 1.12345;
         const double b = 1.12344;
 
-        var act1 = () => FloatingPointComparisons.EqualityUsingPrecision(a, b, 20);
-        var act2 = () => FloatingPointComparisons.EqualityUsingPrecision(a, b, -1);
+        Action act1 = () => FloatingPointComparisons.EqualityUsingPrecision(a, b, 20);
+        Action act2 = () => FloatingPointComparisons.EqualityUsingPrecision(a, b, -1);
 
-        act1.Should().Throw<IndexOutOfRangeException>();
-        act2.Should().Throw<IndexOutOfRangeException>();
+        Assert.Throws<IndexOutOfRangeException>(act1);
+        Assert.Throws<IndexOutOfRangeException>(act2);
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingPrecision(a, b, decimalPlaces);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingTolerance(a, b, tolerance);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
 
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public partial class EqualityComparisonTests
 
         var result = FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
 
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -237,8 +237,8 @@ public partial class EqualityComparisonTests
         const double b = 1.1234500000000012;
         const long maxUlp = 0;
 
-        var act = () => FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        Action act = () => FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
+        Assert.Throws<ArgumentOutOfRangeException>(act);
     }
 
     [Fact]
@@ -249,7 +249,7 @@ public partial class EqualityComparisonTests
         const double b = 1.1234500000000012;
         const long maxUlp = -1;
 
-        var act = () => FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        Action act = () => FloatingPointComparisons.EqualityUsingMaxUnitsInLastPlace(a, b, maxUlp);
+        Assert.Throws<ArgumentOutOfRangeException>(act);
     }
 }

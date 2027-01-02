@@ -4,6 +4,7 @@ using FloatingPointEquality.Library;
 
 namespace FloatingPointEquality.Benchmark;
 
+[InProcess]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class FloatingPointEqualityBenchmarks
 {
