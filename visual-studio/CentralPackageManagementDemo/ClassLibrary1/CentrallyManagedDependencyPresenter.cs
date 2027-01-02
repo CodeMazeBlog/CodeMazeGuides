@@ -1,26 +1,14 @@
-﻿using Newtonsoft.Json;
-using System.Reflection;
+﻿using System.Reflection;
+using Newtonsoft.Json;
 
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-#pragma warning disable CS8603 // Possible null reference return.
+namespace CentrallyManagedProject;
 
-namespace CentrallyManagedProject
+public static class CentrallyManagedDependencyPresenter
 {
-    public static class CentrallyManagedDependencyPresenter
-    {
-        public static string GetJsonVersion()
-        {
-            return GetVersion(typeof(JsonConvert).Assembly);
-        }
+    public static string? GetJsonVersion() => GetVersion(typeof(JsonConvert).Assembly);
 
-        public static string GetSerilogVersion()
-        {
-            return GetVersion(typeof(Serilog.ILogger).Assembly);
-        }
+    public static string? GetSerilogVersion() => GetVersion(typeof(Serilog.ILogger).Assembly);
 
-        private static string GetVersion(Assembly ass)
-        {
-            return ass.CustomAttributes.Single(a => a.AttributeType == typeof(AssemblyFileVersionAttribute)).ConstructorArguments[0].Value.ToString();
-        }
-    }
+    private static string? GetVersion(Assembly assembly)
+        => assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
 }

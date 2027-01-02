@@ -1,20 +1,12 @@
-﻿using Newtonsoft.Json;
-using System.Reflection;
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-#pragma warning disable CS8603 // Possible null reference return.
+﻿using System.Reflection;
+using Newtonsoft.Json;
 
-namespace ProjectInSubfolder
+namespace ProjectInSubfolder;
+
+public static class SubfolderManagedDependencyPresenter
 {
-    public static class SubfolderManagedDependencyPresenter
-    {
-        public static string GetJsonVersion()
-        {
-            return GetVersion(typeof(JsonConvert).Assembly);
-        }
+    public static string? GetJsonVersion() => GetVersion(typeof(JsonConvert).Assembly);
 
-        private static string GetVersion(Assembly ass)
-        {
-            return ass.CustomAttributes.Single(a => a.AttributeType == typeof(AssemblyFileVersionAttribute)).ConstructorArguments[0].Value.ToString();
-        }
-    }
+    private static string? GetVersion(Assembly assembly)
+        => assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
 }

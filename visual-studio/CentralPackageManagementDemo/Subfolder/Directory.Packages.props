@@ -1,5 +1,6 @@
 <Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
   <ItemGroup>
-    <PackageVersion Include="Newtonsoft.Json" Version="11.0.1"  />
+    <PackageVersion Update="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 </Project>
