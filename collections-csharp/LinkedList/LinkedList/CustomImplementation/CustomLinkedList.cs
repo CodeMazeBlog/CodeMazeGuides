@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections;
 
 namespace LinkedList.CustomImplementation
 {
     public class CustomLinkedList<T> : IEnumerable<Node<T>>
     {
-        public Node<T>? First { get; set; }
-        public int Count { get; set; }
+        public Node<T>? First { get; private set; }
+        public int Count { get; private set; }
 
         public void AddFirst(Node<T> nodeToAdd)
         {
@@ -117,24 +111,26 @@ namespace LinkedList.CustomImplementation
         {
             var find = Find(valueToFind);
 
-            if (find is not null)
+            if (find is null)
             {
-                nodeToAdd.Prev = find.Prev;
-
-                if (find.Prev?.Next is not null)
-                {
-                    find.Prev.Next = nodeToAdd;
-                }
-
-                nodeToAdd.Next = find;
-                find.Prev = nodeToAdd;
-
-                Count++;
+                AddLast(nodeToAdd);
 
                 return;
             }
 
-            AddLast(nodeToAdd);
+            if (find.Prev is null)
+            {
+                AddFirst(nodeToAdd);
+
+                return;
+            }
+
+            nodeToAdd.Prev = find.Prev;
+            nodeToAdd.Next = find;
+            find.Prev.Next = nodeToAdd;
+            find.Prev = nodeToAdd;
+
+            Count++;
         }
 
         public void AddBefore(T valueToAdd, T valueToFind)
@@ -172,7 +168,11 @@ namespace LinkedList.CustomImplementation
             var next = find.Next;
             var prev = find.Prev;
 
-            if (prev is not null)
+            if (prev is null)
+            {
+                First = next;
+            }
+            else
             {
                 prev.Next = next;
             }
@@ -192,38 +192,35 @@ namespace LinkedList.CustomImplementation
                 return;
             }
 
-            var next = First.Next;
+            First = First.Next;
 
-            if(next is not null)
+            if (First is not null)
             {
-                next.Prev = null;
-                First = next;
-
-                return;
+                First.Prev = null;
             }
 
-            First = null;
+            Count--;
         }
 
         public void RemoveLast()
         {
             var lastNode = GetLastNode();
 
-            if(lastNode is not null)
+            if (lastNode is null)
             {
-                var prev = lastNode.Prev;
-
-                if (prev is not null)
-                {
-                    prev.Next = null;
-                }
-
-                lastNode.Prev = null;
-
-                Count--;
+                return;
             }
 
-            RemoveFirst();
+            if (lastNode.Prev is null)
+            {
+                First = null;
+            }
+            else
+            {
+                lastNode.Prev.Next = null;
+            }
+
+            Count--;
         }
 
         public void Clear()
@@ -234,14 +231,7 @@ namespace LinkedList.CustomImplementation
 
         public void PrintElements()
         {
-            foreach (var item in this)
-            {
-                Console.WriteLine($" ==> {item.Value}");
-            }
-
-            Console.WriteLine();
-            Console.WriteLine();
-            Console.WriteLine("---------------------------------");
+            Console.WriteLine($"==> {string.Join(" ==> ", this.Select(item => item.Value))}");
         }
 
         public IEnumerator<Node<T>> GetEnumerator()

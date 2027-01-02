@@ -1,11 +1,4 @@
 ﻿using LinkedList.CustomImplementation;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LinkedList
 {
@@ -21,9 +14,26 @@ namespace LinkedList
             AddBefore(customLinkedList);
             AddLast(customLinkedList);
             Remove(customLinkedList);
+            PrintLinkedList(customLinkedList);
+
             Clear(customLinkedList);
 
-            PrintLinkedList(customLinkedList);
+            RemoveFirstNode();
+        }
+
+        public CustomLinkedList<int> RemoveFirstNode()
+        {
+            var customList = new CustomLinkedList<int>();
+            customList.AddFirst(new Node<int>(3));
+            customList.AddFirst(new Node<int>(2));
+            customList.AddFirst(new Node<int>(1));
+
+            customList.Remove(1);
+
+            Console.WriteLine($"==> {string.Join(" ==> ", customList.Select(item => item.Value))}");
+            Console.WriteLine($"Count: {customList.Count}, first value: {customList.First?.Value}");
+
+            return customList;
         }
 
         private void AddFirst(CustomLinkedList<int> customLinkedList)
