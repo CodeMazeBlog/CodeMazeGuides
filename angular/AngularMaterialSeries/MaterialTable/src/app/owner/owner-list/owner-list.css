@@ -1,0 +1,17 @@
+.filter {
+  display: flex;
+  justify-content: center;
+}
+
+.filter mat-form-field {
+  width: 40%;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 500px;
+}

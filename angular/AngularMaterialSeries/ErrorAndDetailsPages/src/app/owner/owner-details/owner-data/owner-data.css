@@ -1,0 +1,39 @@
+section, mat-card-header, mat-card-actions {
+  display: flex;
+  justify-content: center;
+}
+
+mat-card {
+  width: 500px;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  text-align: center;
+}
+
+.owner-row {
+  display: flex;
+}
+
+.owner-row div {
+  flex: 1;
+}
+
+.advanced-color {
+  color: var(--mat-sys-primary);
+}
+
+.beginner-color {
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 599.98px) {
+  mat-card {
+    width: 100%;
+  }
+}

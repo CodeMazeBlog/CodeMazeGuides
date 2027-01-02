@@ -1,0 +1,42 @@
+a {
+  text-decoration: none;
+  color: var(--mat-sys-on-primary);
+}
+
+a:hover, a:active {
+  color: var(--mat-sys-primary-container);
+}
+
+.navigation-links {
+  margin-left: auto;
+}
+
+.navigation-items {
+  display: flex;
+  gap: 15px;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+mat-toolbar {
+  border-radius: 3px;
+}
+
+@media (min-width: 600px) {
+  .menu-button {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .navigation-links {
+    display: none;
+  }
+}
+
+@media (max-width: 959.98px) {
+  mat-toolbar {
+    border-radius: 0;
+  }
+}

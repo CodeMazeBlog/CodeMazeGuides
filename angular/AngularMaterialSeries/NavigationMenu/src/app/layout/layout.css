@@ -1,0 +1,16 @@
+.layout-wrapper {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+
+.flex-wrapper {
+  width: 80%;
+  height: 100%;
+}
+
+@media (max-width: 959.98px) {
+  .flex-wrapper {
+    width: 100%;
+  }
+}

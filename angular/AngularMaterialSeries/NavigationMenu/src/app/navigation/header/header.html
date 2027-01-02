@@ -1,0 +1,20 @@
+<mat-toolbar>
+  <div class="menu-button">
+    <button matIconButton aria-label="Toggle the side navigation" (click)="onToggleSidenav()">
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+  <div>
+    <a routerLink="/home">Owner-Account</a>
+  </div>
+  <div class="navigation-links">
+    <ul class="navigation-items">
+      <li>
+        <a routerLink="/owner">Owner Actions</a>
+      </li>
+      <li>
+        <a routerLink="/account">Account Actions</a>
+      </li>
+    </ul>
+  </div>
+</mat-toolbar>

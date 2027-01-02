@@ -1,0 +1,26 @@
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 250px;
+}
+
+.filter mat-form-field {
+  width: 40%;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+@media (max-width: 959.98px) {
+  .filter {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+table {
+  width: 100%;
+  min-width: 500px;
+}

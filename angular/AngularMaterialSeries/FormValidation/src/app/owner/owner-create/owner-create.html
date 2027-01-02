@@ -1,0 +1,46 @@
+<section>
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Create a new owner</mat-card-title>
+    </mat-card-header>
+    <form [formGroup]="ownerForm" autocomplete="off" novalidate (ngSubmit)="createOwner(ownerForm.value)">
+      <mat-card-content>
+        <mat-form-field>
+          <mat-label>Owner's name</mat-label>
+          <input matInput type="text" formControlName="name" id="name">
+          <mat-hint align="end">Not more than 60 characters long.</mat-hint>
+          @if (hasError('name', 'required')) {
+            <mat-error>Name is required</mat-error>
+          }
+          @if (hasError('name', 'maxlength')) {
+            <mat-error>You have more than 60 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Choose a date of birth</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="dateOfBirth" id="dateOfBirth"
+            readonly (click)="picker.open()">
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Owner's address</mat-label>
+          <input matInput type="text" formControlName="address" id="address">
+          <mat-hint align="end">Not more than 100 characters long.</mat-hint>
+          @if (hasError('address', 'required')) {
+            <mat-error>Address is required</mat-error>
+          }
+          @if (hasError('address', 'maxlength')) {
+            <mat-error>You have more than 100 characters</mat-error>
+          }
+        </mat-form-field>
+      </mat-card-content>
+      <mat-card-actions>
+        <button matButton="filled" [disabled]="!ownerForm.valid">Create</button>
+        <button type="button" matButton="filled" class="warn-button" (click)="onCancel()">Cancel</button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</section>

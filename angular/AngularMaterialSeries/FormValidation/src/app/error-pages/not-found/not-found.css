@@ -1,0 +1,21 @@
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 60px;
+  text-align: center;
+}
+
+section div:nth-child(1), section div:nth-child(3) {
+  color: var(--mat-sys-primary);
+  font-size: 50px;
+  line-height: 1.2;
+}
+
+section div:nth-child(1) {
+  margin-top: 20px;
+}
+
+section div:nth-child(2) {
+  width: 50%;
+}
