@@ -26,7 +26,10 @@ public static class Print2DArrayChessBoard
             for (int j = 0; j < board.GetLength(1); j++)
             {
                 Console.BackgroundColor = GetBackgroundColorOfSquare(i, j);
-                Console.ForegroundColor = Console.BackgroundColor == ConsoleColor.White ? ConsoleColor.Black : ConsoleColor.White;
+                Console.ForegroundColor = Console.BackgroundColor == ConsoleColor.White
+                    ? ConsoleColor.Black
+                    : ConsoleColor.White;
+
                 Console.Write(" " + board[i, j] + " ");
                 Console.ResetColor();
             }
