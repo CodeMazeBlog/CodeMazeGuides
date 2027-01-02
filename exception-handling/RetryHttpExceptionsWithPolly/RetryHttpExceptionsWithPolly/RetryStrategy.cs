@@ -6,10 +6,16 @@ namespace RetryHttpExceptionsWithPolly;
 
 public static class RetryStrategy
 {
-    public static async Task ExecuteAsync()
+    public static async Task ExecuteAsync(HttpClient httpClient)
     {
         var retryOptions = new RetryStrategyOptions
         {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<RateLimitedException>()
+                .Handle<HttpRequestException>(exception => exception.StatusCode is null
+                    or HttpStatusCode.RequestTimeout
+                    or >= HttpStatusCode.InternalServerError)
+                .Handle<TaskCanceledException>(exception => exception.InnerException is TimeoutException),
             MaxRetryAttempts = 3,
             BackoffType = DelayBackoffType.Exponential,
             Delay = TimeSpan.FromSeconds(1),
@@ -33,8 +39,8 @@ public static class RetryStrategy
 
         await pipeline.ExecuteAsync(async cancellationToken =>
         {
-            var response =
-                await new HttpClient().GetAsync("https://jsonplaceholder.typicode.com/users", cancellationToken);
+            using var response =
+                await httpClient.GetAsync("https://jsonplaceholder.typicode.com/users", cancellationToken);
             Console.WriteLine($"HTTP Status Code: {response.StatusCode}");
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new RateLimitedException(response.Headers.RetryAfter?.Delta);
