@@ -1,30 +1,24 @@
-﻿using System.Numerics;
-using System.Runtime.CompilerServices;
-using BenchmarkDotNet.Attributes;
-
+﻿using System.Runtime.CompilerServices;
 
 namespace CheckIfNumberIsPowerOf2;
 
-static public class PowerOf2Verifier
+public static class PowerOf2Verifier
 {
-    static public bool CheckWithLog(int n) 
+    public static bool CheckWithLog(long n)
     {
         var log = Math.Log2(n);
+
         return log == Math.Floor(log) && n > 0;
     }
 
-    static public bool CheckWithLog(ulong n) 
-    {
-        var log = Math.Log2(n);
-        return log == Math.Floor(log) && n > 0;
-    }
+    public static bool CheckWithBitMaskV1(int n) => (n & (-n)) == n && n > 0;
 
-    static public bool CheckWithBitMaskV1(int n) => (n & (-n)) == n && n > 0;
+    // The unary minus is not defined for ulong (CS0023), so we write the two's complement by hand
+    public static bool CheckWithBitMaskV2(ulong n) => (n & (~n + 1)) == n && n > 0;
 
-    // ERROR: Operator '-' cannot be applied to operand of type 'ulong' 
-    // static public bool CheckWithBitMaskV1(ulong n) => (n & (-n)) == n && n != 0;
+    public static bool CheckWithBitMaskV3(int n) => (n & (n - 1)) == 0 && n > 0;
 
-    static public bool CheckWithBitMaskV2(int n) => (n & (~n + 1)) == n && n > 0;
-
-    static public bool CheckWithBitMaskV3(int n) => (n & (n - 1)) == 0 && n > 0;
+    // Copy of BitOperations.IsPow2(int), for projects that target a version older than .NET 6
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsPow2(int value) => (value & (value - 1)) == 0 && value > 0;
 }
