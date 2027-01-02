@@ -1,0 +1,8 @@
+<section style="margin-left: 15px;">
+  <h2>List of Claims</h2>
+  <ul>
+    @for (claim of claims(); track $index) {
+      <li>{{claim.type}} : {{claim.value}}</li>
+    }
+  </ul>
+</section>

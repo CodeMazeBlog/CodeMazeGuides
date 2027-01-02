@@ -1,0 +1,48 @@
+<div class="card">
+  <div class="card-body">
+    <h1 class="card-title">Login</h1>
+    @if (showError()) {
+      <div class="alert alert-danger" role="alert">{{errorMessage()}}</div>
+    }
+    <form [formGroup]="loginForm" autocomplete="off" novalidate (ngSubmit)="loginUser(loginForm.value)">
+      <div class="mb-3 row">
+        <label for="username" class="col-form-label col-sm-2">Username:</label>
+        <div class="col-md-5">
+          <input type="text" id="username" formControlName="username" class="form-control" />
+        </div>
+        <div class="col-md-5">
+          @if (validateControl('username') && hasError('username', 'required')) {
+            <em>Username is required</em>
+          }
+        </div>
+      </div>
+      <div class="mb-3 row">
+        <label for="password" class="col-form-label col-sm-2">Password:</label>
+        <div class="col-md-5">
+          <input type="password" id="password" formControlName="password" class="form-control" />
+        </div>
+        <div class="col-md-5">
+          @if (validateControl('password') && hasError('password', 'required')) {
+            <em>Password is required</em>
+          }
+        </div>
+      </div>
+      <div>
+        <a [routerLink]="['/authentication/forgotpassword']">Forgot Password</a>
+      </div>
+      <br>
+      <div class="mb-3 row">
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-info" [disabled]="!loginForm.valid">Login</button>
+        </div>
+      </div>
+    </form>
+    <hr>
+    <div>
+      <h2>External Providers</h2>
+      <div style="padding: 20px;">
+        <asl-google-signin-button type="standard" size="large"></asl-google-signin-button>
+      </div>
+    </div>
+  </div>
+</div>

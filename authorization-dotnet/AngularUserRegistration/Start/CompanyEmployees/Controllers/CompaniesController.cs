@@ -1,0 +1,32 @@
+using CompanyEmployees.Contracts;
+using CompanyEmployees.Entities.DataTransferObjects;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CompanyEmployees.Controllers;
+
+[Route("api/companies")]
+[ApiController]
+public class CompaniesController : ControllerBase
+{
+    private readonly IRepositoryManager _repository;
+
+    public CompaniesController(IRepositoryManager repository)
+    {
+        _repository = repository;
+    }
+
+    [HttpGet]
+    public IActionResult GetCompanies()
+    {
+        var companies = _repository.Company.GetAllCompanies(trackChanges: false);
+
+        var companiesDto = companies.Select(c => new CompanyDto
+        {
+            Id = c.Id,
+            Name = c.Name,
+            FullAddress = string.Join(' ', c.Address, c.Country)
+        });
+
+        return Ok(companiesDto);
+    }
+}
