@@ -33,6 +33,8 @@ internal class Program
         RunIndexExamples();
         RunRangeExample();
         RunNameListExample();
+        RunTypeSupportExample();
+        RunEnumerableRangeExample();
     }
 
     static void RunIndexExamples() 
@@ -80,6 +82,29 @@ internal class Program
         PrintEnumerable("First Three Elements:", firstThree);
         PrintEnumerable("Last Three Elements:", lastThree);
         PrintEnumerable("Middle Three Elements:", middleThree);
+    }
+
+    static void RunTypeSupportExample()
+    {
+        var middleOfList = TypeSupportExamples.GetThreeElementsFromMiddle(names.ToList());
+        var afterArrayRange = TypeSupportExamples.ChangeArrayRange(names.ToArray());
+        var afterSpanRange = TypeSupportExamples.ChangeSpanRange(names.ToArray());
+
+        Console.WriteLine("\n\n\n\nType Support Examples:");
+
+        PrintEnumerable("Middle Three Elements of a List:", middleOfList);
+        PrintEnumerable("After Changing an Array Range:", afterArrayRange);
+        PrintEnumerable("After Changing a Span Range:", afterSpanRange);
+    }
+
+    static void RunEnumerableRangeExample()
+    {
+        Console.WriteLine("\n\n\n\nEnumerable.Range Example:");
+
+        int[] numbers = Enumerable.Range(1, 10).ToArray();
+
+        Console.WriteLine(string.Join(", ", Enumerable.Range(3, 4)));
+        Console.WriteLine(string.Join(", ", numbers[^3..]));
     }
 
     static void PrintEnumerable(string prefix, IEnumerable<string> arr)

@@ -53,4 +53,12 @@ public class NameListExamplesTest
 
         Assert.Equal(expected, result);
     }
+
+    [Fact]
+    public void GivenNameList_WhenRangeGoesPastTheEnd_ThenThrows()
+    {
+        var names = new NameList { "John", "Abdul", "Abby" };
+
+        Assert.Throws<ArgumentException>(() => names[1..5]);
+    }
 }

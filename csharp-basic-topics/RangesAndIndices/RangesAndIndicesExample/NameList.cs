@@ -27,10 +27,6 @@ public class NameList : IEnumerable<string>
 
     public void Add(string name) => _names.Add(name);
 
-    public List<string> Slice(int start, int length)
-        => _names
-              .Skip(start)
-              .Take(length)
-              .ToList();
+    public List<string> Slice(int start, int length) => _names.Slice(start, length);
 
 }
