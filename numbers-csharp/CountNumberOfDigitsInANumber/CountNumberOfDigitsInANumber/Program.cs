@@ -12,3 +12,5 @@ Console.WriteLine("BitManip  = " + DigitCounter.GetBitManipulationCount(number))
 Console.WriteLine("Fast      = " + DigitCounter.GetFastCount(number));
 
 BenchmarkRunner.Run<DigitCounterBenchmark>();
+BenchmarkRunner.Run<DigitCounterScalingBenchmark>();
+BenchmarkRunner.Run<MixedNumbersBenchmark>();

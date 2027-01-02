@@ -40,7 +40,7 @@ public class DrawingToolTests
         var actions = new[] { "Draw Circle", "Draw Square", "Color Circle Red" };
 
         // Act
-        tool.PerfromMultipleActions(actions);
+        tool.PerformMultipleActions(actions);
         var result = tool.UndoLastAction();
 
         // Assert
@@ -55,7 +55,7 @@ public class DrawingToolTests
         var actions = new[] { "Draw Circle", "Draw Square", "Color Circle Red" };
 
         // Act
-        var output = tool.PerfromMultipleActions(actions);
+        var output = tool.PerformMultipleActions(actions);
 
         // Assert
         Assert.Equal($"Performed actions: {string.Join(", ", actions.ToArray())}", output);
@@ -67,7 +67,7 @@ public class DrawingToolTests
         // Arrange
         var tool = new DrawingTool();
         var actions = new[] { "Draw Circle", "Draw Square", "Color Circle Red" };
-        tool.PerfromMultipleActions(actions);
+        tool.PerformMultipleActions(actions);
 
         // Act
         var undoneActions = tool.UndoLastNActions(2).ToList();
@@ -84,7 +84,7 @@ public class DrawingToolTests
         // Arrange
         var tool = new DrawingTool();
         var actions = new[] { "Draw Circle", "Draw Square" };
-        tool.PerfromMultipleActions(actions);
+        tool.PerformMultipleActions(actions);
 
         // Act
         var undoneActions = tool.UndoLastNActions(4).ToList();
@@ -107,5 +107,19 @@ public class DrawingToolTests
         // Assert
         Assert.Single(undoneActions);
         Assert.Equal("Failed to undo actions", undoneActions[0]);
+    }
+
+    [Fact]
+    public void When_UndoResultIsNotEnumerated_Then_ActionsAreStillUndone()
+    {
+        // Arrange
+        var tool = new DrawingTool();
+        tool.PerformMultipleActions("Draw Circle", "Draw Square");
+
+        // Act
+        _ = tool.UndoLastNActions(2);
+
+        // Assert
+        Assert.Equal("No action to undo", tool.UndoLastAction());
     }
 }

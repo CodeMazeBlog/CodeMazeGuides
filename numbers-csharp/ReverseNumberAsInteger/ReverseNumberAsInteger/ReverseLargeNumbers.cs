@@ -2,7 +2,7 @@
 
 namespace ReverseNumberAsInteger
 {
-    public class ReverseLargeNumbers
+    public static class ReverseLargeNumbers
     {
         public static BigInteger ReverseUsingDigitExtractionAndReconstruction(BigInteger num)
         {
@@ -18,18 +18,17 @@ namespace ReverseNumberAsInteger
             return reversedNumber;
         }        
 
-        public static BigInteger ReverseUsingMathPow(BigInteger num)
+        public static BigInteger ReverseUsingPowersOf10(BigInteger num)
         {
             var isNegative = num < 0;
-            num = num < 0 ? BigInteger.Abs(num) : num;
-            int length = (int)BigInteger.Log10(num) + 1;
-            BigInteger reversedNumber = 0;
-            var powerOf10 = BigInteger.Pow(10, length - 1);
+            num = BigInteger.Abs(num);
 
-            for (int i = 1; i <= length; i++)
+            BigInteger reversedNumber = 0;
+            var powerOf10 = GetHighestPowerOf10(num);
+
+            while (num != 0)
             {
-                BigInteger digit = num % 10;
-                reversedNumber += digit * powerOf10;
+                reversedNumber += num % 10 * powerOf10;
                 num /= 10;
                 powerOf10 /= 10;
             }
@@ -39,20 +38,14 @@ namespace ReverseNumberAsInteger
 
         public static BigInteger ReverseBySwappingDigits(BigInteger num)
         {
-            var isNegative = false;
-            if (num < 0)
-            {
-                isNegative = true;
-                num = -num;
-            }
+            var isNegative = num < 0;
+            num = BigInteger.Abs(num);
 
-            int totalNumOfDigits = (int)BigInteger.Log10(num);
-            BigInteger reversedNumber = 0;            
+            BigInteger reversedNumber = 0;
+            var leftPow = GetHighestPowerOf10(num);
+            BigInteger rightPow = 1;
 
-            var leftPow = BigInteger.Pow(10, totalNumOfDigits);
-            var rightPow = BigInteger.Pow(10, 0);
-
-           while(leftPow >= rightPow)
+            while (leftPow >= rightPow)
             {
                 var leftDigit = (num / leftPow) % 10;
                 var rightDigit = (num / rightPow) % 10;
@@ -104,6 +97,18 @@ namespace ReverseNumberAsInteger
             string reversedStr = new(charArray);
 
             return isNegative ? -BigInteger.Parse(reversedStr) : BigInteger.Parse(reversedStr);
+        }
+
+        private static BigInteger GetHighestPowerOf10(BigInteger num)
+        {
+            BigInteger powerOf10 = 1;
+
+            while (powerOf10 * 10 <= num)
+            {
+                powerOf10 *= 10;
+            }
+
+            return powerOf10;
         }
     }
 }

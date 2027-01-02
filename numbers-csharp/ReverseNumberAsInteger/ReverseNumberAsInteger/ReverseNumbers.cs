@@ -1,6 +1,6 @@
 ﻿namespace ReverseNumberAsInteger
 {
-    public class ReverseNumbers
+    public static class ReverseNumbers
     {
         public static int ReverseUsingDigitExtractionAndReconstruction(int num)
         {
@@ -12,7 +12,7 @@
                 return 0;
             }
 
-            int reversedNumber = 0;
+            var reversedNumber = 0;
 
             while (num != 0)
             {
@@ -54,7 +54,6 @@
 
         public static int ReverseUsingMathPow(int num)
         {
-            int maxValueDiv10 = int.MaxValue / 10;
             var isNegative = num < 0;
             num = isNegative ? -num : num;
 
@@ -64,36 +63,27 @@
             }
 
             int length = (int)Math.Floor(Math.Log10(num) + 1);
-            int reversedNumber = 0;
-            int[] powersOf10 = new int[10];
-            powersOf10[0] = 1;
-
-            for (int i = 1; i < 10; i++)
-            {
-                powersOf10[i] = powersOf10[i - 1] * 10;
-            }            
+            long reversedNumber = 0;
 
             for (int i = length - 1; i >= 0; i--)
             {
                 var remainder = num % 10;
 
-                if ((remainder * powersOf10[i] / 10) >= maxValueDiv10)
-                {
-                    return 0;
-                }
-
-                reversedNumber += remainder * powersOf10[i];
+                reversedNumber += remainder * (long)Math.Pow(10, i);
 
                 num /= 10;
             }
 
-            return isNegative ? -reversedNumber : reversedNumber;
+            if (reversedNumber > int.MaxValue)
+            {
+                return 0;
+            }
+
+            return (int)(isNegative ? -reversedNumber : reversedNumber);
         }
         
         public static int ReverseBySwappingDigits(int num)
         {
-            int maxValueDiv10 = int.MaxValue / 10;
-
             if (num == int.MaxValue || num == int.MinValue || num == 0)
             {
                 return 0;
@@ -101,9 +91,9 @@
 
             var isNegative = num < 0;
             num = isNegative ? -num : num;
-            int reversedNumber = 0;
+            long reversedNumber = 0;
             int totalNumOfDigits = (int)Math.Floor(Math.Log10(num)) + 1;
-            int[] powersOf10 = new int[10];
+            long[] powersOf10 = new long[10];
             powersOf10[0] = 1;
 
             for (int i = 1; i < 10; i++)
@@ -119,11 +109,6 @@
                 var leftDigit = (num / powersOf10[leftPowIndex]) % 10;
                 var rightDigit = (num / powersOf10[rightPowIndex]) % 10;
 
-                if ((rightDigit * (powersOf10[leftPowIndex] / 10)) >= maxValueDiv10)
-                {
-                    return 0;
-                }
-
                 if (leftPowIndex != rightPowIndex)
                 {
                     reversedNumber += leftDigit * powersOf10[rightPowIndex];
@@ -138,7 +123,12 @@
                 rightPowIndex++;
             }
 
-            return isNegative ? -reversedNumber : reversedNumber;
+            if (reversedNumber > int.MaxValue)
+            {
+                return 0;
+            }
+
+            return (int)(isNegative ? -reversedNumber : reversedNumber);
         }
 
         public static int ReverseAsString(int num)
@@ -150,7 +140,7 @@
 
             var isNegative = num < 0;
             ReadOnlySpan<char> numChars = Math.Abs(num).ToString().AsSpan();
-            int length = numChars.Length;
+            var length = numChars.Length;
             Span<char> reversedChars = stackalloc char[length];            
 
             for (int i = 0; i < length; i++)
