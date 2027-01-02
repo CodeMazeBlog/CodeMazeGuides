@@ -1,6 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace DifferentTypesOfCommentsInCSharp
+﻿namespace DifferentTypesOfCommentsInCSharp
 {
     /// <summary>
     ///   Class <c>DocumentationComments</c> shows different possibilities 

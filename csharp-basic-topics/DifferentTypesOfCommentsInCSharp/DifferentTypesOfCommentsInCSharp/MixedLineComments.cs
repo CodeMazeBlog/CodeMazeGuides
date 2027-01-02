@@ -1,6 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace DifferentTypesOfCommentsInCSharp
+﻿namespace DifferentTypesOfCommentsInCSharp
 {
     /*
        IMPORTANT:
@@ -8,7 +6,7 @@ namespace DifferentTypesOfCommentsInCSharp
            are here to show you examples of commenting code.
      
 
-         This file shows a few examples of single-line comments
+         This file shows a few examples of single-line and multi-line comments
     */
     public static class MixedLineComments
     {
