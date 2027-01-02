@@ -1,42 +1,31 @@
-﻿
-namespace Lucene.NetBasicExample
+﻿using Lucene.NetBasicExample;
+
+using var searchEngine = new SearchEngine();
+
+Console.WriteLine("Beginning Index");
+searchEngine.Index();
+Console.WriteLine("Completed Index");
+
+Console.WriteLine("Beginning Index Update");
+searchEngine.AddToIndex();
+searchEngine.ChangeInIndex();
+searchEngine.DeleteFromIndex();
+Console.WriteLine("Completed Index Update");
+
+searchEngine.ShowReaderSnapshot();
+
+while (true)
 {
-    public class Program
+    Console.WriteLine($"{Environment.NewLine}Enter Search Criteria or Just Press Enter to End Program:");
+    var input = Console.ReadLine();
+
+    if (string.IsNullOrWhiteSpace(input))
     {
-        public static void Main(string[] args)
-        {
-            SearchEngine.GetData();
-            Console.WriteLine("Beginning Index");
-            SearchEngine.Index();
-            Console.WriteLine("Completed Index");
-            Console.WriteLine("Beginning Index Update");
-            SearchEngine.AddToIndex();
-            SearchEngine.ChangeInIndex();
-            SearchEngine.DeleteFromIndex();
-            Console.WriteLine("Completed Index Update");
-            var run = true;
-            while (run)
-            {
-                Console.WriteLine($"{Environment.NewLine} Enter Search Criteria or Just Press Enter to End Program:");
-                run = RunSearch();
-            }
-        }
+        break;
+    }
 
-        private static bool RunSearch()
-        {
-            var input = Console.ReadLine();
-            if (String.IsNullOrWhiteSpace(input))
-            {
-                SearchEngine.Dispose();
-                return false;
-            }
-
-            foreach (var s in SearchEngine.Search(input))
-            {
-                Console.WriteLine(s);
-            }
-
-            return true;
-        }
+    foreach (var result in searchEngine.Search(input))
+    {
+        Console.WriteLine(result);
     }
 }

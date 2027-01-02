@@ -1,55 +1,91 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using static Lucene.NetBasicExample.SearchEngine;
+using Lucene.NetBasicExample;
 
-namespace Lucene.NetBasicExampleTests
+namespace Lucene.NetBasicExampleTests;
+
+[TestClass]
+[DoNotParallelize]
+public class LuceneDotNetBasicExamplesTest
 {
-    [TestClass]
-    public class LuceneDotNetBasicExamplesTest
+    private SearchEngine _searchEngine = null!;
+
+    [TestInitialize]
+    public void Setup()
     {
-        [TestMethod]
-        public void Test1_WhenCallingGetData_ThenNotNull()
-        {
-            GetData();
-            Assert.IsNotNull(Data);
-        }
+        _searchEngine = new SearchEngine();
+        _searchEngine.Index();
+    }
 
-        [TestMethod]
-        public void Test2_WhenCallingIndex_ThenWriterNumDocsGreaterThanZero()
-        {
-            Index();
-            Assert.IsTrue(Writer.NumDocs > 0);
-        }
+    [TestCleanup]
+    public void Cleanup() => _searchEngine.Dispose();
 
-        [TestMethod]
-        public void Test3_WhenCallingAddToIndex_ThenResultCountIsGreaterThanZero()
-        {
-            AddToIndex();
-            var result = Search("AddedFirstName");
-            Assert.IsTrue(result.Count > 0);
-        }
+    [TestMethod]
+    public void WhenCallingGetData_ThenTenPeopleAreReturned()
+    {
+        Assert.HasCount(10, SearchEngine.GetData());
+    }
 
-        [TestMethod]
-        public void Test4_WhenCallingChangeInIndex_ThenResultCountGreaterThanZero()
-        {
-            ChangeInIndex();
-            var result = Search("UpdateFirstName");
-            Assert.IsTrue(result.Count > 0);
-        }
+    [TestMethod]
+    public void WhenSearchingFirstName_ThenOnlyWholeWordMatches()
+    {
+        var result = _searchEngine.Search("fred");
 
-        [TestMethod]
-        public void Test5_WhenCallingDeleteFromIndex_ThenResultCountLessThanOne()
-        {
-            DeleteFromIndex();
-            var result = Search("TestFirstName");
-            Assert.IsTrue(result.Count < 1);
-        }
+        Assert.HasCount(1, result);
+        Assert.Contains("Fred George Herb A tall thin man.", result[0]);
+    }
 
-        [TestMethod]
-        public void Test6_WhenCallingDispose_ThenWriterIsClosed()
-        {
-            Dispose();
-            Assert.IsTrue(Writer.IsClosed);
-        }
+    [TestMethod]
+    public void WhenSearchingTwoWords_ThenDocumentsWithBothComeFirst()
+    {
+        var result = _searchEngine.Search("tall thin");
+
+        Assert.HasCount(4, result);
+        Assert.Contains("A tall thin man.", result[0]);
+        Assert.Contains("A tall thin woman.", result[1]);
+    }
+
+    [TestMethod]
+    public void WhenCallingAddToIndex_ThenNewEntryIsFound()
+    {
+        _searchEngine.AddToIndex();
+
+        Assert.HasCount(1, _searchEngine.Search("AddedFirstName"));
+    }
+
+    [TestMethod]
+    public void WhenCallingChangeInIndex_ThenOnlyUpdatedEntryIsFound()
+    {
+        _searchEngine.AddToIndex();
+        _searchEngine.ChangeInIndex();
+
+        Assert.HasCount(1, _searchEngine.Search("UpdatedFirstName"));
+        Assert.IsEmpty(_searchEngine.Search("AddedFirstName"));
+    }
+
+    [TestMethod]
+    public void WhenCallingDeleteFromIndex_ThenEntryIsNotFound()
+    {
+        _searchEngine.AddToIndex();
+        _searchEngine.ChangeInIndex();
+        _searchEngine.DeleteFromIndex();
+
+        Assert.IsEmpty(_searchEngine.Search("UpdatedFirstName"));
+    }
+
+    [TestMethod]
+    [DataRow("tall (thin", 4)]
+    [DataRow("tall AND", 4)]
+    [DataRow("*tall", 4)]
+    [DataRow("(", 0)]
+    [DataRow("/(tall/", 4)]
+    public void WhenInputHasBrokenQuerySyntax_ThenItIsSearchedAsPlainText(string input, int expectedCount)
+    {
+        Assert.HasCount(expectedCount, _searchEngine.Search(input));
+    }
+
+    [TestMethod]
+    public void WhenInputUsesOperators_ThenTheyStillWork()
+    {
+        Assert.HasCount(2, _searchEngine.Search("tall AND thin"));
+        Assert.HasCount(2, _searchEngine.Search("Description:thin"));
     }
 }
