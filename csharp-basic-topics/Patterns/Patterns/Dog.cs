@@ -1,29 +1,17 @@
-﻿namespace Patterns
+﻿namespace Patterns;
+
+public class Dog : Animal
 {
-    public class Dog : Animal
+    public Dog()
     {
-        public Dog()
-        {
-            InitializeDog();
-        }
+        Name = "Dog";
+        Description = "furry animal with tail and paws";
+    }
 
-        private void InitializeDog()
-        {
-            Name = "Dog";
-            Description = "furry animal with tail and paws";
-            Age = new Random().Next(100);
-        }
+    public override Animal CreateClone()
+    {
+        Cloned = true;
 
-        public Dog(bool clone)
-        {
-            Clone = clone;
-            InitializeDog();
-        }
-
-        public override Animal CreateClone()
-        {
-            Cloned = true;
-            return new Dog(true);
-        }
+        return new Dog { Clone = true };
     }
 }
