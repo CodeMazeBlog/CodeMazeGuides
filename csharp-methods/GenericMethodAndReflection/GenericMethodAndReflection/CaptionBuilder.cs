@@ -52,4 +52,16 @@ public class CaptionBuilder
     {
         return typeof(T).Name;
     }
+
+    public async Task<string?> ClassCaptionAsync<T>()
+    {
+        await Task.Delay(10);
+
+        return ClassCaption<T>();
+    }
+
+    public string RequiredCaption<T>(T obj)
+    {
+        return ObjectCaption(obj) ?? throw new InvalidOperationException("The object has no caption");
+    }
 }
