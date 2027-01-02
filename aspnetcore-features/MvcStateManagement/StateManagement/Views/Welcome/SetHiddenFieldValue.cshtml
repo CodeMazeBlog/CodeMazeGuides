@@ -1,0 +1,26 @@
+@model User
+
+@{
+    ViewData["Title"] = "SetHiddenFieldValue";
+}
+
+<h1>SetHiddenFieldValue</h1>
+
+<form asp-action="SetHiddenFieldValue">
+    @Html.HiddenFor(model => model.Id)
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Age)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Age)
+        </dd>
+    </dl>
+    <input type="submit" value="Submit" />
+</form>

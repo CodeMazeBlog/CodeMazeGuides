@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Books";
+}
+
+<h1>Books</h1>
+
+<form asp-action="CreateBook">
+    <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input type="text" id="title" name="title" class="form-control" />
+    </div>
+    <input type="submit" value="Create" class="btn btn-primary" />
+</form>

@@ -1,0 +1,57 @@
+@model IEnumerable<BookStoreWithData.Models.Book>
+
+@{
+    ViewData["Title"] = "Index";
+    Book firstBook = Model.FirstOrDefault() ?? new Book();
+}
+
+<h1>Index</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <label asp-for="@firstBook.Id"></label>
+            </th>
+            <th>
+                <label asp-for="@firstBook.Title"></label>
+            </th>
+            <th>
+                <label asp-for="@firstBook.Genre"></label>
+            </th>
+            <th>
+                <label asp-for="@firstBook.Price"></label>
+            </th>
+            <th>
+                <label asp-for="@firstBook.PublishDate"></label>
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @item.Id
+                </td>
+                <td>
+                    @item.Title
+                </td>
+                <td>
+                    @item.Genre
+                </td>
+                <td>
+                    @item.Price.ToString("C")
+                </td>
+                <td>
+                    @item.PublishDate.ToShortDateString()
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
