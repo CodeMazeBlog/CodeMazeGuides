@@ -5,34 +5,30 @@ using System.Data;
 
 namespace DataTableToJsonTests
 {
+    [InProcess]
+    [GroupBenchmarksBy(BenchmarkDotNet.Configs.BenchmarkLogicalGroupRule.ByParams)]
     [MemoryDiagnoser]
     [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
     [RankColumn, MeanColumn, MedianColumn]
-    [HideColumns(new string[] { "Gen0","Gen1","Gen2" })]
+    [HideColumns("Gen0", "Gen1", "Gen2")]
     public class Benchmark
     {
-        public class Student
-        {
-            public string FirstName { get; set; } = string.Empty;
-            public string LastName { get; set; } = string.Empty;
-            public int BirthYear { get; set; }
-        }
+        private readonly Faker<Student> _faker = new Faker<Student>().UseSeed(2026);
 
-        private readonly Faker<Student> _faker = new Faker<Student>();
+        private DataTable dataTable = new();
 
-        public DataTable dataTable;
+        [Params(1_000, 10_000, 100_000)]
+        public int RowCount { get; set; }
 
-        public Benchmark()
-        {
-            dataTable = GenerateDummyDataTable();
-        }
+        [GlobalSetup]
+        public void Setup() => dataTable = GenerateDummyDataTable(RowCount);
 
         public DataTable GenerateDummyDataTable(int count = 1000)
         {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("FirstName");
-            dt.Columns.Add("LastName");
-            dt.Columns.Add("BirthYear");
+            var dt = new DataTable();
+            dt.Columns.Add("FirstName", typeof(string));
+            dt.Columns.Add("LastName", typeof(string));
+            dt.Columns.Add("BirthYear", typeof(int));
 
             foreach (var item in _faker
                 .RuleFor(m => m.FirstName, faker => faker.Person.FirstName)
@@ -40,45 +36,20 @@ namespace DataTableToJsonTests
                 .RuleFor(m => m.BirthYear, faker => faker.Person.DateOfBirth.Year)
                 .Generate(count))
                 dt.Rows.Add(new object[] { item.FirstName, item.LastName, item.BirthYear });
-            
+
             return dt;
         }
 
         [Benchmark]
-        public void NewtonsoftJsonNet() => Methods.DataTableNewtonsoftJsonNet(dataTable);
+        public string NewtonsoftJsonNet() => Methods.DataTableNewtonsoftJsonNet(dataTable);
 
         [Benchmark]
-        public void SystemTextJson() => Methods.DataTableSystemTextJson(dataTable);
+        public string SystemTextJson() => Methods.DataTableSystemTextJson(dataTable);
 
         [Benchmark]
-        public void Linq() => Methods.DataTableLinq(dataTable);
+        public string Linq() => Methods.DataTableLinq(dataTable);
 
         [Benchmark]
-        public void StringBuilder() => Methods.DataTableStringBuilder(dataTable);
-
-    }
-
-    public class Benchmark_10000 : Benchmark
-    {
-        public Benchmark_10000()
-        {
-            dataTable = GenerateDummyDataTable(10000);
-        }
-    }
-
-    public class Benchmark_100000 : Benchmark
-    {
-        public Benchmark_100000()
-        {
-            dataTable = GenerateDummyDataTable(100000);
-        }
-    }
-
-    public class Benchmark_1000000 : Benchmark
-    {
-        public Benchmark_1000000()
-        {
-            dataTable = GenerateDummyDataTable(1000000);
-        }
+        public string StringBuilder() => Methods.DataTableStringBuilder(dataTable);
     }
 }
