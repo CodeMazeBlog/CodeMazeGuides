@@ -15,3 +15,17 @@ var serviceProvider = services.BuildServiceProvider();
 var mediator = serviceProvider.GetRequiredService<IMediator>();
 
 await mediator.Publish(new Notification("Hello, World!"));
+
+await mediator.Publish(new BlockingNotification("Hello, World!"));
+
+var publishTask = mediator.Publish(new OrderPlaced(42));
+
+try
+{
+    await publishTask;
+}
+catch (Exception exception)
+{
+    Console.WriteLine($"Caught: {exception.Message}");
+    Console.WriteLine($"Failed handlers: {publishTask.Exception?.InnerExceptions.Count}");
+}
