@@ -1,112 +1,125 @@
-﻿using BenchmarkDotNet.Attributes;
-using StringBuilderType;
-using System.Text;
+﻿using System.Text;
+using BenchmarkDotNet.Attributes;
 
-namespace BenchmarkRunner
-{    
-    [MemoryDiagnoser]
-    public class StringBuilderBenchmark
+namespace BenchmarkRunner;
+
+[InProcess]
+[MemoryDiagnoser]
+public class StringBuilderBenchmark
+{
+    private const string Characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    private string _letters = string.Empty;
+
+    [GlobalSetup]
+    public void Setup()
     {
-        public static readonly StringBuilderMethods stringBuilderMethods = new StringBuilderMethods();
+        var random = new Random(42);
 
-        [Benchmark]
-        public void AppendWithStringBuilder()
+        _letters = new string(random.GetItems<char>(Characters, 2000));
+    }
+
+    [Benchmark]
+    public string AppendWithStringBuilder()
+    {
+        var stringBuilder = new StringBuilder("1234");
+
+        for (var i = 0; i < 1000; i++)
         {
-            var stringBuilder = new StringBuilder("1234");
-
-            for (int i = 0; i < 1000; i++)
-            {
-                stringBuilder.Append(i.ToString());
-            }
+            stringBuilder.Append(i);
         }
 
-        [Benchmark]
-        public void AppendWithString()
-        {
-            var arg = "1234";
+        return stringBuilder.ToString();
+    }
 
-            for (int i = 0; i < 1000; i++)
-            {
-                arg += i.ToString();
-            }
+    [Benchmark]
+    public string AppendWithString()
+    {
+        var text = "1234";
+
+        for (var i = 0; i < 1000; i++)
+        {
+            text += i;
         }
 
-        [Benchmark]
-        public void InsertWithStringBuilder()
-        {
-            var sb = new StringBuilder("0");
+        return text;
+    }
 
-            for (int i = 1; i <= 1000; i++)
-            {
-                sb.Insert(i, "0");
-            }
+    [Benchmark]
+    public string InsertWithStringBuilder()
+    {
+        var stringBuilder = new StringBuilder("0");
+
+        for (var i = 0; i < 1000; i++)
+        {
+            stringBuilder.Insert(0, "0");
         }
 
-        [Benchmark]
-        public void InsertWithString()
-        {
-            var arg = "0";
+        return stringBuilder.ToString();
+    }
 
-            for (int i = 1; i <= 1000; i++)
-            {
-                arg = arg.Insert(i, "0");
-            }
+    [Benchmark]
+    public string InsertWithString()
+    {
+        var text = "0";
+
+        for (var i = 0; i < 1000; i++)
+        {
+            text = text.Insert(0, "0");
         }
 
-        [Benchmark]
-        public void RemoveWithStringBuilder()
-        {
-            var sampleLetters = RandomString(2000);
-            var sb = new StringBuilder(sampleLetters);
+        return text;
+    }
 
-            for (int i = 0; i < 100; i++)
-            {
-                sb.Remove(1, 2);
-            }
+    [Benchmark]
+    public string RemoveWithStringBuilder()
+    {
+        var stringBuilder = new StringBuilder(_letters);
+
+        for (var i = 0; i < 100; i++)
+        {
+            stringBuilder.Remove(1, 2);
         }
 
-        [Benchmark]
-        public void RemoveWithString()
-        {
-            var sampleLetters = RandomString(2000);
+        return stringBuilder.ToString();
+    }
 
-            for (int i = 0; i < 100; i++)
-            {
-                sampleLetters = sampleLetters.Remove(1, 2);
-            }
+    [Benchmark]
+    public string RemoveWithString()
+    {
+        var text = _letters;
+
+        for (var i = 0; i < 100; i++)
+        {
+            text = text.Remove(1, 2);
         }
 
-        [Benchmark]
-        public void ReplaceWithStringBuilder()
-        {
-            var sampleLetters = RandomString(2000);
-            var sb = new StringBuilder(sampleLetters);
+        return text;
+    }
 
-            for (int i = 0; i < 100; i++)
-            {
-                var letter = sampleLetters[i];
-                sb.Replace(letter, '0');
-            }
+    [Benchmark]
+    public string ReplaceWithStringBuilder()
+    {
+        var stringBuilder = new StringBuilder(_letters);
+
+        foreach (var character in Characters)
+        {
+            stringBuilder.Replace(character, '0');
         }
 
-        [Benchmark]
-        public void ReplaceWithString()
-        {
-            var sampleLetters = RandomString(2000);
+        return stringBuilder.ToString();
+    }
 
-            for (int i = 0; i < 100; i++)
-            {
-                var letter = sampleLetters[i];
-                sampleLetters = sampleLetters.Replace(letter, '0');
-            }
+    [Benchmark]
+    public string ReplaceWithString()
+    {
+        var text = _letters;
+
+        foreach (var character in Characters)
+        {
+            text = text.Replace(character, '0');
         }
 
-        public static string RandomString(int length)
-        {
-            Random random = new Random();
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            return new string(Enumerable.Repeat(chars, length).Select(s => s[random.Next(s.Length)]).ToArray());
-        }
-
+        return text;
     }
 }
