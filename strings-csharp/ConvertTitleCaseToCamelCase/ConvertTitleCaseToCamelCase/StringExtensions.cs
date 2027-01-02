@@ -1,24 +1,30 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Text.Json;
+using System.Text.RegularExpressions;
 
-namespace ConvertTitleCaseToCamelCase
+namespace ConvertTitleCaseToCamelCase;
+
+public static class StringExtensions
 {
-    public static class StringExtensions
+    public static string ToCamelCase(this string str)
     {
-        public static string ToCamelCase(this string str)
-        {
-            var words = str.Split(new[] { "_", " " }, StringSplitOptions.RemoveEmptyEntries);
+        var words = str.Split(['_', ' '], StringSplitOptions.RemoveEmptyEntries);
 
-            var leadWord = Regex.Replace(words[0], @"([A-Z])([A-Z]+|[a-z0-9]+)($|[A-Z]\w*)",
-                m =>
-                {
-                    return m.Groups[1].Value.ToLower() + m.Groups[2].Value.ToLower() + m.Groups[3].Value;
-                });
+        if (words.Length == 0)
+            return string.Empty;
 
-            var tailWords = words.Skip(1)
-                .Select(word => char.ToUpper(word[0]) + word.Substring(1))
-                .ToArray();
+        var leadWord = Regex.Replace(words[0], @"^\p{Lu}+(?!\p{Ll})|^\p{Lu}",
+            m => m.Value.ToLowerInvariant());
 
-            return $"{leadWord}{string.Join(string.Empty, tailWords)}";
-        }
+        var tailWords = words.Skip(1)
+            .Select(word => char.ToUpperInvariant(word[0]) + word[1..]);
+
+        return $"{leadWord}{string.Join(string.Empty, tailWords)}";
+    }
+
+    public static string ToCamelCaseWithPolicies(this string str)
+    {
+        var pascalCase = JsonNamingPolicy.PascalCase.ConvertName(str.Replace('_', ' '));
+
+        return JsonNamingPolicy.CamelCase.ConvertName(pascalCase);
     }
 }
