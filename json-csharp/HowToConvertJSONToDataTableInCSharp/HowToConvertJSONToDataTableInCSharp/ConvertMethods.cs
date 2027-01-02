@@ -8,11 +8,12 @@ namespace HowToConvertJSONToDataTableInCSharp
 {
     public class ConvertMethods
     {
-        private const string _sampleJson
-                    = @"[{""FirstName"":""Conrad"",
-                          ""LastName"":""Ushie"",
-                          ""BirthYear"":1995,
-                          ""Subject"":""Physics""}]";
+        private const string _sampleJson = """
+            [{"FirstName":"Conrad",
+              "LastName":"Ushie",
+              "BirthYear":1995,
+              "Subject":"Physics"}]
+            """;
 
         public static DataTable? UseNewtonsoftJson(string sampleJson = _sampleJson)
         {
@@ -41,22 +42,19 @@ namespace HowToConvertJSONToDataTableInCSharp
                 return dataTable;
             }
 
-            var dataArray = data.EnumerateArray();
-            JsonElement firstObject = dataArray.First();
-
-            var firstObjectProperties = firstObject.EnumerateObject();
-            foreach (var element in firstObjectProperties)
+            foreach (var obj in data.EnumerateArray())
             {
-                dataTable.Columns.Add(element.Name);
-            }
-
-            foreach (var obj in dataArray)
-            {
-                var objProperties = obj.EnumerateObject();
                 DataRow newRow = dataTable.NewRow();
-                foreach (var item in objProperties)
+                foreach (var item in obj.EnumerateObject())
                 {
-                    newRow[item.Name] = item.Value;
+                    if (!dataTable.Columns.Contains(item.Name))
+                    {
+                        dataTable.Columns.Add(item.Name);
+                    }
+
+                    newRow[item.Name] = item.Value.ValueKind == JsonValueKind.Null
+                        ? DBNull.Value
+                        : item.Value;
                 }
                 dataTable.Rows.Add(newRow);
             }
@@ -64,6 +62,7 @@ namespace HowToConvertJSONToDataTableInCSharp
             return dataTable;
         }
 
+        // Demonstration only: it breaks on ordinary values, so don't use it on real data.
         public static DataTable? ManuallyConvertJsonToDataTable(string sampleJson = _sampleJson)
         {
             DataTable? dataTable = new();

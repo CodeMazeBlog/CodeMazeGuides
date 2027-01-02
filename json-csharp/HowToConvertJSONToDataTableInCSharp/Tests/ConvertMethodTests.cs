@@ -8,7 +8,7 @@ namespace Tests
         [Fact]
         public void GivenJsonString_WhenUsingNewtonsoftJson_ThenDeserializeToADataTable()
         {
-            var dataTable = ConvertMethods.UseNewtonsoftJson();
+            var dataTable = ConvertMethods.UseNewtonsoftJson()!;
             var studentRow = dataTable.Rows[0];
             var FirstName = "Conrad";
             var LastName = "Ushie";
@@ -27,7 +27,7 @@ namespace Tests
         [Fact]
         public void GivenJsonString_WhenUsingSystemTextJson_ThenDeserializeToADataTable()
         {
-            var dataTable = ConvertMethods.UseSystemTextJson();
+            var dataTable = ConvertMethods.UseSystemTextJson()!;
             var studentRow = dataTable.Rows[0];
             var FirstName = "Conrad";
             var LastName = "Ushie";
@@ -45,7 +45,7 @@ namespace Tests
         [Fact]
         public void GivenJsonString_WhenManuallyConstructingADataTable_ThenDeserializeToADataTable()
         {
-            var dataTable = ConvertMethods.ManuallyConvertJsonToDataTable();
+            var dataTable = ConvertMethods.ManuallyConvertJsonToDataTable()!;
             var studentRow = dataTable.Rows[0];
             var FirstName = "Conrad";
             var LastName = "Ushie";
