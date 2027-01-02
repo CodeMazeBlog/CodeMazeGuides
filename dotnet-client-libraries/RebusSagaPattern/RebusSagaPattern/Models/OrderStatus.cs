@@ -4,5 +4,6 @@ public enum OrderStatus
 {
     Placed,
     Processing,
-    Completed
+    Completed,
+    Cancelled
 }
