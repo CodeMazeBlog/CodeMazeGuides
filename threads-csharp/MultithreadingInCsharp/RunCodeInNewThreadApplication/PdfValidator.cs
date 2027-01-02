@@ -1,21 +1,17 @@
-﻿using System;
-using System.Threading;
+﻿namespace RunCodeInNewThreadApplication;
 
-namespace RunCodeInNewThreadApplication
+public class PdfValidator
 {
-    public class PdfValidator
+    public ValidationResult ValidateFile()
     {
-        internal int DelaySeconds { get; set; } = 5;
-        public ValidationResult ValidateFile()
-        {
-            //let's pretend this is a long, CPU-intensive work.
-            Thread.Sleep(TimeSpan.FromSeconds(DelaySeconds));
-            return new ValidationResult();
-        }
-    }
+        //let's pretend this is a long, CPU-intensive work.
+        Thread.Sleep(TimeSpan.FromSeconds(5));
 
-    public class ValidationResult
-    {
-        public string ResultCode { get; } = Guid.NewGuid().ToString();
+        return new ValidationResult();
     }
+}
+
+public class ValidationResult
+{
+    public string ResultCode { get; } = Guid.NewGuid().ToString();
 }

@@ -1,11 +1,11 @@
-﻿using System.Threading;
-
-namespace RunCodeInNewThreadConsoleApplication;
+﻿namespace RunCodeInNewThreadConsoleApplication;
 
 public static class ThreadInfo
 {
     public static string Log()
     {
-        return $"Thread [{Thread.CurrentThread.ManagedThreadId}] ThreadPool: {Thread.CurrentThread.IsThreadPoolThread}:";
+        var thread = Thread.CurrentThread;
+
+        return $"Thread [{thread.ManagedThreadId}] ThreadPool: {thread.IsThreadPoolThread}:";
     }
 }

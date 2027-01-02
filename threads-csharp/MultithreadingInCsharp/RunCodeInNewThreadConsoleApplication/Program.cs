@@ -1,36 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using RunCodeInNewThreadConsoleApplication;
 
-namespace RunCodeInNewThreadConsoleApplication
+ThreadExamples.StartAndWait();
+Console.WriteLine($"Is report.pdf a PDF: {ThreadExamples.HasPdfExtension("report.pdf")}");
+ThreadExamples.StartInBackground().Join();
+Console.WriteLine($"Caught: {ThreadExamples.CatchInsideTheThread()?.Message}");
+Console.WriteLine($"Pages checked: {ThreadExamples.StopWithToken(TimeSpan.FromSeconds(1))}");
+Console.WriteLine();
+
+Console.WriteLine($"{ThreadInfo.Log()} Starting up PDF validations");
+
+var tasks = new List<Task>();
+
+for (int i = 0; i < 3; i++)
 {
-    class Program
-    {
-        static async Task Main(string[] args)
-        {
-            Console.WriteLine($"{ThreadInfo.Log()} Starting up PDF validations");
+    //start the validation, then add its task to the list
+    tasks.Add(ValidateAsync(i));
+}
 
-            var tasks = new List<Task>();
+Console.WriteLine($"{ThreadInfo.Log()} Now waiting for results...");
 
-            for (int i = 0; i <= 2; i++)
-            {
-                int instanceNumber = i;
-                tasks.Add(Task.Run(() => new PdfValidator(instanceNumber).ValidateFile()).ContinueWith(LogResult));
-            }
+//wait until all the tasks in the list are completed
+await Task.WhenAll(tasks);
 
-            Console.WriteLine($"{ThreadInfo.Log()} Now waiting for results...");
+Console.WriteLine($"{ThreadInfo.Log()} All done.");
 
-            await Task.WhenAll(tasks).ConfigureAwait(true);
+static async Task ValidateAsync(int instanceNumber)
+{
+    var result = await Task.Run(() => new PdfValidator(instanceNumber).ValidateFile());
 
-            Console.WriteLine($"{ThreadInfo.Log()} All done.");
-
-            Console.ReadKey();
-        }
-
-        private static void LogResult(Task<string> task)
-        {
-            Console.WriteLine($"{ThreadInfo.Log()} Is Valid: {task.Result}");
-        }
-    }
+    Console.WriteLine($"{ThreadInfo.Log()} Is Valid: {result}");
 }
