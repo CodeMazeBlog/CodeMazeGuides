@@ -1,64 +1,64 @@
 using KitchenEntities;
-using System;
-using System.IO;
-using Xunit;
 
-namespace TopLevelStatementsInCSharpTests
+namespace TopLevelStatementsInCSharpTests;
+
+public class TopLevelStatementsTests
 {
-    public class TopLevelStatementsTests : IDisposable
+    [Fact]
+    public void WhenRunTopLevelStatements_ThenPrintOutput()
     {
-        private readonly StringWriter output = new();
-        private readonly string _expectedOutput = "I freeze your food!";
+        var originalOutput = Console.Out;
+        using var output = new StringWriter();
+        Console.SetOut(output);
 
-        public TopLevelStatementsTests()
-        {
-            Console.SetOut(output);
-        }
+        var entryPoint = typeof(Fridge).Assembly.EntryPoint!;
+        entryPoint.Invoke(null, [Array.Empty<string>()]);
 
-        public void Dispose()
-        {
-            output.Dispose();
-            GC.SuppressFinalize(this);
-        }
+        Console.SetOut(originalOutput);
+        Assert.Contains("I'll freeze your food in", output.ToString());
+    }
 
-        public string[] PrintedOutputToArray()
-        {
-            var printedString = output.ToString();
-            return printedString.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
-        }
+    [Fact]
+    public void WhenRunTopLevelStatements_ThenReturnExitCodeAndReadArguments()
+    {
+        var originalOutput = Console.Out;
+        using var output = new StringWriter();
+        Console.SetOut(output);
 
-        [Fact]
-        public void WhenFridgeApplianceFunctionality_ThenPrintOutput()
-        {
-            Fridge.ApplianceFunctionality();
+        var entryPoint = typeof(Fridge).Assembly.EntryPoint!;
+        var exitCode = entryPoint.Invoke(null, [new[] { "fish", "peas" }]);
 
-            var equalityArray = PrintedOutputToArray();
+        Console.SetOut(originalOutput);
+        Assert.Equal(0, exitCode);
+        Assert.StartsWith("Arguments: 2", output.ToString());
+        Assert.Contains("The kitchen is closed!", output.ToString());
+    }
 
-            Assert.Equal(_expectedOutput, equalityArray[0]);
-            Assert.Single(equalityArray);
-        }
+    [Fact]
+    public void WhenRunOldStyleMain_ThenPrintOutput()
+    {
+        var originalOutput = Console.Out;
+        using var output = new StringWriter();
+        Console.SetOut(output);
 
-        [Fact]
-        public void WhenRunOldStyleMain_ThenPrintOutput()
-        {
-            Program.Main(Array.Empty<string>());
+        Application.Program.Main([]);
 
-            var equalityArray = PrintedOutputToArray();
+        Console.SetOut(originalOutput);
+        Assert.StartsWith("I'll freeze your food in", output.ToString());
+    }
 
-            Assert.Equal(_expectedOutput, equalityArray[0]);
-            Assert.Single(equalityArray);
-        }
+    [Fact]
+    public void WhenCallMethodOfPartialProgram_ThenReturnMenu()
+    {
+        Assert.Equal("Fish and peas", Program.GetMenu());
+    }
 
-        [Fact]
-        public void WhenRunTopLevelStatements_ThenPrintOutput()
-        {
-            var entryPoint = typeof(Program).Assembly.EntryPoint!;
-            entryPoint.Invoke(null, new object[] { Array.Empty<string>() });
+    [Fact]
+    public void WhenReadEntryPoint_ThenProgramClassIsInGlobalNamespace()
+    {
+        var entryPoint = typeof(Fridge).Assembly.EntryPoint!;
 
-            var equalityArray = PrintedOutputToArray();
-
-            Assert.Equal(_expectedOutput, equalityArray[0]);
-            Assert.Single(equalityArray);
-        }
+        Assert.Equal("Program", entryPoint.DeclaringType!.FullName);
+        Assert.NotEqual("Main", entryPoint.Name);
     }
 }
