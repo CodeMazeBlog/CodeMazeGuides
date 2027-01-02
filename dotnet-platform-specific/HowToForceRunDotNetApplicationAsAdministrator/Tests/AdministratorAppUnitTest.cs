@@ -34,31 +34,16 @@ namespace Tests
         }
 
         [Fact]
-        public void GivenNullIdentity_WhenCheckingForAdministratorRole_ThenReturnFalse()
+        public void GivenCurrentProcess_WhenCheckingForAdministratorRole_ThenMatchIsPrivilegedProcess()
         {
             // Arrange
-            var mockChecker = new Mock<IAdministratorChecker>();
-            mockChecker.Setup(c => c.IsCurrentUserAdmin()).Returns(false);
+            var checker = new AdministratorChecker();
 
             // Act
-            var isAdmin = mockChecker.Object.IsCurrentUserAdmin();
+            var isAdmin = checker.IsCurrentUserAdmin();
 
             // Assert
-            Assert.False(isAdmin, "The user should not have administrator privileges (null identity).");
-        }
-
-        [Fact]
-        public void GivenUserWithNonAdministratorRole_WhenCheckingForAdministratorRole_ThenReturnFalse()
-        {
-            // Arrange
-            var mockChecker = new Mock<IAdministratorChecker>();
-            mockChecker.Setup(c => c.IsCurrentUserAdmin()).Returns(false);
-
-            // Act
-            var isAdmin = mockChecker.Object.IsCurrentUserAdmin();
-
-            // Assert
-            Assert.False(isAdmin, "The user should not have administrator privileges (non-admin role).");
+            Assert.Equal(Environment.IsPrivilegedProcess, isAdmin);
         }
 
         [Fact]
