@@ -2,11 +2,13 @@
 
 public struct Maze
 {
-    // Parameterless constructor with property initialization 
+    // Parameterless constructor
     public Maze()
     {
-        Size = 10; 
+        Name = "Code Maze";
     }
+
+    public string Name { get; set; }
 
     // Initialization of the property at its declaration
     public int Size { get; set; } = 10;
