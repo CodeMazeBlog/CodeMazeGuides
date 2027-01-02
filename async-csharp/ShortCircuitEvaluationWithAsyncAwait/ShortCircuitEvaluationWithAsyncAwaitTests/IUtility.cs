@@ -1,10 +1,9 @@
-﻿namespace ShortCircuitEvaluationWithAsyncAwaitTests
+﻿namespace ShortCircuitEvaluationWithAsyncAwaitTests;
+
+public interface IUtility
 {
-    public interface IUtility
-    {
-        bool FirstCondition();
-        Task<bool> FirstConditionAsync();
-        bool SecondCondition();
-        Task<bool> SecondConditionAsync();
-    }
+    bool FirstCondition();
+    Task<bool> FirstConditionAsync();
+    bool SecondCondition();
+    Task<bool> SecondConditionAsync();
 }
