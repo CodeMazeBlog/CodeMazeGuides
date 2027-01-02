@@ -1,12 +1,12 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
-using SystemTextJson = JsonToXmlBackAndForth.Native.JsonXmlUtils;
+using SystemTextJson = JsonToXmlBackAndForth.Native.NativeJsonXmlUtils;
 using NewtonsoftJson = JsonToXmlBackAndForth.Newtonsoft.JsonXmlUtils;
-using System.IO;
 
 namespace JsonToXmlBackAndForth.Benchmark
 {
     [Orderer(SummaryOrderPolicy.FastestToSlowest)]
+    [InProcess]
     [CategoriesColumn]
     [GroupBenchmarksBy(BenchmarkDotNet.Configs.BenchmarkLogicalGroupRule.ByCategory)]
     public class Benchmarks
@@ -16,30 +16,30 @@ namespace JsonToXmlBackAndForth.Benchmark
 
         [BenchmarkCategory("JSON to XML")]
         [Benchmark(Baseline = true)]
-        public void SystemTextJsonToXml()
+        public string SystemTextJsonToXml()
         {
-            SystemTextJson.JsonToXml(_json);          
+            return SystemTextJson.JsonToXml(_json);
         }
 
         [BenchmarkCategory("JSON to XML")]
         [Benchmark]
-        public void NewtonsoftJsonToXml()
+        public string NewtonsoftJsonToXml()
         {
-            NewtonsoftJson.JsonToXml(_json);
+            return NewtonsoftJson.JsonToXml(_json);
         }
 
         [BenchmarkCategory("XML to JSON")]
         [Benchmark(Baseline = true)]
-        public void SystemTextXmlToJson()
+        public string SystemTextXmlToJson()
         {
-            SystemTextJson.XmlToJson(_xml);
+            return SystemTextJson.XmlToJson(_xml);
         }
 
         [BenchmarkCategory("XML to JSON")]
         [Benchmark]
-        public void NewtonsoftXmlToJson()
+        public string NewtonsoftXmlToJson()
         {
-            NewtonsoftJson.XmlToJson(_xml);
+            return NewtonsoftJson.XmlToJson(_xml);
         }
     }
 }

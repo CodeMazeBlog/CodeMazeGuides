@@ -1,11 +1,13 @@
-﻿using System.Text;
+﻿using System.Runtime.Serialization.Json;
+using System.Text;
 using System.Text.Json;
 using System.Xml;
+using System.Xml.Linq;
 using System.Xml.Serialization;
 
 namespace JsonToXmlBackAndForth.Native;
 
-public static class JsonXmlUtils
+public static class NativeJsonXmlUtils
 {
     public static string JsonToXml(string json)
     {
@@ -41,5 +43,13 @@ public static class JsonXmlUtils
         using var stringReader = new StringReader(xml);
         
         return (T)xmlSerializer.Deserialize(stringReader)!;
+    }
+
+    public static string JsonToXmlWithoutModel(string json)
+    {
+        using var reader = JsonReaderWriterFactory.CreateJsonReader(
+            Encoding.UTF8.GetBytes(json), XmlDictionaryReaderQuotas.Max);
+
+        return XElement.Load(reader).ToString();
     }
 }

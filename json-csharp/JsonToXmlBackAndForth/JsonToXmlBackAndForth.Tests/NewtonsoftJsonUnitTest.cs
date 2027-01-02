@@ -170,4 +170,49 @@ public class NewtonsoftJsonUnitTest
 
         Assert.Equal(expectedXml, xml);
     }
+
+    [Fact]
+    public void GivenXmlWithDeclaration_WhenUsingXmlToJsonWithoutRoot_ThenProducesValidJson()
+    {
+        var json = JsonXmlUtils.XmlToJsonWithoutRoot("<?xml version='1.0'?><SquidGame><Name>Squid Game</Name></SquidGame>");
+
+        Assert.Equal("""{"Name":"Squid Game"}""", json);
+    }
+
+    [Fact]
+    public void GivenJson_WhenConvertingToXmlAndBack_ThenTypesAndArraysAreLost()
+    {
+        var json = """{"Movie":{"Year":2021,"Finished":true,"Stars":["Lee Jung-jae"],"Awards":[]}}""";
+
+        var result = JsonXmlUtils.XmlToJson(JsonXmlUtils.JsonToXml(json));
+
+        Assert.EndsWith(""""Movie":{"Year":"2021","Finished":"true","Stars":"Lee Jung-jae"}}"""", result);
+    }
+
+    [Fact]
+    public void GivenSingleItemArray_WhenUsingJsonToXmlWithJsonArrayFlag_ThenArraySurvivesRoundTrip()
+    {
+        var json = """{"Movie":{"Stars":["Lee Jung-jae"]}}""";
+
+        var xml = JsonXmlUtils.JsonToXmlWithJsonArrayFlag(json);
+
+        Assert.Equal(json, JsonXmlUtils.XmlToJson(xml));
+    }
+
+    [Fact]
+    public void GivenDateAndDecimal_WhenUsingJsonToXmlWithOriginalValues_ThenTextIsUnchanged()
+    {
+        var json = """{"Movie":{"Released":"2021-09-17T10:00:00+09:00","Rating":8.10}}""";
+
+        var xml = JsonXmlUtils.JsonToXmlWithOriginalValues(json);
+
+        var expectedXml = """
+            <Movie>
+              <Released>2021-09-17T10:00:00+09:00</Released>
+              <Rating>8.10</Rating>
+            </Movie>
+            """.ReplaceLineEndings();
+
+        Assert.Equal(expectedXml, xml);
+    }
 }

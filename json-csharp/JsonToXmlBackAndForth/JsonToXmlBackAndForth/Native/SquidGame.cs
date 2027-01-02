@@ -8,5 +8,5 @@ public class SquidGame
     public Rating? Rating { get; set; }
     [XmlElement]
     public string[]? Stars { get; set; }
-    public object? Budget { get; set; }
+    public string? Budget { get; set; }
 }
