@@ -1,7 +1,6 @@
-﻿namespace AutoFacImplementationWeb.Interface
+﻿namespace AutoFacImplementationWeb.Interface;
+
+public interface IStringBusiness
 {
-    public interface IStringBusiness
-    {
-        string StringToUpper(string personName);
-    }
+    string StringToUpper(string personName);
 }

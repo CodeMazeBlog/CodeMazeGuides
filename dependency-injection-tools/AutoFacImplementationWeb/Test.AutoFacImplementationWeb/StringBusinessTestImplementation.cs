@@ -1,12 +1,11 @@
 ﻿using AutoFacImplementationWeb.Interface;
 
-namespace Test.AutoFacImplementationWeb
+namespace Test.AutoFacImplementationWeb;
+
+public class StringBusinessTestImplementation : IStringBusiness
 {
-    public class StringBusinessTestImplementation : IStringBusiness
+    public string StringToUpper(string personName)
     {
-        public string StringToUpper(string personName)
-        {
-            return personName.ToUpper();
-        }
+        return personName.ToUpper();
     }
 }

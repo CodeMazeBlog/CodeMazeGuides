@@ -1,27 +1,31 @@
 ﻿using AutoFacImplementationWeb.Interface;
-
 using Microsoft.AspNetCore.Mvc;
 
-using System.Collections.Generic;
+namespace AutoFacImplementationWeb.Controllers;
 
-namespace AutoFacImplementationWeb.Controllers
+[Route("api/[controller]")]
+[ApiController]
+public class PersonController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class PersonController : ControllerBase
+    private readonly IPersonBusiness _personBusiness;
+
+    public PersonController(IPersonBusiness personBusiness)
     {
-        private readonly IPersonBusiness _personBusiness;
+        _personBusiness = personBusiness;
+    }
 
-        public PersonController(IPersonBusiness personBusiness)
-        {
-            _personBusiness = personBusiness;
-        }
+    [HttpGet]
+    [Route("personList")]
+    public List<string> GetPersonList()
+    {
+        return _personBusiness.GetPersonList();
+    }
 
-        [HttpGet]
-        [Route("personList")]
-        public List<string> GetPersonList()
-        {
-            return _personBusiness.GetPersonList();
-        }
+    // [FromBody] is needed with Autofac: without it, the array arrives empty.
+    [HttpPost]
+    [Route("countPersons")]
+    public int CountPersons([FromBody] string[] names)
+    {
+        return names.Length;
     }
 }
