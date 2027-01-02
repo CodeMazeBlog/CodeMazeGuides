@@ -16,7 +16,7 @@ public static class JobExtensions
     {
         return $"fingerprint:{job.GetFingerprint()}";
     }
-    
+
     private static string GetFingerprint(this Job job)
     {
         if (job.Type == null || job.Method == null)

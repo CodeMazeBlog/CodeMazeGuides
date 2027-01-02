@@ -2,7 +2,7 @@
 global using Hangfire;
 global using Hangfire.Client;
 global using Hangfire.Common;
-global using Hangfire.Server;
+global using Hangfire.States;
 global using Hangfire.Storage;
 global using HowToPreventAHangfireJobFromRunning.Configurations.Attributes;
 global using HowToPreventAHangfireJobFromRunning.Configurations.Extensions;

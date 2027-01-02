@@ -21,10 +21,10 @@ public class JobService
     {
         var guid = Guid.NewGuid();
 
-        _logger.LogInformation("Starting job \"{JobName}\", operation: {Guid}", jobName, guid);
+        _logger.LogInformation("Starting job '{JobName}', operation: {Guid}", jobName, guid);
 
         await Task.Delay(TimeSpan.FromSeconds(OperationDurationInSeconds));
 
-        _logger.LogInformation("Finished job \"{JobName}\" operation: {Guid}", jobName, guid);
+        _logger.LogInformation("Finished job '{JobName}' operation: {Guid}", jobName, guid);
     }
 }
