@@ -1,6 +1,6 @@
 ﻿namespace AccessModifiersInCsharp
 {
-    internal class Logger
+    public class Logger
     {
         protected internal string LogMessage(string message)
         {

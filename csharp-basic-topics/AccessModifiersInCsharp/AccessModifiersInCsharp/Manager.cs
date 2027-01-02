@@ -9,7 +9,7 @@
             Salary = 90000;
 
             //var employee = new Employee();
-            //employee.EmployeeId = 2;
+            //employee.EmployeeId = 2; // error CS1540: the access must go through Manager
 
             return $"Manager Details: {base.GetEmployeeDetails()}";
         }

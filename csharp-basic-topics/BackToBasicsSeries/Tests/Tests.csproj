@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Arrays\ArrayManipulation\ArrayManipulation.csproj" />
+    <ProjectReference Include="..\Arrays\ParamsMinimum\ParamsMinimum.csproj" />
+    <ProjectReference Include="..\Arrays\RandomArraySum\RandomArraySum.csproj" />
+    <ProjectReference Include="..\Arrays\TwoDimensionalArray\TwoDimensionalArray.csproj" />
+    <ProjectReference Include="..\Conditions\DaysInMonth\DaysInMonth.csproj" />
+    <ProjectReference Include="..\Conditions\ElseIfExample\ElseIfExample.csproj" />
+    <ProjectReference Include="..\Conditions\GreaterNumber\GreaterNumber.csproj" />
+    <ProjectReference Include="..\Conditions\NestedConditions\NestedConditions.csproj" />
+    <ProjectReference Include="..\DataTypesAndVariables\DataTypesAndVariables\DataTypesAndVariables.csproj" />
+    <ProjectReference Include="..\FileAndDirectory\DirectoryMethods\DirectoryMethods.csproj" />
+    <ProjectReference Include="..\FileAndDirectory\FileMethods\FileMethods.csproj" />
+    <ProjectReference Include="..\InputAndOutput\FullNameGenerator\FullNameGenerator.csproj" />
+    <ProjectReference Include="..\InputAndOutput\SumGenerator\SumGenerator.csproj" />
+    <ProjectReference Include="..\Loops\DoWhileEvenNumbers\DoWhileEvenNumbers.csproj" />
+    <ProjectReference Include="..\Loops\DoWhileLoop\DoWhileLoop.csproj" />
+    <ProjectReference Include="..\Loops\ForLoopCountdown\ForLoopCountdown.csproj" />
+    <ProjectReference Include="..\Loops\ForLoopSum\ForLoopSum.csproj" />
+    <ProjectReference Include="..\Loops\WhileLoop\WhileLoop.csproj" />
+    <ProjectReference Include="..\Methods\MethodsExample\MethodsExample.csproj" />
+    <ProjectReference Include="..\Methods\MethodSignatures\MethodSignatures.csproj" />
+    <ProjectReference Include="..\Methods\OptionalParameters\OptionalParameters.csproj" />
+    <ProjectReference Include="..\Methods\ParametersAndArguments\ParametersAndArguments.csproj" />
+    <ProjectReference Include="..\Operators\EqualityOperators\EqualityOperators.csproj" />
+    <ProjectReference Include="..\Operators\IncrementAndDecrement\IncrementAndDecrement.csproj" />
+    <ProjectReference Include="..\Operators\LogicalOperators\LogicalOperators.csproj" />
+    <ProjectReference Include="..\Operators\PrefixAndSuffixDecrement\PrefixAndSuffixDecrement.csproj" />
+    <ProjectReference Include="..\Operators\PrefixAndSuffixIncrement\PrefixAndSuffixIncrement.csproj" />
+    <ProjectReference Include="..\Recursion\CountDivisions\CountDivisions.csproj" />
+    <ProjectReference Include="..\Recursion\RecursiveSum\RecursiveSum.csproj" />
+    <ProjectReference Include="..\RefAndOut\PassingByValue\PassingByValue.csproj" />
+    <ProjectReference Include="..\RefAndOut\RefAndOutReferenceTypes\RefAndOutReferenceTypes.csproj" />
+    <ProjectReference Include="..\RefAndOut\RefAndOutValueTypes\RefAndOutValueTypes.csproj" />
+    <ProjectReference Include="..\StreamWriterAndStreamReader\RandomNumbersFile\RandomNumbersFile.csproj" />
+    <ProjectReference Include="..\StreamWriterAndStreamReader\RandomNumbersFileWithUsing\RandomNumbersFileWithUsing.csproj" />
+    <ProjectReference Include="..\StreamWriterAndStreamReader\ReaderMethods\ReaderMethods.csproj" />
+    <ProjectReference Include="..\StringMethods\NameLastNameSeparation\NameLastNameSeparation.csproj" />
+    <ProjectReference Include="..\StringMethods\RemovedWordsFromSentence\RemovedWordsFromSentence.csproj" />
+    <ProjectReference Include="..\StringMethods\StringMethods\StringMethods.csproj" />
+    <ProjectReference Include="..\TypeConversion\CastInDivision\CastInDivision.csproj" />
+    <ProjectReference Include="..\TypeConversion\ConvertClass\ConvertClass.csproj" />
+    <ProjectReference Include="..\TypeConversion\ExplicitConversion\ExplicitConversion.csproj" />
+    <ProjectReference Include="..\TypeConversion\ImplicitConversion\ImplicitConversion.csproj" />
+    <ProjectReference Include="..\TypeConversion\IntegerDivision\IntegerDivision.csproj" />
+    <ProjectReference Include="..\TypeConversion\StoringTheResult\StoringTheResult.csproj" />
+  </ItemGroup>
+
+</Project>

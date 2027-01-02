@@ -1,6 +1,8 @@
-﻿namespace AccessModifiersInCsharp
+﻿using AccessModifiersInCsharp;
+
+namespace AnotherAssembly
 {
-    class DerivedLogger : Logger
+    public class DerivedLogger : Logger
     {
         public string LogMessageFromDerivedClass(string message)
         {

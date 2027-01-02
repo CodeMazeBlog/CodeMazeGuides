@@ -1,4 +1,5 @@
 using AccessModifiersInCsharp;
+using AnotherAssembly;
 
 namespace Tests
 {
@@ -37,6 +38,39 @@ namespace Tests
 
             var expected = 1200;
             var actual = shape.GetArea();
+
+            Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void GivenProtectedInternalMemberThenAccessibleInDerivedClassFromAnotherAssembly()
+        {
+            var logger = new DerivedLogger();
+
+            var actual = logger.LogMessageFromDerivedClass("This is a message");
+
+            Assert.StartsWith("Derived Log: Logged at ", actual);
+            Assert.EndsWith(", Message: This is a message", actual);
+        }
+
+        [Fact]
+        public void GivenPrivateProtectedMembersThenAccessibleInDerivedClassFromSameAssembly()
+        {
+            var manager = new Manager();
+
+            var expected = "Manager Details: Employee ID: 1, Name: Jacob, Salary: 90000";
+            var actual = manager.GetEmployeeDetails();
+
+            Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void GivenPrivateProtectedMembersThenDerivedClassFromAnotherAssemblyCannotSetThem()
+        {
+            var manager = new ExternalManager();
+
+            var expected = "ExternalManager Details: Employee ID: 0, Name: , Salary: 0";
+            var actual = manager.GetEmployeeDetails();
 
             Assert.Equal(expected, actual);
         }
