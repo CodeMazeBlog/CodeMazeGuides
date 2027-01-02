@@ -2,7 +2,7 @@
 
 namespace WithStronglyTypedId.Library.Models;
 
-[StronglyTypedId(Template.String)]
+[StronglyTypedId]
 public partial struct CommentId { }
 
 public class Comment

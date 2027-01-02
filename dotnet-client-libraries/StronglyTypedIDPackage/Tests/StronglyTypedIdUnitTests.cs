@@ -1,57 +1,58 @@
+using System.Text.Json;
+
 namespace Tests;
 
 public class StronglyTypedIdUnitTests
 {
-    private readonly StronglyTypedIdCommentService _stronglyTypedIdCommentService;
-    private readonly CommentService _commentService;
+    private const string CommentGuid = "5c6a8f59-02c1-4f5b-bc85-bfea9ed3a6e4";
+    private const string UserGuid = "3b3b1a5d-6cd1-42f2-9331-fc6f716e9a2c";
 
-    public StronglyTypedIdUnitTests()
-    {
-        _stronglyTypedIdCommentService = new();
-        _commentService = new();
-    }
+    private readonly StronglyTypedCommentService _stronglyTypedIdCommentService = new();
+    private readonly PrimitiveCommentService _commentService = new();
 
     [Fact]
     public void GivenValidCommentIdAndUserId_WhenGettingSingleUserComment_ThenReturnCommentForStronglyTypedId()
     {
-        // Arrange
-        var validCommentId = new CommentId();
-        var validUserId = new UserId();
-
-        // Act
         var comment = _stronglyTypedIdCommentService
-            .GetSingleUserComment(validCommentId, validUserId);
+            .GetSingleUserComment(CommentId.Parse(CommentGuid), UserId.Parse(UserGuid));
 
-        // Assert
-        Assert.NotNull(comment);
         Assert.Equal("First comment made by user.", comment.Text);
     }
 
     [Fact]
-    public void GivenValidCommentIdAndUserId_WhenGettingSingleUserComment_ThenReturnCommentForPrimitiveType()
+    public void GivenUnknownCommentId_WhenGettingSingleUserComment_ThenThrowKeyNotFoundException()
     {
-        // Arrange
-        var validCommentId = Guid.Parse("5c6a8f59-02c1-4f5b-bc85-bfea9ed3a6e4");
-        var validUserId = Guid.Parse("3b3b1a5d-6cd1-42f2-9331-fc6f716e9a2c");
-
-        // Act
-        var comment = _commentService
-            .GetSingleUserComment(validCommentId, validUserId);
-
-        // Assert
-        Assert.NotNull(comment);
-        Assert.Equal("First comment made by user.", comment.Text);
+        Assert.Throws<KeyNotFoundException>(()
+            => _stronglyTypedIdCommentService.GetSingleUserComment(CommentId.New(), UserId.Parse(UserGuid)));
     }
 
     [Fact]
-    public void GivenInvalidCommentIdAndValidUserId_WhenGettingSingleUserComment_ThenThrowNullReferenceException()
+    public void GivenMixedUpPrimitiveIds_WhenGettingSingleUserComment_ThenValidIdsFindNothing()
     {
-        // Arrange
-        var invalidCommentId = Guid.Parse("b6e1d9a5-2d5c-49d3-856c-5dc8f4e27648");
-        var validUserId = Guid.Parse("3b3b1a5d-6cd1-42f2-9331-fc6f716e9a2c");
+        Assert.Throws<KeyNotFoundException>(()
+            => _commentService.GetSingleUserComment(Guid.Parse(CommentGuid), Guid.Parse(UserGuid)));
+    }
 
-        // Act & Assert
-        Assert.Throws<NullReferenceException>(()
-            => _commentService.GetSingleUserComment(invalidCommentId, validUserId));
+    [Fact]
+    public void GivenParameterlessConstructor_WhenCreatingId_ThenIdIsEmpty()
+    {
+        Assert.Equal(CommentId.Empty, new CommentId());
+        Assert.Equal(Guid.Empty, new CommentId().Value);
+    }
+
+    [Fact]
+    public void GivenUserWithStronglyTypedId_WhenSerialized_ThenIdIsPlainValue()
+    {
+        var json = JsonSerializer.Serialize(new User { Id = UserId.Parse(UserGuid), Name = "Ana" });
+
+        Assert.Equal($$"""{"Id":"{{UserGuid}}","Name":"Ana","Comments":null}""", json);
+    }
+
+    [Fact]
+    public void GivenGlobalDefault_WhenCreatingId_ThenBackingFieldIsString()
+    {
+        var userId = new WithGlobalDefault.Library.UserId("user-42");
+
+        Assert.Equal("user-42", userId.Value);
     }
 }
