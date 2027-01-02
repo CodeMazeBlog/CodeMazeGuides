@@ -5,15 +5,15 @@ using Newtonsoft.Json.Serialization;
 
 namespace SerializeJsonFromPascalToCamelCase;
 
-public class FormatJson
+public static class FormatJson
 {
     public static JObject ConvertToCamel(JObject jsonObject)
     {
-        var settings = JsonSerializer.Create(new JsonSerializerSettings
+        var serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
             ContractResolver = new CamelCasePropertyNamesContractResolver()
         });
 
-        return JObject.FromObject(jsonObject.ToObject<ExpandoObject>()!, settings);
+        return JObject.FromObject(jsonObject.ToObject<ExpandoObject>()!, serializer);
     }
 }
