@@ -2,18 +2,18 @@ using HTMLContentString;
 
 namespace Tests;
 
-public class HtmlAgilityUnitTest
+public class HtmlAgilityUnitTest(LocalPageServer server) : IClassFixture<LocalPageServer>
 {
     [Fact]
-    public void WhenGetHtmlAsString_ThenStringResult()
+    public async Task WhenGetHtmlAsString_ThenWholePageReturned()
     {
-        var url = "https://www.wikipedia.org/";
         var htmlAgility = new HtmlAgility();
 
-        var html = htmlAgility.GetHtmlAsString(url);
-        
-        Assert.NotNull(html);
-        Assert.IsType<string>(html);
+        var html = await htmlAgility.GetHtmlAsStringAsync(server.Url);
+
+        Assert.StartsWith("<!DOCTYPE html>", html);
+        Assert.Contains("<title>Fruit Café</title>", html);
+        Assert.Contains("<h1>Welcome to the Café</h1>", html);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class HtmlAgilityUnitTest
                     <ul class=""list"">
                         <li>Apple</li>
                         <li>Orange</li>
-                        <li>Mango</li>
+                        <li>Salt &amp; Pepper</li>
                     </ul>
                 </body>
                 </html>";
@@ -40,6 +40,18 @@ public class HtmlAgilityUnitTest
         var htmlAgility = new HtmlAgility();
         var result = htmlAgility.GetList(html);
         
-        Assert.Equal(["Apple", "Orange", "Mango"], result);
+        Assert.Equal(["Apple", "Orange", "Salt & Pepper"], result);
+    }
+
+    [Fact]
+    public async Task WhenGetTitleFromFile_ThenTitleReturned()
+    {
+        var path = Path.GetTempFileName();
+        await File.WriteAllTextAsync(path, LocalPageServer.Page);
+
+        var title = new HtmlAgility().GetTitleFromFile(path);
+        File.Delete(path);
+
+        Assert.Equal("Fruit Café", title);
     }
 }

@@ -1,42 +1,46 @@
-﻿using Confluent.Kafka;
-using Shared;
+﻿using System.Text.Json;
+using Confluent.Kafka;
 using Microsoft.Extensions.Hosting;
-using Newtonsoft.Json;
+using Shared;
 
 namespace OrderConfirmationService;
 
-public class ConsumerService(IConsumer<string, string> consumer) : IHostedService
+public class ConsumerService(IConsumer<string, string> consumer) : BackgroundService
 {
     private readonly IConsumer<string, string> _consumer = consumer;
 
-    public Task StartAsync(CancellationToken cancellationToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _consumer.Subscribe("order-events");
 
-        Task.Run(() =>
-        {
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                var consumeResult = _consumer.Consume(cancellationToken);
-
-                if (consumeResult is null)
-                {
-                    return;
-                }
-
-                var orderDetails = JsonConvert.DeserializeObject<OrderDetails>(consumeResult.Message.Value);
-
-                Console.WriteLine($"Received message: " +
-                    $"Order Id: {orderDetails?.OrderId}, Product name: {orderDetails?.ProductName}, " +
-                    $"Price: {orderDetails?.Price}, Order date: {orderDetails?.OrderDate}");
-            }
-        }, cancellationToken);
-
-        return Task.CompletedTask;
+        return Task.Run(() => ConsumeOrders(stoppingToken), stoppingToken);
     }
 
-    public Task StopAsync(CancellationToken cancellationToken)
+    private void ConsumeOrders(CancellationToken stoppingToken)
     {
-        return Task.CompletedTask;
+        try
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                try
+                {
+                    var consumeResult = _consumer.Consume(stoppingToken);
+
+                    var orderDetails = JsonSerializer.Deserialize<OrderDetails>(consumeResult.Message.Value);
+
+                    Console.WriteLine($"Received message: " +
+                        $"Order Id: {orderDetails?.OrderId}, Product name: {orderDetails?.ProductName}, " +
+                        $"Price: {orderDetails?.Price}, Order date: {orderDetails?.OrderDate}");
+                }
+                catch (ConsumeException ex)
+                {
+                    Console.WriteLine($"Error consuming message: {ex.Error.Reason}");
+                }
+            }
+        }
+        finally
+        {
+            _consumer.Close();
+        }
     }
 }

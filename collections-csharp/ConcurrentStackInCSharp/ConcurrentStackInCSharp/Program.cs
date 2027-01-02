@@ -4,7 +4,7 @@ public class Program
 {
     public static async Task Main()
     {
-        await ConsoleWriteLineAsync("Simulating usage of Drawing tool...");
+        Console.WriteLine("Simulating usage of Drawing tool...");
         await UseDrawingTool();
     }
 
@@ -12,44 +12,32 @@ public class Program
     {
         DrawingTool tool = new();
 
-        var task1 = Task.Run(async () =>
+        var task1 = Task.Run(() =>
         {
-            var performedAction = tool.PerformAction("Draw Circle");
-            await ConsoleWriteLineAsync(performedAction);
-
-            var actionUndone = tool.UndoLastAction();
-            await ConsoleWriteLineAsync(actionUndone);
+            Console.WriteLine(tool.PerformAction("Draw Circle"));
+            Console.WriteLine(tool.UndoLastAction());
         });
 
-        var task2 = Task.Run(async () =>
+        var task2 = Task.Run(() =>
         {
-            var performedActions = tool.PerfromMultipleActions(
+            Console.WriteLine(tool.PerformMultipleActions(
                 "Draw Square",
                 "Draw Triangle",
                 "Draw Parallel Lines",
-                "Draw Hexagon");
-            await ConsoleWriteLineAsync(performedActions);
+                "Draw Hexagon"));
 
             foreach (var action in tool.UndoLastNActions(4))
             {
-                await ConsoleWriteLineAsync(action);
+                Console.WriteLine(action);
             }
         });
 
-        var task3 = Task.Run(async () =>
+        var task3 = Task.Run(() =>
         {
-            var performedAction = tool.PerformAction("Color Circle Red");
-            await ConsoleWriteLineAsync(performedAction);
-
-            var actionUndone = tool.UndoLastAction();
-            await ConsoleWriteLineAsync(actionUndone);
+            Console.WriteLine(tool.PerformAction("Color Circle Red"));
+            Console.WriteLine(tool.UndoLastAction());
         });
 
         await Task.WhenAll(task1, task2, task3);
-    }
-
-    private static async Task ConsoleWriteLineAsync(string message)
-    {
-        await Task.Run(() => Console.WriteLine(message));
     }
 }

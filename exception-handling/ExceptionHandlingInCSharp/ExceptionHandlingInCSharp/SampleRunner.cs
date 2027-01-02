@@ -8,8 +8,6 @@ public static class SampleRunner
 {
     public static GetUserResult GetUserById(int id)
     {
-        AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleException;
-
         var userService = new UserService();
 
         try
@@ -22,17 +20,17 @@ public static class SampleRunner
 
                 return GetUserResult.Success(user);
             }
-            catch(InvalidUserIdException) when (id <= 0)
+            catch (InvalidUserIdException) when (id <= 0)
             {
                 return GetUserResult.Error("User Id should be a positive number.");
             }
             catch (InvalidUserIdException) when (id >= 1000)
             {
-                return GetUserResult.Error("User ID should be less than 1000.");
+                return GetUserResult.Error("User Id should be less than 1000.");
             }
-            catch (InvalidOperationException) 
-            { 
-                return GetUserResult.Error("User not found."); 
+            catch (InvalidOperationException)
+            {
+                return GetUserResult.Error("User not found.");
             }
         }
         catch (Exception)
@@ -42,7 +40,7 @@ public static class SampleRunner
         }
         finally
         {
-            userService?.Clear();
+            userService.Clear();
         }
     }
 
@@ -52,7 +50,7 @@ public static class SampleRunner
         try
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            ArgumentNullException.ThrowIfNull(user, nameof(user));
+            ArgumentNullException.ThrowIfNull(user);
             Console.WriteLine($"ID: {user.Id}");
             Console.WriteLine($"Name: {user.Name}");
         }

@@ -1,11 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace SelectWhereNotExistSqlQueryUsingLinq
+namespace SelectWhereNotExistSqlQueryUsingLinq;
+
+public class Employee
 {
-    public class Employee
-    {
-        [Key]
-        public int Id { get; set; }
-        public string? Name { get; set; }
-    }
+    [Key]
+    public int Id { get; set; }
+    public string? Name { get; set; }
 }

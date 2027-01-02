@@ -1,6 +1,8 @@
-﻿namespace BrighterExample.Common;
+﻿using Paramore.Brighter;
 
-public class PingEvent() : Event(Guid.NewGuid())
+namespace BrighterExample.Common;
+
+public class PingEvent() : Event(Id.Random())
 {
     public string Content { get; set; } = $"Ping at {DateTime.Now}";
 }

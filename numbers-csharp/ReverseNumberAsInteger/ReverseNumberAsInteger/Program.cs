@@ -7,7 +7,22 @@ namespace ReverseNumberAsInteger
     {
         static void Main(string[] args)
         {
-            //RunBenchmark();
+            if (args.Contains("--benchmark"))
+            {
+                RunBenchmark();
+
+                return;
+            }
+
+            int[] numbers = [120, -123, 1534236469, int.MinValue, 0];
+
+            foreach (var number in numbers)
+            {
+                var reversed = ReverseNumbers.ReverseUsingDigitExtractionAndReconstruction(number);
+
+                Console.WriteLine($"{number} -> {reversed}");
+            }
+
             List<int> input = [1276345, -12345, 10, 0];
             List<BigInteger> bigNum = [BigInteger.Parse("12345003094809458066"),
                 BigInteger.Parse("-9192938475769433833")];
@@ -34,14 +49,12 @@ namespace ReverseNumberAsInteger
                 Console.WriteLine("Reverse number using Digit Extraction and Reconstruction method:\nOriginal Num: {0} Reversed Num: {1}", num, reversedLargeNum);
                 reversedLargeNum = ReverseLargeNumbers.ReverseBySwappingDigits(num);
                 Console.WriteLine("Reverse number by swapping digits method:\nOriginal Num: {0} Reversed Num: {1}", num, reversedLargeNum);
-                reversedLargeNum = ReverseLargeNumbers.ReverseUsingMathPow(num);
-                Console.WriteLine("Reverse number using MathPow():\nOriginal Num: {0} Reversed Num: {1}", num, reversedLargeNum);
+                reversedLargeNum = ReverseLargeNumbers.ReverseUsingPowersOf10(num);
+                Console.WriteLine("Reverse number using powers of 10:\nOriginal Num: {0} Reversed Num: {1}", num, reversedLargeNum);
                 reversedLargeNum = ReverseLargeNumbers.ReverseUsingRecursion(num);
                 Console.WriteLine("Reverse number using Recursion method:\nOriginal Num: {0} Reversed Num: {1}", num, reversedLargeNum);
                 Console.WriteLine("\n---------------------------------------------------");
             }
-            
-            Console.ReadKey();
         }
 
         public static void RunBenchmark()
