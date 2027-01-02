@@ -104,6 +104,10 @@ namespace JsonPolymorphicSerialization
                             else
                                 throw new JsonException();
                             break;
+
+                        default:
+                            reader.Skip();
+                            break;
                     }
                 }
             }
