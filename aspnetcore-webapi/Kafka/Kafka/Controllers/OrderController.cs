@@ -1,7 +1,7 @@
+using System.Text.Json;
 using Confluent.Kafka;
-using Shared;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+using Shared;
 
 namespace Kafka.Controllers;
 
@@ -19,7 +19,7 @@ public class OrderController(IProducer<string, string> producer) : ControllerBas
         {
             var kafkaMessage = new Message<string, string>
             {
-                Value = JsonConvert.SerializeObject(orderDetails)
+                Value = JsonSerializer.Serialize(orderDetails)
             };
 
             await _producer.ProduceAsync(Topic, kafkaMessage);
@@ -28,7 +28,8 @@ public class OrderController(IProducer<string, string> producer) : ControllerBas
         }
         catch (ProduceException<string, string> ex)
         {
-            return BadRequest($"Error publishing message: {ex.Error.Reason}");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                $"Error publishing message: {ex.Error.Reason}");
         }
     }
 }
